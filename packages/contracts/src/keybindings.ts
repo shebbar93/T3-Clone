@@ -77,6 +77,7 @@ export const STATIC_KEYBINDING_COMMANDS = [
   "view.reopenClosed",
   "pullRequest.copyNumber",
   "diff.toggle",
+  "diff.latestTurn",
   "preview.toggle",
   "preview.refresh",
   "preview.focusUrl",
