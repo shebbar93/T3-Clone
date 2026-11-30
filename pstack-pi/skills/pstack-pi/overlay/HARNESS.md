@@ -24,7 +24,7 @@ In Rex, a tab is a window and a pane is a block. Before you use a `rex` command 
 - A subagent is a T3 thread on provider `pi`. `spawn` prints the thread link. Give the user that link.
 - `--cwd` must be in a T3 project. If it is not (for example, a `/tmp` worktree), `spawn` adds a project `pstack:<ns>:<label>` for it. `clean` removes that project and its threads.
 - `clean` does not close threads in a project that was there before. The user archives them in the T3 sidebar.
-- Models: the route is the same as in herdr and Rex (see Models). `haiku`, `sonnet`, and `opus` are `aperture/claude-<m>-5-5` (or `github-copilot/claude-<m>-5.5`). `sol` is `azure/gpt-6.1-sol` (or `github-copilot/gpt-6.1-sol`). The `azure` entry in `~/.pi/agent/models.json` points to Aperture, so `sol` does not need the alias env vars. The thinking level comes from `modelThinkingLevels` in `~/.pi/agent/settings.json`, with the same levels as the aliases. `PSTACK_T3_MODEL=<provider>/<model>` replaces the routed model for one call.
+- Models: the route is the same as in herdr and Rex (see Models). `haiku`, `sonnet`, and `opus` are `aperture/claude-<m>-5-5` (or `github-copilot/claude-<m>-5.5`). `sol` is `azure/gpt-6.1-sol` (or `github-copilot/gpt-6.1-sol`). The `azure` entry in `~/.pi/agent/models.json` points to Aperture, so `sol` does not need the alias env vars. The thinking level comes from `modelThinkingLevels` in `~/.pi/agent/settings.json`, with the same levels as the aliases, but `sonnet` is `high`. `PSTACK_T3_MODEL=<provider>/<model>` replaces the routed model for one call.
 - `--readonly` is only an instruction in the brief. The T3 CLI cannot remove the `edit` and `write` tools.
 - `wait` reads the thread state with `t3 thread show`. A thread that waits for an answer ends `wait` with state `waiting` and its link.
 - Use `pstack_spawn` for pstack subagents. Do not use `delegate_task` or `t3_thread_launch` for them.
@@ -58,7 +58,7 @@ One subagent = one interactive `pi` session in its own herdr tab or Rex window, 
 | Step | `model` | Alias | Thinking |
 |---|---|---|---|
 | 1 | `haiku` | `pihaiku55<backend>` | `max` |
-| 2 | `sonnet` | `pisonnet55<backend>` | `xhigh` |
+| 2 | `sonnet` | `pisonnet55<backend>` | `xhigh` in herdr and Rex (alias), `high` in T3 Code (`modelThinkingLevels`) |
 | 3 | `sol` | `pisol61<backend>` (GPT-6.1 Sol) | `medium` |
 
 Every `pstack_spawn` must set `seat` (`--seat`). The schema requires it, and `pstack-agent` refuses a spawn without it.

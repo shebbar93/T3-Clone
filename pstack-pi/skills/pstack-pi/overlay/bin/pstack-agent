@@ -364,6 +364,9 @@ You are a pstack subagent. A parent agent reads your last message. No human answ
 - Ignore reply-format rules in AGENTS.md that are for the human user: brevity limits, the "Branch:" line, "one next action". Return the output that the brief asks for, in the format it asks for.
 - Do not ask questions. Choose the safest default, state it in one line, and continue.
 - The brief overrides AGENTS.md rules about when to write tests or code.
+- Send independent tool calls (reads, searches, checks) in one message. Do not send them one at a time.
+- Do not print a full large file. Find the lines with rg, then use read with offset and limit. Write a new file with the write tool, not a bash heredoc.
+- Run a repo-wide check (full typecheck, full test suite) one time, at the end. While you iterate, run only the files you changed.
 EOF
   if [ "$ro" = 1 ]; then
     touch "$dir/readonly"
