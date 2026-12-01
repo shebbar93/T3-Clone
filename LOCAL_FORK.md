@@ -202,14 +202,14 @@ This is the one local theme that needs app code. Theme CSS cannot bend the page,
 
 For each `local-fork/themes/environment/<id>.json` that has a `<id>-glass.css` file, `themes --apply` publishes `<id>-glass.json`, shown as "&lt;Name&gt; Glass". It uses the same palette as `<id>.json`.
 
-| CSS of a Glass theme, in order                 | What it gives                                                                                  |
-| ---------------------------------------------- | ---------------------------------------------------------------------------------------------- |
-| `local-fork/videorc-theme.css`                 | Videorc look                                                                                   |
-| `local-fork/drafting-flat.css`                 | Flat Videorc gradients                                                                         |
-| `local-fork/rune-buttons.css`                  | Rune buttons                                                                                   |
-| `local-fork/themes/environment/<id>.css`       | The CSS of the Drafting theme                                                                  |
-| `local-fork/themes/environment/<id>-glass.css` | No host blur, glass tint and blur (`--lg-*`), corner ticks, no glass rim while the agent works |
-| `local-fork/drafting.css`                      | Sharp corners, corner ticks, and the Quicksilver composer edge                                 |
+| CSS of a Glass theme, in order                 | What it gives                                                                    |
+| ---------------------------------------------- | -------------------------------------------------------------------------------- |
+| `local-fork/videorc-theme.css`                 | Videorc look                                                                     |
+| `local-fork/drafting-flat.css`                 | Flat Videorc gradients                                                           |
+| `local-fork/rune-buttons.css`                  | Rune buttons                                                                     |
+| `local-fork/themes/environment/<id>.css`       | The CSS of the Drafting theme                                                    |
+| `local-fork/themes/environment/<id>-glass.css` | No host blur, glass tint and blur (`--lg-*`), no glass rim while the agent works |
+| `local-fork/drafting.css`                      | Sharp corners, corner ticks, and the Quicksilver composer edge                   |
 
 Glisse does not bend glass that is larger than 80,000 px². The composer is about 736×112 px (82,000 px²), so `patches/glisse@1.0.0.patch` sets the limit to 400,000 px². `pnpm-workspace.yaml` pins `glisse` to `1.0.0` and applies the patch. On a conflict, `sync` takes upstream's `pnpm-workspace.yaml`, then puts the pin and the patch back. `build` stops if the patch is missing. Without the patch, the composer shows only blur, with no error.
 
@@ -221,7 +221,6 @@ When a banner is attached to the composer, the theme hides the glass layer. The 
 | --------------------------------------- | -------------------------------------------------------------------------------------------- |
 | Reply text bends at the composer rim    | `Host` in `ComposerSurface.tsx`, the `data-theme-id` attribute on `<html>`, the Glisse patch |
 | No blur layer above the glass           | `[data-slot="composer-host"]`, `[data-slot="composer-shell"]` `::before`                     |
-| Corner ticks on the input area          | `[data-chat-composer-main-surface]`                                                          |
 | No glass rim while the agent works      | Composer button labels `Stop generation`, `Stopping`, `Queue message`, `Steer message`       |
 | Drafting look when a banner is attached | `[data-composer-banner-surface="attached"]`                                                  |
 

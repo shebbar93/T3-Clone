@@ -27,22 +27,3 @@
   > [data-slot="composer-glass"] {
   --lg-rim-shine: 0;
 }
-[data-slot="composer-host"]:has(> [data-slot="composer-glass"]) [data-chat-composer-main-surface] {
-  --ob-tick-color: var(--ob-tick, var(--muted-foreground));
-  background-image:
-    linear-gradient(var(--ob-tick-color), var(--ob-tick-color)),
-    linear-gradient(var(--ob-tick-color), var(--ob-tick-color)),
-    linear-gradient(var(--ob-tick-color), var(--ob-tick-color)),
-    linear-gradient(var(--ob-tick-color), var(--ob-tick-color)) !important;
-  background-size:
-    7px 1px,
-    1px 7px,
-    7px 1px,
-    1px 7px !important;
-  background-position:
-    left top,
-    left top,
-    right bottom,
-    right bottom !important;
-  background-repeat: no-repeat !important;
-}
