@@ -14,7 +14,7 @@
 [data-slot="composer-glass"] {
   --lg-glass: color-mix(in srgb, #333333 72%, transparent);
   --lg-blur: 8px;
-  --lg-glass-dispersion: 0.8;
+  --lg-glass-dispersion: 0;
 }
 :root:not(.dark) [data-slot="composer-glass"] {
   --lg-glass: rgb(228 228 228 / 0.72);
