@@ -1,39 +1,8 @@
-import {
-  lazy,
-  Suspense,
-  useSyncExternalStore,
-  type ComponentProps,
-  type CSSProperties,
-} from "react";
+import type { ComponentProps } from "react";
 
-import { useRenderedAppearance } from "~/hooks/useTheme";
 import { cn } from "~/lib/utils";
-
-const GlassLayer = lazy(() => import("glisse").then((module) => ({ default: module.Glass })));
-
-const glassLayerStyle: CSSProperties = {
-  position: "absolute",
-  inset: 0,
-  zIndex: 0,
-  borderRadius: "inherit",
-  pointerEvents: "none",
-};
-
-function subscribeThemeId(onChange: () => void) {
-  const observer = new MutationObserver(onChange);
-  observer.observe(document.documentElement, {
-    attributes: true,
-    attributeFilter: ["data-theme-id"],
-  });
-  return () => observer.disconnect();
-}
-
-const readThemeId = () => document.documentElement.dataset.themeId;
-
-function useGlassTheme() {
-  const themeId = useSyncExternalStore(subscribeThemeId, readThemeId, () => undefined);
-  return themeId?.endsWith("-glass") ?? false;
-}
+import { GlassLayer } from "./GlassLayer";
+import { useGlassTheme } from "./useGlassTheme";
 
 function Shell({
   contextRow = false,
@@ -68,7 +37,6 @@ const outlineClasses =
 
 function Host({ className, children, ...props }: ComponentProps<"div">) {
   const glass = useGlassTheme();
-  const appearance = useRenderedAppearance();
   return (
     <div
       data-slot="composer-host"
@@ -81,16 +49,7 @@ function Host({ className, children, ...props }: ComponentProps<"div">) {
       )}
       {...props}
     >
-      {glass ? (
-        <Suspense fallback={null}>
-          <GlassLayer
-            data-slot="composer-glass"
-            data-theme={appearance}
-            aria-hidden
-            style={glassLayerStyle}
-          />
-        </Suspense>
-      ) : null}
+      {glass ? <GlassLayer slot="composer-glass" /> : null}
       {children}
     </div>
   );

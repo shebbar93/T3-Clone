@@ -27,3 +27,18 @@
   > [data-slot="composer-glass"] {
   --lg-rim-shine: 0;
 }
+[data-slot="scroll-to-end-glass"] + [data-scroll-to-end="true"] {
+  background: transparent !important;
+  border-color: transparent !important;
+  box-shadow: none !important;
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+}
+[data-slot="scroll-to-end-glass"] {
+  --lg-glass: color-mix(in srgb, #333333 72%, transparent);
+  --lg-blur: 8px;
+  --lg-glass-dispersion: 0;
+}
+:root:not(.dark) [data-slot="scroll-to-end-glass"] {
+  --lg-glass: rgb(228 228 228 / 0.72);
+}
