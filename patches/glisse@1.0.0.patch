@@ -1,0 +1,26 @@
+diff --git a/dist/index.cjs b/dist/index.cjs
+index e048a1fee62594a8506156892bd98ae71625c9ca..1ebe232620a5799ada8292a7483439dfe32557d1 100644
+--- a/dist/index.cjs
++++ b/dist/index.cjs
+@@ -3431,7 +3431,7 @@ function bend(element, source) {
+ 		}
+ 	};
+ }
+-const VAST = 8e4;
++const VAST = 4e5;
+ /**
+ * Bends what's behind the element. Content marked `data-glisse-backdrop`
+ * behind it is bent in every browser: filtered with the glass's lens placed
+diff --git a/dist/index.js b/dist/index.js
+index abc5d7b83fbc3e76527755f29485cce5415191cf..885c69fd49cf087e8e27d41f45ae243c6f2a0644 100644
+--- a/dist/index.js
++++ b/dist/index.js
+@@ -3430,7 +3430,7 @@ function bend(element, source) {
+ 		}
+ 	};
+ }
+-const VAST = 8e4;
++const VAST = 4e5;
+ /**
+ * Bends what's behind the element. Content marked `data-glisse-backdrop`
+ * behind it is bent in every browser: filtered with the glass's lens placed

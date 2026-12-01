@@ -8,10 +8,12 @@ Branch `local/pr-28191` is upstream `main` plus these local changes:
 | ------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Composer block caret (`caret-shape: block` on `.composer-tiptap` in `local-fork/videorc-theme.css`)                            | Local preference. Part of the [Videorc themes](#videorc-themes). Needs Chromium 144 or later (Electron 45 has Chromium 156).                                                                                                                                                    |
 | Allo font features (`font-feature-settings: "cv05", "ss03"` on `html` in `local-fork/videorc-theme.css`)                       | Dotted zero and open figures for the [Allo](https://allo.joshpuckett.me/) Interface font. `.font-mono` and `--diffs-font-features` reset to `normal`, so code and diffs do not get them. The prompt box keeps upstream's `normal`, so a separate Prompt font does not get them. |
+| No hover title on HTML documents (`aria-label` on the `<iframe>` in `HtmlRenderDocument`, `BrowserDocumentFrame.tsx`)          | Local preference. An `<iframe>` `title` shows as a tooltip on hover over a rendered HTML file, such as a diagram. `aria-label` keeps the name for screen readers.                                                                                                               |
 | Thread details hidden by default (`rightPanelStore.ts`)                                                                        | Local preference.                                                                                                                                                                                                                                                               |
 | Electron `45.2.3` (`apps/desktop/package.json`), `node-abi` `4.40.0` (`pnpm-workspace.yaml`)                                   | Electron 44 (Chromium 152) draws a typed `->` as `>` after the next space. Electron 45 (Chromium 156) draws the arrow correctly.                                                                                                                                                |
 | Rune look (`local-fork/rune-theme.css`, published as "Stillwater Rune" and "Carbonfox Rune")                                   | Components in the style of [Rune](https://github.com/anomalyco/rune). No app code change. See [Rune themes](#rune-themes).                                                                                                                                                      |
 | Videorc look (`local-fork/`, published as environment themes)                                                                  | Light skeuomorphic style from [Videorc UI](https://ui.videorc.com). No app code change. See [Videorc themes](#videorc-themes).                                                                                                                                                  |
+| Glass composer (`ComposerSurface.tsx`, `glisse` in `apps/web/package.json`, `patches/glisse@1.0.0.patch`)                      | The composer of "Carbonfox Drafting Glass" bends the reply text below it with [Glisse](https://github.com/0kzh/glisse) `Glass`. This is the one theme with app code. See [Glass theme](#glass-theme).                                                                           |
 | Composer focus (`ChatView.tsx`, `KeybindingsSettings.logic.ts`, `composer.focus` in `packages/contracts/src/keybindings.ts`)   | The `composer.focus` command puts focus in the prompt box. It has no default key. Bind Ctrl+L in Settings > Keybindings. Cmd+W closes the selected right panel tabs. When no right panel surface is left, Cmd+W also puts focus in the prompt box.                              |
 | Thread cycle (`resolveAdjacentThreadId` in `Sidebar.logic.ts`)                                                                 | `thread.previous` and `thread.next` go around from the first thread to the last, and from the last to the first.                                                                                                                                                                |
 | First working thread (`thread.firstWorking` in contracts, `packages/shared/src/keybindings.ts`, `Sidebar.tsx`)                 | `mod+shift+w` goes to the first thread in the Working section. If that thread is open, it stays open. Settings > Keybindings shows it as "Thread: First Working".                                                                                                               |
@@ -191,6 +193,39 @@ After a merge, `scripts/local-fork.sh selectors` also checks the Rune selectors.
 | Floating panel and dialog shadows             | The popup slots in the [Videorc look](#videorc-look) table                                                |
 
 To change the Rune look, edit `local-fork/rune-buttons.css` or `local-fork/rune-theme.css`, then run `scripts/local-fork.sh themes` and `scripts/local-fork.sh themes --apply`.
+
+## Glass theme
+
+"Carbonfox Drafting Glass" is Carbonfox Drafting with a glass composer. The original Carbonfox Drafting theme does not change.
+
+This is the one local theme that needs app code. Theme CSS cannot bend the page, so `ComposerSurface.tsx` adds a Glisse `Glass` layer inside `composer-host`. It adds the layer only when the theme id on `<html data-theme-id>` ends with `-glass`. Other themes do not load Glisse.
+
+For each `local-fork/themes/environment/<id>.json` that has a `<id>-glass.css` file, `themes --apply` publishes `<id>-glass.json`, shown as "&lt;Name&gt; Glass". It uses the same palette as `<id>.json`.
+
+| CSS of a Glass theme, in order                 | What it gives                                                                                  |
+| ---------------------------------------------- | ---------------------------------------------------------------------------------------------- |
+| `local-fork/videorc-theme.css`                 | Videorc look                                                                                   |
+| `local-fork/drafting-flat.css`                 | Flat Videorc gradients                                                                         |
+| `local-fork/rune-buttons.css`                  | Rune buttons                                                                                   |
+| `local-fork/themes/environment/<id>.css`       | The CSS of the Drafting theme                                                                  |
+| `local-fork/themes/environment/<id>-glass.css` | No host blur, glass tint and blur (`--lg-*`), corner ticks, no glass rim while the agent works |
+| `local-fork/drafting.css`                      | Sharp corners, corner ticks, and the Quicksilver composer edge                                 |
+
+Glisse does not bend glass that is larger than 80,000 px². The composer is about 736×112 px (82,000 px²), so `patches/glisse@1.0.0.patch` sets the limit to 400,000 px². `pnpm-workspace.yaml` pins `glisse` to `1.0.0` and applies the patch. On a conflict, `sync` takes upstream's `pnpm-workspace.yaml`, then puts the pin and the patch back. `build` stops if the patch is missing. Without the patch, the composer shows only blur, with no error.
+
+When a banner is attached to the composer, the theme hides the glass layer. The banner and the input area then use the Drafting look.
+
+`scripts/local-fork.sh selectors` does not check the Glass theme. After a merge, check these in Carbonfox Drafting Glass:
+
+| Look                                    | Depends on                                                                                   |
+| --------------------------------------- | -------------------------------------------------------------------------------------------- |
+| Reply text bends at the composer rim    | `Host` in `ComposerSurface.tsx`, the `data-theme-id` attribute on `<html>`, the Glisse patch |
+| No blur layer above the glass           | `[data-slot="composer-host"]`, `[data-slot="composer-shell"]` `::before`                     |
+| Corner ticks on the input area          | `[data-chat-composer-main-surface]`                                                          |
+| No glass rim while the agent works      | Composer button labels `Stop generation`, `Stopping`, `Queue message`, `Steer message`       |
+| Drafting look when a banner is attached | `[data-composer-banner-surface="attached"]`                                                  |
+
+To change the glass look, edit `local-fork/themes/environment/carbonfox-drafting-glass.css`, then run `themes` and `themes --apply`. To remove the theme, delete that file and run `themes --apply`.
 
 ## When upstream has the local fixes
 

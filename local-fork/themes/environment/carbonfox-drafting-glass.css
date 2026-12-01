@@ -1,0 +1,48 @@
+[data-slot="composer-shell"]:has([data-slot="composer-glass"])::before,
+[data-slot="composer-host"]:has(> [data-slot="composer-glass"])::before {
+  display: none !important;
+}
+[data-slot="composer-host"]:has(> [data-slot="composer-glass"]) {
+  background: transparent !important;
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+}
+[data-slot="composer-host"]:has([data-composer-banner-surface="attached"])
+  > [data-slot="composer-glass"] {
+  display: none !important;
+}
+[data-slot="composer-glass"] {
+  --lg-glass: color-mix(in srgb, #333333 72%, transparent);
+  --lg-blur: 8px;
+  --lg-glass-dispersion: 0.8;
+}
+:root:not(.dark) [data-slot="composer-glass"] {
+  --lg-glass: rgb(228 228 228 / 0.72);
+}
+[data-slot="composer-host"]:has(
+    button[aria-label^="Stop"],
+    button[aria-label="Queue message"],
+    button[aria-label="Steer message"]
+  )
+  > [data-slot="composer-glass"] {
+  --lg-rim-shine: 0;
+}
+[data-slot="composer-host"]:has(> [data-slot="composer-glass"]) [data-chat-composer-main-surface] {
+  --ob-tick-color: var(--ob-tick, var(--muted-foreground));
+  background-image:
+    linear-gradient(var(--ob-tick-color), var(--ob-tick-color)),
+    linear-gradient(var(--ob-tick-color), var(--ob-tick-color)),
+    linear-gradient(var(--ob-tick-color), var(--ob-tick-color)),
+    linear-gradient(var(--ob-tick-color), var(--ob-tick-color)) !important;
+  background-size:
+    7px 1px,
+    1px 7px,
+    7px 1px,
+    1px 7px !important;
+  background-position:
+    left top,
+    left top,
+    right bottom,
+    right bottom !important;
+  background-repeat: no-repeat !important;
+}

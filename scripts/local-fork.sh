@@ -36,7 +36,8 @@ pin_check() {
   node_abi="$(sed -nE 's/^  node-abi: ([0-9.]+)$/\1/p' pnpm-workspace.yaml)"
   version_ge "$electron" "$MIN_ELECTRON" || die "electron $electron is below $MIN_ELECTRON. Run: $0 sync"
   version_ge "${node_abi:-0}" "$MIN_NODE_ABI" || die "node-abi ${node_abi:-missing} is below $MIN_NODE_ABI. Run: $0 sync"
-  ok "electron $electron, node-abi $node_abi"
+  grep -qx '  glisse@1.0.0: patches/glisse@1.0.0.patch' pnpm-workspace.yaml || die "glisse patch is missing from pnpm-workspace.yaml. Run: $0 sync"
+  ok "electron $electron, node-abi $node_abi, glisse patch"
 }
 
 pin_electron() {
@@ -64,6 +65,23 @@ pin_node_abi() {
     sed -i '' -E "s/^  node-abi: [0-9.]+$/  node-abi: $MIN_NODE_ABI/" "$file"
     ok "node-abi $current -> $MIN_NODE_ABI"
   fi
+}
+
+pin_glisse_patch() {
+  local file=pnpm-workspace.yaml
+  node -e "
+    const fs = require('fs');
+    let text = fs.readFileSync('$file', 'utf8');
+    const add = (section, line) => {
+      if (text.includes('\n' + line + '\n')) return false;
+      if (!text.includes('\n' + section + '\n')) throw new Error(section + ' not found in $file');
+      text = text.replace('\n' + section + '\n', '\n' + section + '\n' + line + '\n');
+      return true;
+    };
+    const changed = [add('overrides:', '  glisse: 1.0.0'), add('patchedDependencies:', '  glisse@1.0.0: patches/glisse@1.0.0.patch')];
+    if (changed.some(Boolean)) fs.writeFileSync('$file', text);
+  " || die "could not put the glisse patch back in $file"
+  ok "glisse patch"
 }
 
 resolve_conflicts() {
@@ -101,6 +119,7 @@ cmd_sync() {
   [ "$merging" = 1 ] && resolve_conflicts
   pin_electron
   pin_node_abi
+  pin_glisse_patch
 
   step "vp i"
   vp i

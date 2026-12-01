@@ -139,6 +139,7 @@ overrides:
   app-builder-lib: 26.16.1
   electron-updater: 6.8.9
   expo-modules-core: 58.1.0
+  glisse: 1.0.0
   # Keep jsdom's optional peer consistent so Vite+ has one test-runner instance.
   "@exodus/bytes>@noble/hashes": "1.8.0"
   # Earlier React Navigation declarations create a circular type alias in TypeScript 7.
@@ -324,6 +325,7 @@ patchedDependencies:
   # the files it imports. Config files are now loaded on every run. The cache also re-added each
   # package import on every warm run and grew without bound.
   knip@6.34.0: patches/knip@6.34.0.patch
+  glisse@1.0.0: patches/glisse@1.0.0.patch
 
 # Unmet peers fail resolution, so a pin outside a dependency's peer range is
 # caught when the lockfile changes instead of scrolling past as a warning.

@@ -96,7 +96,9 @@ const addEnvironment = (
   const parts = [
     baseCss,
     sidecar,
-    id.endsWith("-drafting") || id.endsWith("-rune") ? draftingCss : null,
+    id.endsWith("-drafting") || id.endsWith("-rune") || id.endsWith("-drafting-glass")
+      ? draftingCss
+      : null,
   ];
   const themeCss = parts.filter((part) => part !== null).join("\n");
   outputs.push({
@@ -117,6 +119,19 @@ for (const file of jsonFiles(environmentDir)) {
   }
   addEnvironment(id, theme, `${css}\n${draftingFlatCss}\n${runeButtonsCss}`, `environment ${file}`);
   const { description: _description, ...rest } = theme;
+  const glassId = `${id}-glass`;
+  if (NodeFS.existsSync(NodePath.join(environmentDir, `${glassId}.css`))) {
+    const draftingSidecarPath = NodePath.join(environmentDir, `${id}.css`);
+    const draftingSidecar = NodeFS.existsSync(draftingSidecarPath)
+      ? NodeFS.readFileSync(draftingSidecarPath, "utf8")
+      : "";
+    addEnvironment(
+      glassId,
+      { ...rest, id: glassId, name: `${String(theme.name)} Glass` },
+      `${css}\n${draftingFlatCss}\n${runeButtonsCss}\n${draftingSidecar}`,
+      `glass copy of ${file}`,
+    );
+  }
   const runeId = id.replace(/-drafting$/, "-rune");
   const runeName = `${String(theme.name).replace(/ Drafting$/, "")} Rune`;
   addEnvironment(
