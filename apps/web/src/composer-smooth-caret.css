@@ -14,8 +14,8 @@
   pointer-events: none;
   user-select: none;
   white-space: pre;
-  background-color: var(--composer-caret-color, var(--app-theme-accent, var(--color-foreground)));
-  color: var(--composer-caret-text, var(--app-theme-accent-foreground, var(--color-background)));
+  background-color: var(--composer-caret-color, var(--color-foreground));
+  color: var(--composer-caret-text, var(--color-background));
   transition: transform 120ms
     linear(
       0,
