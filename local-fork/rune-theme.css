@@ -324,10 +324,10 @@ button.isolate.overflow-hidden.rounded-full:enabled {
 }
 
 html {
-  font-feature-settings: "cv05", "ss03";
+  font-feature-settings: var(--font-sans-features, "cv05", "ss03");
   --diffs-font-features: normal;
 }
 
 .font-mono {
-  font-feature-settings: normal;
+  font-feature-settings: var(--font-mono-features, normal);
 }
