@@ -263,11 +263,6 @@ div:has(> [data-thread-terminal-drawer][data-terminal-owner="drawer"]) {
   --ob-tick: var(--stillwater-text-muted);
   --ob-tick-active: var(--stillwater-accent);
 }
-.composer-tiptap {
-  caret-color: var(--stillwater-accent);
-}
 :root {
-  --composer-caret-color: var(--stillwater-accent);
-  --composer-caret-text: var(--stillwater-on-accent);
   --rune-edge: var(--ob-edge);
 }

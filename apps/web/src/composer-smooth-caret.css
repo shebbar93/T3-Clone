@@ -14,8 +14,8 @@
   pointer-events: none;
   user-select: none;
   white-space: pre;
-  background-color: var(--composer-caret-color, var(--color-foreground));
-  color: var(--composer-caret-text, var(--color-background));
+  background-color: var(--composer-caret-color, #c4a489);
+  color: var(--composer-caret-text, #1d2021);
   transition: transform 120ms
     linear(
       0,
