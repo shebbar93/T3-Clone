@@ -267,5 +267,7 @@ div:has(> [data-thread-terminal-drawer][data-terminal-owner="drawer"]) {
   caret-color: var(--stillwater-accent);
 }
 :root {
+  --composer-caret-color: var(--stillwater-accent);
+  --composer-caret-text: var(--stillwater-on-accent);
   --rune-edge: var(--ob-edge);
 }

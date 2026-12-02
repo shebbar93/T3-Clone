@@ -1,5 +1,5 @@
-/* Only transform glides and only opacity blinks, so the compositor runs both.
-   The easing samples a critically damped spring (period 105 ms) over 120 ms. */
+/* Only transform transitions. The blink toggles opacity.
+   The easing samples a spring with a 105 ms natural period over 120 ms. */
 .composer-tiptap[data-smooth-caret="active"] {
   caret-color: transparent;
 }
@@ -14,8 +14,8 @@
   pointer-events: none;
   user-select: none;
   white-space: pre;
-  background-color: var(--color-foreground);
-  color: var(--color-background);
+  background-color: var(--composer-caret-color, var(--color-foreground));
+  color: var(--composer-caret-text, var(--color-background));
   transition: transform 120ms
     linear(
       0,

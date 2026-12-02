@@ -264,6 +264,8 @@ svg.lucide {
 :root {
   --ob-tick: var(--stillwater-text-muted);
   --ob-tick-active: var(--stillwater-accent);
+  --composer-caret-color: var(--stillwater-accent);
+  --composer-caret-text: var(--stillwater-on-accent);
 }
 [data-slot="composer-host"]:has([data-composer-banner-surface="attached"]):focus-within
   [data-chat-composer-main-surface]::after {
