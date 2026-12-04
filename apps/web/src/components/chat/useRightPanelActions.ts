@@ -10,7 +10,7 @@ import { useStableCallback } from "../../hooks/useStableCallback";
 import { type ScopedThreadRef, type PreviewSessionSnapshot } from "@t3tools/contracts";
 import { scopeThreadRef } from "@t3tools/client-runtime/environment";
 import { sideThreadComposer, sideThreadKindOf } from "@t3tools/client-runtime/side-thread";
-import { readThreadShell } from "../../state/entities";
+import { readThreadCheckpointSummaries, readThreadShell } from "../../state/entities";
 import { scopedThreadKey } from "@t3tools/client-runtime/environment";
 import { useEffect } from "react";
 import {
@@ -112,6 +112,17 @@ export function useRightPanelActions(input: RightPanelActionsInput) {
     }
   };
   const onToggleDiffStable = useStableCallback(onToggleDiff);
+  const openLatestTurnDiff = () => {
+    if (!isServerThread || !activeThreadRef) return;
+    const [latestTurn] = readThreadCheckpointSummaries(activeThreadRef).toSorted(
+      (left, right) =>
+        right.checkpointTurnCount - left.checkpointTurnCount ||
+        right.completedAt.localeCompare(left.completedAt),
+    );
+    if (latestTurn) useDiffPanelStore.getState().selectTurn(activeThreadRef, latestTurn.runId);
+    useRightPanelStore.getState().open(activeThreadRef, "diff");
+    onDiffPanelOpen?.();
+  };
   const createBrowserSurface = (profileId?: string, duplicateFrom?: PreviewSessionSnapshot) => {
     if (!activeThreadRef || !canOperatePreview) return;
     void addBrowserSurface({
@@ -338,6 +349,7 @@ export function useRightPanelActions(input: RightPanelActionsInput) {
     },
     "threadPanel.toggle": () => toggleThreadPanel(),
     "diff.toggle": () => onToggleDiff(),
+    "diff.latestTurn": () => openLatestTurnDiff(),
   } satisfies ChatShortcutCommands;
 
   return {

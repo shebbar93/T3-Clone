@@ -1,0 +1,206 @@
+diff --git a/dist/index.cjs b/dist/index.cjs
+index e048a1f..9aee75f 100644
+--- a/dist/index.cjs
++++ b/dist/index.cjs
+@@ -397,7 +397,9 @@ function encode(key, draw) {
+ 		light: png(map.light),
+ 		shape: png(map.shape)
+ 	};
++	canvas.width = canvas.height = 0;
+ 	encoded.set(key, result);
++	if (encoded.size > 4) encoded.delete(encoded.keys().next().value);
+ 	return result;
+ }
+ /** WebKit needs filters in bounding-box units. */
+@@ -488,7 +490,7 @@ function graph(lenses, box, standIn) {
+ 		height: 1
+ 	})) filter.setAttribute(key, String(value));
+ 	const single = lenses.length === 1;
+-	const parts = lenses.map(({ maps, shine, blur, ink }, k) => {
++	const parts = lenses.map(({ maps, shine, blur, ink, mono }, k) => {
+ 		const merged = (name) => single ? name : `${name}-${k}`;
+ 		const image = (href, result) => svg("feImage", {
+ 			href,
+@@ -523,7 +525,7 @@ function graph(lenses, box, standIn) {
+ 				result: `${pull}-grey-${k}`
+ 			}), half);
+ 		}
+-		const rays = CHANNELS.map((_, i) => {
++		const rays = (mono ? CHANNELS.slice(0, 1) : CHANNELS).map((_, i) => {
+ 			const across = svg("feDisplacementMap", {
+ 				in: "SourceGraphic",
+ 				in2: `across-pull-${k}`,
+@@ -536,13 +538,13 @@ function graph(lenses, box, standIn) {
+ 				in2: `down-pull-${k}`,
+ 				xChannelSelector: "A",
+ 				yChannelSelector: "R",
+-				result: `ray-${k}-${i}`
++				result: mono ? `bent-${k}` : `ray-${k}-${i}`
+ 			});
+ 			boxed.push(across);
+ 			filter.append(across, down);
+ 			return [across, down];
+ 		});
+-		filter.append(...ink ? inked(k, ink) : spread(k));
++		if (!mono) filter.append(...ink ? inked(k, ink) : spread(k));
+ 		let soften;
+ 		if (blur) {
+ 			soften = svg("feGaussianBlur", {
+@@ -1179,7 +1181,8 @@ function fitBackdropLens(glass, options, sized = glass) {
+ 	if (!name) {
+ 		const built = graph([{
+ 			maps,
+-			shine
++			shine,
++			mono: dispersion === 0
+ 		}], false, false);
+ 		place$1(built, [{
+ 			x: 0,
+@@ -1190,12 +1193,24 @@ function fitBackdropLens(glass, options, sized = glass) {
+ 			dispersion,
+ 			blur: 0
+ 		}], width, height, false);
+-		name = `glisse-backdrop-${backdrops.size}`;
++		name = `glisse-backdrop-${++backdropCount}`;
+ 		built.filter.id = name;
+ 		container().append(built.filter);
+ 		backdrops.set(id, name);
+ 	}
+ 	glass.style.setProperty("--lg-filter", `url("#${name}") var(--lg-finish, saturate(1.5))`);
++	pruneBackdrops();
++}
++let backdropCount = 0;
++function pruneBackdrops() {
++	if (backdrops.size < 2) return;
++	const used = new Set();
++	for (const element of document.querySelectorAll("[style*=\"glisse-backdrop-\"]")) used.add(element.style.getPropertyValue("--lg-filter").match(/#(glisse-backdrop-\d+)/)?.[1]);
++	for (const [id, name] of backdrops) {
++		if (used.has(name)) continue;
++		document.getElementById(name)?.remove();
++		backdrops.delete(id);
++	}
+ }
+ // src/internal/optics.ts
+ const MEDIA = /^(IMG|VIDEO|CANVAS)$/;
+@@ -2927,7 +2942,9 @@ function rimPicture(shape, shine, edge, density) {
+ 		image.data.set(data);
+ 		context.putImageData(image, 0, 0);
+ 		url = canvas.toDataURL();
++		canvas.width = canvas.height = 0;
+ 		rims.set(key, url);
++		if (rims.size > 8) rims.delete(rims.keys().next().value);
+ 	}
+ 	return url;
+ }
+@@ -3431,7 +3448,7 @@ function bend(element, source) {
+ 		}
+ 	};
+ }
+-const VAST = 8e4;
++const VAST = 4e5;
+ /**
+ * Bends what's behind the element. Content marked `data-glisse-backdrop`
+ * behind it is bent in every browser: filtered with the glass's lens placed
+diff --git a/dist/index.js b/dist/index.js
+index abc5d7b..5b8e704 100644
+--- a/dist/index.js
++++ b/dist/index.js
+@@ -396,7 +396,9 @@ function encode(key, draw) {
+ 		light: png(map.light),
+ 		shape: png(map.shape)
+ 	};
++	canvas.width = canvas.height = 0;
+ 	encoded.set(key, result);
++	if (encoded.size > 4) encoded.delete(encoded.keys().next().value);
+ 	return result;
+ }
+ /** WebKit needs filters in bounding-box units. */
+@@ -487,7 +489,7 @@ function graph(lenses, box, standIn) {
+ 		height: 1
+ 	})) filter.setAttribute(key, String(value));
+ 	const single = lenses.length === 1;
+-	const parts = lenses.map(({ maps, shine, blur, ink }, k) => {
++	const parts = lenses.map(({ maps, shine, blur, ink, mono }, k) => {
+ 		const merged = (name) => single ? name : `${name}-${k}`;
+ 		const image = (href, result) => svg("feImage", {
+ 			href,
+@@ -522,7 +524,7 @@ function graph(lenses, box, standIn) {
+ 				result: `${pull}-grey-${k}`
+ 			}), half);
+ 		}
+-		const rays = CHANNELS.map((_, i) => {
++		const rays = (mono ? CHANNELS.slice(0, 1) : CHANNELS).map((_, i) => {
+ 			const across = svg("feDisplacementMap", {
+ 				in: "SourceGraphic",
+ 				in2: `across-pull-${k}`,
+@@ -535,13 +537,13 @@ function graph(lenses, box, standIn) {
+ 				in2: `down-pull-${k}`,
+ 				xChannelSelector: "A",
+ 				yChannelSelector: "R",
+-				result: `ray-${k}-${i}`
++				result: mono ? `bent-${k}` : `ray-${k}-${i}`
+ 			});
+ 			boxed.push(across);
+ 			filter.append(across, down);
+ 			return [across, down];
+ 		});
+-		filter.append(...ink ? inked(k, ink) : spread(k));
++		if (!mono) filter.append(...ink ? inked(k, ink) : spread(k));
+ 		let soften;
+ 		if (blur) {
+ 			soften = svg("feGaussianBlur", {
+@@ -1178,7 +1180,8 @@ function fitBackdropLens(glass, options, sized = glass) {
+ 	if (!name) {
+ 		const built = graph([{
+ 			maps,
+-			shine
++			shine,
++			mono: dispersion === 0
+ 		}], false, false);
+ 		place$1(built, [{
+ 			x: 0,
+@@ -1189,12 +1192,24 @@ function fitBackdropLens(glass, options, sized = glass) {
+ 			dispersion,
+ 			blur: 0
+ 		}], width, height, false);
+-		name = `glisse-backdrop-${backdrops.size}`;
++		name = `glisse-backdrop-${++backdropCount}`;
+ 		built.filter.id = name;
+ 		container().append(built.filter);
+ 		backdrops.set(id, name);
+ 	}
+ 	glass.style.setProperty("--lg-filter", `url("#${name}") var(--lg-finish, saturate(1.5))`);
++	pruneBackdrops();
++}
++let backdropCount = 0;
++function pruneBackdrops() {
++	if (backdrops.size < 2) return;
++	const used = new Set();
++	for (const element of document.querySelectorAll("[style*=\"glisse-backdrop-\"]")) used.add(element.style.getPropertyValue("--lg-filter").match(/#(glisse-backdrop-\d+)/)?.[1]);
++	for (const [id, name] of backdrops) {
++		if (used.has(name)) continue;
++		document.getElementById(name)?.remove();
++		backdrops.delete(id);
++	}
+ }
+ // src/internal/optics.ts
+ const MEDIA = /^(IMG|VIDEO|CANVAS)$/;
+@@ -2926,7 +2941,9 @@ function rimPicture(shape, shine, edge, density) {
+ 		image.data.set(data);
+ 		context.putImageData(image, 0, 0);
+ 		url = canvas.toDataURL();
++		canvas.width = canvas.height = 0;
+ 		rims.set(key, url);
++		if (rims.size > 8) rims.delete(rims.keys().next().value);
+ 	}
+ 	return url;
+ }
+@@ -3430,7 +3447,7 @@ function bend(element, source) {
+ 		}
+ 	};
+ }
+-const VAST = 8e4;
++const VAST = 4e5;
+ /**
+ * Bends what's behind the element. Content marked `data-glisse-backdrop`
+ * behind it is bent in every browser: filtered with the glass's lens placed
