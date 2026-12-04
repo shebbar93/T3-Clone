@@ -3,6 +3,7 @@ import type { Node as ProseMirrorNode } from "@tiptap/pm/model";
 import { Plugin, PluginKey, TextSelection } from "@tiptap/pm/state";
 import type { EditorView } from "@tiptap/pm/view";
 
+import { caretLineDirection } from "~/composer-text-direction";
 import { observeResize } from "~/lib/observeResize";
 import "./composer-smooth-caret.css";
 
@@ -56,6 +57,7 @@ interface Measurement {
   readonly origin: Origin;
   readonly scrollport: Scrollport;
   readonly pixelRatio: number;
+  readonly rtl: boolean;
 }
 
 interface ViewPosition {
@@ -68,12 +70,13 @@ interface Paint {
   readonly text: string;
 }
 
+const BLINK_CYCLES = 8;
 const BLINK = {
   delay: 450,
   duration: 600,
   direction: "alternate",
   easing: "cubic-bezier(0.37, 0, 0.63, 1)",
-  iterations: Infinity,
+  iterations: BLINK_CYCLES * 2,
 } satisfies KeyframeAnimationOptions;
 const BAR_WIDTH_PX = 2;
 const BLOCK_WIDTH_EM = 0.6;
@@ -97,16 +100,17 @@ function paintedWidthOf(located: Located): number {
   }
 }
 
-function toTarget({ located, origin, scrollport, pixelRatio }: Measurement): CaretTarget {
+function toTarget({ located, origin, scrollport, pixelRatio, rtl }: Measurement): CaretTarget {
   const { box } = located;
   if (box.top < scrollport.top || box.bottom > scrollport.bottom) return HIDDEN;
   const toDevice = ({ round, value }: { round: (value: number) => number; value: number }) =>
     round(value * pixelRatio) / pixelRatio;
   const width = paintedWidthOf(located);
+  const left = rtl && located.kind === "shown" && box.width === 0 ? box.left - width : box.left;
   const x = Math.max(
     toDevice({ round: Math.ceil, value: scrollport.left - origin.left }),
     Math.min(
-      toDevice({ round: Math.round, value: box.left - origin.left }),
+      toDevice({ round: Math.round, value: left - origin.left }),
       toDevice({ round: Math.floor, value: scrollport.right - origin.left - width }),
     ),
   );
@@ -205,12 +209,11 @@ function textAfter({ view, pos }: ViewPosition) {
   return child instanceof Text ? { text: child, offset: 0 } : null;
 }
 
-function glyphAfter({ text, offset }: { text: Text; offset: number }) {
+function glyphAfter({ range, text, offset }: { range: Range; text: Text; offset: number }) {
   const grapheme = graphemes
     .segment(text.data.slice(offset, offset + GRAPHEME_SLICE_LENGTH))
     .containing(0)?.segment;
   if (!grapheme) return null;
-  const range = document.createRange();
   range.setStart(text, offset);
   range.setEnd(text, offset + grapheme.length);
   const rect = range.getClientRects().item(0);
@@ -230,16 +233,18 @@ function isChip(node: ProseMirrorNode | null) {
 
 function locateCaret({
   view,
+  range,
   fontOf,
 }: {
   view: EditorView;
+  range: Range;
   fontOf: (element: Element) => CaretFont;
 }): Located | null {
   const { $head, head } = view.state.selection;
   const at = { view, pos: head };
   if (isChip($head.nodeAfter)) return { kind: "bar", box: caretRect(at) };
   const found = textAfter(at);
-  const glyph = found && glyphAfter(found);
+  const glyph = found && glyphAfter({ range, ...found });
   const owner = found ? found.text.parentElement : ownerAt(at);
   if (!owner) return null;
   return {
@@ -283,6 +288,7 @@ function mountSmoothCaret(view: EditorView) {
   host.append(caret);
 
   const abort = new AbortController();
+  const range = document.createRange();
   const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
   let focused = view.hasFocus();
   let motion: Motion = "glide";
@@ -318,7 +324,7 @@ function mountSmoothCaret(view: EditorView) {
     if (!(selection instanceof TextSelection) || !selection.empty) return HIDDEN;
     const originElement = view.dom.offsetParent;
     if (!originElement) return HIDDEN;
-    const located = locateCaret({ view, fontOf });
+    const located = locateCaret({ view, range, fontOf });
     if (!located) return HIDDEN;
     const scroller = paddingOrigin(view.dom);
     return toTarget({
@@ -330,6 +336,7 @@ function mountSmoothCaret(view: EditorView) {
         bottom: scroller.top + view.dom.clientHeight,
       },
       pixelRatio: window.devicePixelRatio,
+      rtl: caretLineDirection(view.state) === "rtl",
     });
   };
 
@@ -360,6 +367,10 @@ function mountSmoothCaret(view: EditorView) {
     snap();
   };
 
+  const syncReducedMotion = () => {
+    if (applied.kind !== "hidden") restartBlink();
+  };
+
   syncMode();
   const { signal } = abort;
   view.dom.addEventListener(
@@ -382,7 +393,11 @@ function mountSmoothCaret(view: EditorView) {
   view.dom.addEventListener("compositionend", schedule, { signal });
   view.dom.addEventListener("scroll", snap, { signal, passive: true });
   document.fonts.addEventListener("loadingdone", resync, { signal });
-  const stopObservingSize = observeResize(view.dom, resync);
+  reducedMotion.addEventListener("change", syncReducedMotion, { signal });
+  const stopObservingSize = observeResize(view.dom, () => {
+    fonts = new WeakMap();
+    schedule();
+  });
   schedule();
 
   return {
