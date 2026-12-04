@@ -70,7 +70,7 @@ interface Paint {
   readonly text: string;
 }
 
-const BLINK_CYCLES = 8;
+const BLINK_CYCLES = 1500;
 const BLINK = {
   delay: 450,
   duration: 600,
