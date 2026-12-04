@@ -1,4 +1,4 @@
-/* Only transform transitions. The blink toggles opacity.
+/* Only transform transitions. The blink animates opacity from script.
    The easing samples a spring with a 105 ms natural period over 120 ms. */
 .composer-tiptap[data-smooth-caret="active"] {
   caret-color: transparent;
@@ -36,8 +36,4 @@
 
 .composer-smooth-caret[data-motion="snap"] {
   transition: none;
-}
-
-.composer-smooth-caret[data-blink="off"] {
-  opacity: 0;
 }

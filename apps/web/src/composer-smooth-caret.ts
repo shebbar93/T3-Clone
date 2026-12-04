@@ -68,7 +68,13 @@ interface Paint {
   readonly text: string;
 }
 
-const BLINK_INTERVAL_MS = 500;
+const BLINK = {
+  delay: 450,
+  duration: 600,
+  direction: "alternate",
+  easing: "cubic-bezier(0.37, 0, 0.63, 1)",
+  iterations: Infinity,
+} satisfies KeyframeAnimationOptions;
 const BAR_WIDTH_PX = 2;
 const BLOCK_WIDTH_EM = 0.6;
 const GRAPHEME_SLICE_LENGTH = 32;
@@ -284,7 +290,8 @@ function mountSmoothCaret(view: EditorView) {
   let applied: CaretTarget = HIDDEN;
   let paint: Paint | null = null;
   let frame = 0;
-  let blink = 0;
+  const blink = caret.animate({ opacity: [1, 0] }, BLINK);
+  blink.cancel();
 
   const fontOf = (element: Element) => {
     let font = fonts.get(element);
@@ -301,12 +308,8 @@ function mountSmoothCaret(view: EditorView) {
   };
 
   const restartBlink = () => {
-    window.clearInterval(blink);
-    caret.dataset.blink = "on";
-    if (reducedMotion.matches) return;
-    blink = window.setInterval(() => {
-      caret.dataset.blink = caret.dataset.blink === "on" ? "off" : "on";
-    }, BLINK_INTERVAL_MS);
+    blink.cancel();
+    if (!reducedMotion.matches) blink.play();
   };
 
   const measure = () => {
@@ -339,7 +342,7 @@ function mountSmoothCaret(view: EditorView) {
     if (sameTarget({ a: applied, b: target })) return;
     paint = applyTarget({ caret, previous: paint, target, motion: next });
     applied = target;
-    if (target.kind === "hidden") window.clearInterval(blink);
+    if (target.kind === "hidden") blink.cancel();
     else restartBlink();
   };
 
@@ -388,7 +391,7 @@ function mountSmoothCaret(view: EditorView) {
       abort.abort();
       stopObservingSize();
       window.cancelAnimationFrame(frame);
-      window.clearInterval(blink);
+      blink.cancel();
       caret.remove();
       delete view.dom.dataset.smoothCaret;
     },
