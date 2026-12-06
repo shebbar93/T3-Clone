@@ -21,6 +21,7 @@ Branch `local/pr-28191` is upstream `main` plus these local changes:
 | First working thread (`thread.firstWorking` in contracts, `packages/shared/src/keybindings.ts`, `Sidebar.tsx`)                 | `mod+shift+w` goes to the first thread in the Working section. If that thread is open, it stays open. Settings > Keybindings shows it as "Thread: First Working".                                                                                                                                                                                                                                                                                                                                                                                                                                                |
 | Latest turn diff (`diff.latestTurn` in contracts, `useRightPanelActions.ts`, `readThreadCheckpointSummaries` in `entities.ts`) | Opens Changes on the latest turn of the thread. With no turn checkpoints, Changes opens on the branch view. It has no default key, because `mod+shift+d` stays on dictation. Bind `mod+shift+d` in Settings > Keybindings as "Diff: Open Latest Turn" and replace dictation.                                                                                                                                                                                                                                                                                                                                     |
 | Generative UI cards (`local-fork/genui-mcp/`, `scripts/local-fork.sh genui`)                                                   | Agents show answers as live cards in T3 Code, for Codex, Claude Code, and Pi. Pi support changes `packages/provider-pi/src/server/{adapter,mcpApps}.ts`, `ProviderHost.ts`, `ProviderHostLive.ts`, and `packages/shared/src/{mcpApp,toolOutput}.ts`. See [Generative UI cards](#generative-ui-cards).                                                                                                                                                                                                                                                                                                            |
+| Pi idle stop after 30 minutes (no `canResumeAfterRestart` in `packages/provider-pi/src/server/adapter.ts`)                     | Upstream [#49083](https://github.com/pingdotgg/t3code/pull/49083) (`a36b40bdb0`) set `canResumeAfterRestart: true` on Pi, so T3 stopped an idle Pi session after 2 minutes. The stop also stopped Pi cache warming and cleared the extension status above the composer. Without the field, T3 stops an idle Pi session after 30 minutes. This is the same as the Pi idle cache warming limit (`cacheWarming: "idle"`).                                                                                                                                                                                           |
 
 A new command needs a label in `KeybindingsSettings.logic.ts` and its key in each `apps/web/src/i18n/translations/*.json`, or `KeybindingsSettings.logic.test.ts` fails. Get the key from `vp run @t3tools/web#i18n:generate`. Upstream uses GT v12, so the key is not the old hash. Do not commit the full output. It also changes many keys that are not local. Add only the new key, then run `vp run i18n:check`. After a merge that changes the GT version, take upstream catalogs and add the local keys again.
 
@@ -263,6 +264,7 @@ How it works:
 - Pi ignores `visibility: ["app"]`, so its `mcp.json` entry sets `toolExposure`: `render_ui` and `ui_reference` are direct, and `genui_rpc` is hidden.
 - The view is React and react-native-web in one HTML file, `dist/view.html`.
 - The glass look is CSS only, in `src/view/glass.css`.
+- `.genui-card` has `display: flow-root`. Without it, the 4 px margin of the genui root goes out through `body`. Then the view reports a height that is 4 px too short, and the frame cuts the bottom of the Source row.
 
 Limits:
 
@@ -385,5 +387,13 @@ git show upstream/main:apps/web/src/index.css | grep -n 'caret-shape'
 ```
 
 If upstream has Electron 45 or later, remove the local Electron and `node-abi` change.
+
+After each merge, make sure that Pi has no `canResumeAfterRestart` again:
+
+```sh
+rg -n 'canResumeAfterRestart' packages/provider-pi/src/server/adapter.ts
+```
+
+The command must find nothing. If it finds the line, delete it. If upstream adds an idle time for each provider, set 30 minutes for Pi in that place, then remove this local change.
 If upstream sets `caret-shape` on `.composer-tiptap`, remove the `caret-shape` rule from `local-fork/videorc-theme.css`, then run `scripts/local-fork.sh themes --apply`.
 If no local fix is left, build from `upstream/main` with the same steps.
