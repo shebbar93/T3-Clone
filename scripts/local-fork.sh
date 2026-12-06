@@ -292,25 +292,31 @@ add_genui_entry() {
   node -e '
     const fs = require("fs");
     const path = require("path");
-    const [file, server] = process.argv.slice(1);
+    const [file, server, exposure] = process.argv.slice(1);
     const exists = fs.existsSync(file);
     const config = exists ? JSON.parse(fs.readFileSync(file, "utf8")) : {};
-    config.mcpServers = { ...config.mcpServers, genui: { command: "node", args: [server] } };
+    const existing = config.mcpServers?.genui ?? {};
+    const entry = { ...existing, command: "node", args: [server] };
+    if (exposure) entry.toolExposure = { ...existing.toolExposure, ...JSON.parse(exposure) };
+    config.mcpServers = { ...config.mcpServers, genui: entry };
     fs.mkdirSync(path.dirname(file), { recursive: true });
     const tmp = path.join(path.dirname(file), `.${path.basename(file)}.${process.pid}.tmp`);
     fs.writeFileSync(tmp, `${JSON.stringify(config, null, 2)}\n`, { mode: exists ? fs.statSync(file).mode & 0o777 : 0o644 });
     fs.renameSync(tmp, file);
-  ' "$1" "$2"
+  ' "$1" "$2" "${3:-}"
 }
 
 cmd_genui() {
-  local dir="$ROOT/local-fork/genui-mcp" server settings="$HOME/.t3/userdata/settings.json" pi_mcp="$HOME/.pi/agent/mcp.json"
+  local dir="$ROOT/local-fork/genui-mcp" server settings="$HOME/.t3/userdata/settings.json" pi_mcp="$HOME/.pi/agent/mcp.json" pi_exposure='{ "render_ui": "direct", "genui_rpc": "hidden" }'
   server="$dir/dist/server.mjs"
   step "build the genui cards server"
   (cd "$dir" && npm ci && node build.mjs) || die "genui build failed"
   if [ "${1:-}" != "--apply" ]; then
-    echo 'Add this entry under "mcpServers" in ~/.t3/userdata/settings.json and ~/.pi/agent/mcp.json:'
+    echo 'Add this entry under "mcpServers" in ~/.t3/userdata/settings.json:'
     echo "  \"genui\": { \"command\": \"node\", \"args\": [\"$server\"] }"
+    echo 'Add this entry under "mcpServers" in ~/.pi/agent/mcp.json:'
+    echo "  \"genui\": { \"command\": \"node\", \"args\": [\"$server\"], \"toolExposure\": $pi_exposure }"
+    echo 'Other fields already in each genui entry are kept.'
     echo "Next: $0 genui --apply"
     return 0
   fi
@@ -319,7 +325,7 @@ cmd_genui() {
   add_genui_entry "$settings" "$server" || die "could not add genui to $settings"
   ok "genui in $settings. Start a new agent session to use it"
   step "add genui to $pi_mcp"
-  add_genui_entry "$pi_mcp" "$server" || die "could not add genui to $pi_mcp"
+  add_genui_entry "$pi_mcp" "$server" "$pi_exposure" || die "could not add genui to $pi_mcp"
   ok "genui in $pi_mcp. Run /reload in Pi or start a new session to use it"
 }
 

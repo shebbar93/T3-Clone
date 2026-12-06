@@ -260,6 +260,7 @@ How it works:
 
 - The server imports the genui engine from npm: `paseo-plugin-genui@0.3.3`.
 - The `render_ui` result carries the card data in `_meta["t3-genui/preload"]`. The card calls `genui_rpc` for other data. `ui_reference` gives the spec language.
+- Pi ignores `visibility: ["app"]`, so its `mcp.json` entry sets `toolExposure`: `render_ui` is direct and `genui_rpc` is hidden.
 - The view is React and react-native-web in one HTML file, `dist/view.html`.
 - The glass look is CSS only, in `src/view/glass.css`.
 
