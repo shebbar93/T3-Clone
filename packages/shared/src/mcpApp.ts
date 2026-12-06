@@ -158,12 +158,6 @@ export function claudeMcpToolName(server: string, tool: string): string {
   return `${claudeMcpToolPrefix(server)}${claudeMcpToolNamePart(tool)}`;
 }
 
-export const piMcpNamePart = (name: string) => name.replace(/[^A-Za-z0-9_]/g, "_");
-
-export function piMcpToolName(server: string, tool: string): string {
-  return `mcp__${piMcpNamePart(server)}__${piMcpNamePart(tool)}`;
-}
-
 export function mcpAppToolCallableByApp(meta: unknown): boolean {
   const visibility =
     Predicate.isObject(meta) && Predicate.isObject(meta.ui) ? meta.ui.visibility : undefined;
