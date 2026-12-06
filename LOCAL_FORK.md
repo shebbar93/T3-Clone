@@ -53,7 +53,7 @@ Quit `T3 Code (Nightly)` before you open it. Both apps use the bundle id `com.t3
 | `selectors`             | Checks that each selector in the [Videorc look](#videorc-look) table still exists in `apps/web/src`.                                                                                                                                                                 |
 | `upstream-status`       | Prints `KEEP` or `REMOVE` for each local change. See [When upstream has the local fixes](#when-upstream-has-the-local-fixes).                                                                                                                                        |
 | `themes [--apply]`      | Without `--apply`, shows what would change in the published [Videorc themes](#videorc-themes) and changes nothing. With `--apply`, publishes them.                                                                                                                   |
-| `genui [--apply]`       | Builds the genui cards server in `local-fork/genui-mcp` and prints its settings entry. With `--apply`, adds the entry to `mcpServers` in `~/.t3/userdata/settings.json`. See [Generative UI cards](#generative-ui-cards).                                            |
+| `genui [--apply]`       | Builds the genui cards server in `local-fork/genui-mcp` and prints its settings entry. With `--apply`, adds the entry to `mcpServers` in `~/.t3/userdata/settings.json` and `~/.pi/agent/mcp.json`. See [Generative UI cards](#generative-ui-cards).                 |
 
 Usual update:
 
@@ -253,13 +253,14 @@ The server is in `local-fork/genui-mcp`. It is one stdio MCP server that serves 
 
 To install:
 
-1. Run `scripts/local-fork.sh genui --apply`. The script builds the server and adds `genui` under `mcpServers` in `~/.t3/userdata/settings.json`. Without `--apply`, it builds and prints the entry only.
+1. Run `scripts/local-fork.sh genui --apply`. The script builds the server and adds `genui` under `mcpServers` in `~/.t3/userdata/settings.json`. It also adds `genui` under `mcpServers` in `~/.pi/agent/mcp.json`, so Pi registers the server too. Without `--apply`, it builds and prints the entry only.
 2. Start a new agent session. Agent sessions read the change when they start.
 
 How it works:
 
 - The server imports the genui engine from npm: `paseo-plugin-genui@0.3.3`.
 - The `render_ui` result carries the card data in `_meta["t3-genui/preload"]`. The card calls `genui_rpc` for other data. `ui_reference` gives the spec language.
+- Pi ignores `visibility: ["app"]`, so its `mcp.json` entry sets `toolExposure`: `render_ui` is direct and `genui_rpc` is hidden.
 - The view is React and react-native-web in one HTML file, `dist/view.html`.
 - The glass look is CSS only, in `src/view/glass.css`.
 
