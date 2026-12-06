@@ -288,6 +288,32 @@ cmd_themes() {
   esac
 }
 
+cmd_genui() {
+  local dir="$ROOT/local-fork/genui-mcp" server settings="$HOME/.t3/userdata/settings.json"
+  server="$dir/dist/server.mjs"
+  step "build the genui cards server"
+  (cd "$dir" && npm ci && node build.mjs) || die "genui build failed"
+  if [ "${1:-}" != "--apply" ]; then
+    echo 'Add this entry under "mcpServers" in ~/.t3/userdata/settings.json:'
+    echo "  \"genui\": { \"command\": \"node\", \"args\": [\"$server\"] }"
+    echo "Next: $0 genui --apply"
+    return 0
+  fi
+  [ -f "$settings" ] || die "$settings not found. Start T3 Code once, then run: $0 genui --apply"
+  step "add genui to $settings"
+  node -e '
+    const fs = require("fs");
+    const path = require("path");
+    const [file, server] = process.argv.slice(1);
+    const settings = JSON.parse(fs.readFileSync(file, "utf8"));
+    settings.mcpServers = { ...settings.mcpServers, genui: { command: "node", args: [server] } };
+    const tmp = path.join(path.dirname(file), `.${path.basename(file)}.${process.pid}.tmp`);
+    fs.writeFileSync(tmp, `${JSON.stringify(settings, null, 2)}\n`, { mode: fs.statSync(file).mode & 0o777 });
+    fs.renameSync(tmp, file);
+  ' "$settings" "$server" || die "could not add genui to $settings"
+  ok "genui in $settings. Start a new agent session to use it"
+}
+
 cmd_upstream_status() {
   git fetch upstream
   local electron
@@ -317,6 +343,7 @@ Usage: $0 <command>
   selectors               Check that Videorc selectors still exist in apps/web/src
   upstream-status         Show which local changes upstream now has
   themes [--apply]        Show, or publish, the Videorc environment themes in ~/.t3/userdata/themes
+  genui [--apply]         Build the genui cards server. Print its settings entry, or with --apply, add it to ~/.t3/userdata/settings.json
 EOF
 }
 
@@ -329,5 +356,6 @@ case "${1:-}" in
   selectors) cmd_selectors ;;
   upstream-status) cmd_upstream_status ;;
   themes) shift; cmd_themes "$@" ;;
+  genui) shift; cmd_genui "$@" ;;
   *) usage; exit 1 ;;
 esac

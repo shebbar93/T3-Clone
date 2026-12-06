@@ -20,6 +20,7 @@ Branch `local/pr-28191` is upstream `main` plus these local changes:
 | Thread cycle (`resolveAdjacentThreadId` in `Sidebar.logic.ts`)                                                                 | `thread.previous` and `thread.next` go around from the first thread to the last, and from the last to the first.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 |
 | First working thread (`thread.firstWorking` in contracts, `packages/shared/src/keybindings.ts`, `Sidebar.tsx`)                 | `mod+shift+w` goes to the first thread in the Working section. If that thread is open, it stays open. Settings > Keybindings shows it as "Thread: First Working".                                                                                                                                                                                                                                                                                                                                                                                                                                                |
 | Latest turn diff (`diff.latestTurn` in contracts, `useRightPanelActions.ts`, `readThreadCheckpointSummaries` in `entities.ts`) | Opens Changes on the latest turn of the thread. With no turn checkpoints, Changes opens on the branch view. It has no default key, because `mod+shift+d` stays on dictation. Bind `mod+shift+d` in Settings > Keybindings as "Diff: Open Latest Turn" and replace dictation.                                                                                                                                                                                                                                                                                                                                     |
+| Generative UI cards (`local-fork/genui-mcp/`, `scripts/local-fork.sh genui`)                                                   | Agents show answers as live cards in T3 Code, for Codex and Claude Code. No upstream file changes. See [Generative UI cards](#generative-ui-cards).                                                                                                                                                                                                                                                                                                                                                                                                                                                              |
 
 A new command needs a label in `KeybindingsSettings.logic.ts` and its key in each `apps/web/src/i18n/translations/*.json`, or `KeybindingsSettings.logic.test.ts` fails. Get the key from `vp run @t3tools/web#i18n:generate`. Upstream uses GT v12, so the key is not the old hash. Do not commit the full output. It also changes many keys that are not local. Add only the new key, then run `vp run i18n:check`. After a merge that changes the GT version, take upstream catalogs and add the local keys again.
 
@@ -52,6 +53,7 @@ Quit `T3 Code (Nightly)` before you open it. Both apps use the bundle id `com.t3
 | `selectors`             | Checks that each selector in the [Videorc look](#videorc-look) table still exists in `apps/web/src`.                                                                                                                                                                 |
 | `upstream-status`       | Prints `KEEP` or `REMOVE` for each local change. See [When upstream has the local fixes](#when-upstream-has-the-local-fixes).                                                                                                                                        |
 | `themes [--apply]`      | Without `--apply`, shows what would change in the published [Videorc themes](#videorc-themes) and changes nothing. With `--apply`, publishes them.                                                                                                                   |
+| `genui [--apply]`       | Builds the genui cards server in `local-fork/genui-mcp` and prints its settings entry. With `--apply`, adds the entry to `mcpServers` in `~/.t3/userdata/settings.json`. See [Generative UI cards](#generative-ui-cards).                                            |
 
 Usual update:
 
@@ -242,6 +244,49 @@ The Scroll to end motion is CSS only, so the compositor runs it at the display r
 - Fade with `opacity` only on the glass and the button, not on an ancestor. An ancestor with `opacity` below 1 becomes the backdrop root, and the glass stops bending the page while it fades.
 
 To change the glass look, edit `local-fork/themes/environment/carbonfox-drafting-glass.css`, then run `themes` and `themes --apply`. To remove the theme, delete that file and run `themes --apply`.
+
+## Generative UI cards
+
+Agents can show an answer as a live card in T3 Code. An agent calls the `render_ui` tool. T3 Code shows the card under the tool call. This works for Codex and Claude Code only.
+
+The server is in `local-fork/genui-mcp`. It is one stdio MCP server that serves an MCP App view. No upstream file changes.
+
+To install:
+
+1. Run `scripts/local-fork.sh genui --apply`. The script builds the server and adds `genui` under `mcpServers` in `~/.t3/userdata/settings.json`. Without `--apply`, it builds and prints the entry only.
+2. Start a new agent session. Agent sessions read the change when they start.
+
+How it works:
+
+- The server imports the genui engine from npm: `paseo-plugin-genui@0.3.3`.
+- The `render_ui` result carries the card data in `_meta`.
+- The view is React and react-native-web in one HTML file, `dist/view.html`.
+- The glass look is CSS only, in `src/view/glass.css`.
+
+Limits:
+
+- The card appears when the tool call ends. It does not appear while the agent streams.
+- `Threads()` shows no data.
+- genui refuses a card that has only buttons.
+- Inline height is up to 2000 px on web and 420 px on mobile.
+- The card is an iframe. It cannot blur the thread behind it.
+
+After a merge, check these in a Codex or Claude Code session:
+
+| Part                            | Depends on                                                                         |
+| ------------------------------- | ---------------------------------------------------------------------------------- |
+| Card host, sizing, and messages | `packages/client-runtime/src/mcpApps/host.ts`                                      |
+| Card colors and fonts           | The `--color-*` host style variables from `mcpAppStyleVariables`, in the same file |
+| Card security policy            | The CSP in `McpAppSnapshot`, in `apps/server/src/mcpApps/McpAppSnapshot.ts`        |
+
+Proof: run `cd local-fork/genui-mcp && npm run verify`. It runs every gallery spec in Electron, with software compositing on this machine. The expected result:
+
+- 174 of 176 gallery specs render. Two specs are exempt by name: `Button.ui` and `Button-destructive.ui`.
+- Main thread: p95 per frame is under 1 ms.
+- CPU per press: p95 is about 2.3 ms.
+- Heap: about 0.8 MB per card.
+
+Attribution: genui is Apache-2.0 by anh-chu, ported from [ComicBit/bb-plugin-genui](https://github.com/ComicBit/bb-plugin-genui) (Apache-2.0). The press, easing, and enter values come from bilalgursen/liquid-glass (MIT). The four pull request glyphs use Lucide (ISC) icon data.
 
 ## When upstream has the local fixes
 
