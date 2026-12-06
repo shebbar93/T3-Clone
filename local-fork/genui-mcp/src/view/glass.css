@@ -25,6 +25,7 @@ body {
 }
 
 .genui-card {
+  display: flow-root;
   border-radius: 14px;
   background-color: color-mix(in srgb, var(--genui-surface1) 72%, transparent);
   box-shadow:
