@@ -75,9 +75,15 @@ export const make = Effect.fn("PiMcpApps.make")(function* (input: {
       ...(cause === undefined ? {} : { cause }),
     });
 
+  const close = Effect.fn("PiMcpApps.close")(function* (client: Client) {
+    yield* Effect.tryPromise({
+      try: () => client.close(),
+      catch: (cause) => protocolError("MCP client did not close.", cause),
+    }).pipe(Effect.ignore);
+  });
+
   const connect = Effect.fn("PiMcpApps.connect")(function* (name: string, launch: StdioLaunch) {
     const client = new Client({ name: "t3-code", version: "1.0.0" });
-    yield* Scope.addFinalizer(scope, Effect.promise(() => client.close()).pipe(Effect.ignore));
     yield* Effect.tryPromise({
       try: (signal) =>
         client.connect(
@@ -90,7 +96,8 @@ export const make = Effect.fn("PiMcpApps.make")(function* (input: {
           { signal },
         ),
       catch: (cause) => protocolError(`MCP server ${name} did not start.`, cause),
-    }).pipe(Effect.onError(() => Effect.promise(() => client.close()).pipe(Effect.ignore)));
+    }).pipe(Effect.onError(() => close(client)));
+    yield* Scope.addFinalizer(scope, close(client));
     return client;
   });
 

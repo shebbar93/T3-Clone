@@ -253,11 +253,19 @@ function isBoundedStructuredToolValue(value: unknown): boolean {
 }
 
 function piMcpCallToolResult(result: unknown) {
-  const content = recordField(result, "content");
-  const structuredContent = recordField(result, "structuredContent");
+  const wrapped = recordField(result, "structuredContent");
+  const mcp =
+    Predicate.isObject(wrapped) && Array.isArray(recordField(wrapped, "content"))
+      ? wrapped
+      : undefined;
+  const source = mcp ?? result;
+  const content = recordField(source, "content");
+  const structuredContent = recordField(source, "structuredContent");
+  const isError = recordField(mcp, "isError");
   return {
     content: Array.isArray(content) ? content : [],
     ...(structuredContent === undefined ? {} : { structuredContent }),
+    ...(isError === undefined ? {} : { isError }),
   };
 }
 
