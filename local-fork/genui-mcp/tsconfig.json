@@ -1,0 +1,22 @@
+{
+  "compilerOptions": {
+    "target": "ES2023",
+    "module": "ESNext",
+    "moduleResolution": "Bundler",
+    "lib": ["ES2023", "DOM", "DOM.Iterable"],
+    "types": ["node"],
+    "jsx": "react-jsx",
+    "strict": true,
+    "skipLibCheck": true,
+    "noEmit": true,
+    "esModuleInterop": true,
+    "baseUrl": ".",
+    "paths": {
+      "@getpaseo/plugin": ["./src/shims/plugin-root.ts"],
+      "@getpaseo/plugin/server": ["./src/shims/plugin-server.ts"],
+      "paseo-plugin-genui/client/live-ui": ["./types/genui-live-ui.d.ts"],
+      "paseo-plugin-genui/client/reply-queue": ["./types/genui-reply-queue.d.ts"]
+    }
+  },
+  "include": ["src", "types"]
+}
