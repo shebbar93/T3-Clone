@@ -280,7 +280,7 @@ cmd_themes() {
   command -v bun >/dev/null || die "bun not found. Install: curl -fsSL https://bun.sh/install | bash"
   local mode=plan rc=0
   [ "${1:-}" = "--apply" ] && mode=apply
-  bun local-fork/videorc-themes.ts "$mode" || rc=$?
+  bun --preload ./local-fork/bun-url-stub.ts local-fork/videorc-themes.ts "$mode" || rc=$?
   case "$rc" in
     0) ;;
     2) echo "Next: $0 themes --apply" ;;
