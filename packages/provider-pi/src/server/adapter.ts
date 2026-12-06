@@ -3,6 +3,7 @@ import * as HostProcess from "@t3tools/shared/HostProcess";
 import * as NodeUtil from "node:util";
 import { AgentScope } from "@t3tools/shared/AgentScope";
 import { getModelSelectionStringOptionValue } from "@t3tools/shared/model";
+import { MCP_APP_OUTPUT_KEY } from "@t3tools/shared/mcpApp";
 import { readToolOutputImage } from "@t3tools/shared/toolOutput";
 import { viewedImagePreviewPath } from "@t3tools/shared/mediaPreview";
 import * as Predicate from "effect/Predicate";
@@ -81,6 +82,7 @@ import {
   resolvePiLaunchArgs,
 } from "./mcpInjection.ts";
 import { PI_FILE_CHANGE_TOOLS, PI_T3_SERVICE_TIER_COMMAND } from "./mcpExtensionSource.ts";
+import * as PiMcpApps from "./mcpApps.ts";
 import { PI_STANDARD_SERVICE_TIER } from "./modelCapabilities.ts";
 
 export const PI_PROVIDER = ProviderDriverKind.make("pi");
@@ -102,6 +104,7 @@ const PI_UNSOLICITED_ACTIVITY_ERROR =
   "Pi started agent work outside an active T3 turn. The session was stopped to prevent invisible tool execution.";
 const SETTLE_PROBE_MAX_ATTEMPTS = 3;
 const SETTLE_PROBE_RETRY_DELAY = Duration.millis(100);
+const PI_MCP_APP_CAPTURE_TIMEOUT = "20 seconds";
 
 const PiProviderCapabilitiesV2 = {
   runtimePolicy: { enforcement: "client-boundary" },
@@ -247,6 +250,15 @@ function isBoundedStructuredToolValue(value: unknown): boolean {
     return bytes >= 0;
   };
   return visit(value, 0);
+}
+
+function piMcpCallToolResult(result: unknown) {
+  const content = recordField(result, "content");
+  const structuredContent = recordField(result, "structuredContent");
+  return {
+    content: Array.isArray(content) ? content : [],
+    ...(structuredContent === undefined ? {} : { structuredContent }),
+  };
 }
 
 function piToolOutput(result: unknown, toolName: string): unknown {
@@ -501,6 +513,10 @@ export const makePiAdapterV2 = Effect.fn("makePiAdapterV2")(function* (
       const scope = yield* Effect.scope;
       const cwd = input.runtimePolicy.cwd ?? host.paths.cwd;
       const mcpSession = yield* mcpSessions.read(input.threadId);
+      const piMcpApps = yield* PiMcpApps.make({
+        driver: PI_PROVIDER,
+        servers: mcpSession?.tools?.servers ?? [],
+      });
       const provideCacheFs = <A, E>(effect: Effect.Effect<A, E, FileSystem.FileSystem>) =>
         effect.pipe(
           Effect.provideService(FileSystem.FileSystem, fileSystem),
@@ -1408,6 +1424,42 @@ export const makePiAdapterV2 = Effect.fn("makePiAdapterV2")(function* (
           });
         });
 
+      const captureMcpApp = Effect.fnUntraced(
+        function* (input: {
+          readonly threadId: ActivePiTurn["turnInput"]["threadId"];
+          readonly toolName: string;
+          readonly result: unknown;
+        }) {
+          const app = yield* piMcpApps.appTool(input.toolName);
+          const snapshot = host.snapshotMcpApp;
+          if (app === undefined || snapshot === undefined) return undefined;
+          const { contents } = yield* piMcpApps.readResource({
+            server: app.server,
+            uri: app.resourceUri,
+          });
+          const reference = yield* snapshot({
+            threadId: input.threadId,
+            server: app.server,
+            tool: app.tool,
+            resourceUri: app.resourceUri,
+            contents,
+          });
+          if (reference === undefined) return undefined;
+          return {
+            [MCP_APP_OUTPUT_KEY]: reference,
+            result: piMcpCallToolResult(input.result),
+          };
+        },
+        Effect.timeout(PI_MCP_APP_CAPTURE_TIMEOUT),
+        Effect.catchCauseIf(
+          (cause) => !Cause.hasInterruptsOnly(cause),
+          (cause) =>
+            Effect.logWarning("Failed to capture an MCP app; showing a plain tool row.", {
+              cause,
+            }).pipe(Effect.as(undefined)),
+        ),
+      );
+
       const emitToolItem = Effect.fnUntraced(function* (
         turn: ActivePiTurn,
         event: PiRpcRecord,
@@ -1495,7 +1547,15 @@ export const makePiAdapterV2 = Effect.fn("makePiAdapterV2")(function* (
             return;
           }
         }
-        const output = piToolOutput(resultRecord, toolName);
+        const appOutput =
+          completed && !isError && toolName.startsWith("mcp__")
+            ? yield* captureMcpApp({
+                threadId: turn.turnInput.threadId,
+                toolName,
+                result: resultRecord,
+              })
+            : undefined;
+        const output = appOutput ?? piToolOutput(resultRecord, toolName);
         // Pi strips @ only at the start of the raw argument, before preview trimming.
         const readPath =
           toolName === "read"
@@ -3437,6 +3497,7 @@ export const makePiAdapterV2 = Effect.fn("makePiAdapterV2")(function* (
           return sessionEntity;
         },
         canResumeAfterRestart: true,
+        mcpApps: piMcpApps,
         events: Stream.fromQueue(events),
         backgroundTasksEndWithProcess: true,
         // An async pi-subagents run dies with the Pi process, so the session stays loaded for it.
