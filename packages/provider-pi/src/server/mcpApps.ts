@@ -53,6 +53,7 @@ interface StdioLaunch {
 export const make = Effect.fn("PiMcpApps.make")(function* (input: {
   readonly driver: ProviderDriverKind;
   readonly servers: ReadonlyArray<ResolvedMcpServer>;
+  readonly cwd: string;
 }) {
   const scope = yield* Effect.scope;
   const locks = yield* KeyedLock.make<string>();
@@ -91,6 +92,7 @@ export const make = Effect.fn("PiMcpApps.make")(function* (input: {
             command: launch.command,
             args: [...launch.args],
             env: launch.env,
+            cwd: input.cwd,
             stderr: "ignore",
           }),
           { signal },

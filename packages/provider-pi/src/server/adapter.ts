@@ -524,6 +524,7 @@ export const makePiAdapterV2 = Effect.fn("makePiAdapterV2")(function* (
       const piMcpApps = yield* PiMcpApps.make({
         driver: PI_PROVIDER,
         servers: mcpSession?.tools?.servers ?? [],
+        cwd,
       });
       const provideCacheFs = <A, E>(effect: Effect.Effect<A, E, FileSystem.FileSystem>) =>
         effect.pipe(
