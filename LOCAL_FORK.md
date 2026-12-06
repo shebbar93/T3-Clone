@@ -231,9 +231,15 @@ When a banner is attached to the composer, the theme hides the glass layer. The 
 | --------------------------------------- | -------------------------------------------------------------------------------------------- |
 | Reply text bends at the composer rim    | `Host` in `ComposerSurface.tsx`, the `data-theme-id` attribute on `<html>`, the Glisse patch |
 | Scroll to end button is glass, no blur  | `ScrollToEndButton` in `TimelineOverlays.tsx`, `[data-scroll-to-end="true"]`                 |
+| Scroll to end grows when pressed        | `.chat-scroll-to-bottom` > wrapper > glass + button in `TimelineOverlays.tsx`                |
 | No blur layer above the glass           | `[data-slot="composer-host"]`, `[data-slot="composer-shell"]` `::before`                     |
 | No glass rim while the agent works      | Composer button labels `Stop generation`, `Stopping`, `Queue message`, `Steer message`       |
 | Drafting look when a banner is attached | `[data-composer-banner-surface="attached"]`                                                  |
+
+The Scroll to end motion is CSS only, so the compositor runs it at the display rate. The pill grows 3% with a spring when pressed (Glisse mouse spring values, as `linear()` curves) and flashes. The button does not shrink, so the label and the glass move as one. The composer does not grow: it is a text surface, and a press there places the caret. Two rules keep the motion on the compositor:
+
+- The entrance `scale` animation is on `.chat-scroll-to-bottom`, not on the pill. Chromium keeps a finished CSS animation on its element, and that blocks a later `scale` transition on the same element from the compositor (`kTargetHasIncompatibleAnimations`).
+- Fade with `opacity` only on the glass and the button, not on an ancestor. An ancestor with `opacity` below 1 becomes the backdrop root, and the glass stops bending the page while it fades.
 
 To change the glass look, edit `local-fork/themes/environment/carbonfox-drafting-glass.css`, then run `themes` and `themes --apply`. To remove the theme, delete that file and run `themes --apply`.
 
