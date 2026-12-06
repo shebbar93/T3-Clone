@@ -272,7 +272,7 @@ Limits:
 - Inline height is up to 2000 px on web and 420 px on mobile.
 - The card is an iframe. It cannot blur the thread behind it.
 
-After a merge, check these in a Codex or Claude Code session:
+After a merge, check these in a Codex, Claude Code, or Pi session:
 
 | Part                            | Depends on                                                                                                                                     |
 | ------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
