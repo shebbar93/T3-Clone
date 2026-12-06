@@ -307,7 +307,7 @@ add_genui_entry() {
 }
 
 cmd_genui() {
-  local dir="$ROOT/local-fork/genui-mcp" server settings="$HOME/.t3/userdata/settings.json" pi_mcp="$HOME/.pi/agent/mcp.json" pi_exposure='{ "render_ui": "direct", "genui_rpc": "hidden" }'
+  local dir="$ROOT/local-fork/genui-mcp" server settings="$HOME/.t3/userdata/settings.json" pi_mcp="$HOME/.pi/agent/mcp.json" pi_exposure='{ "render_ui": "direct", "ui_reference": "direct", "genui_rpc": "hidden" }'
   server="$dir/dist/server.mjs"
   step "build the genui cards server"
   (cd "$dir" && npm ci && node build.mjs) || die "genui build failed"
