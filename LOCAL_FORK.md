@@ -248,6 +248,40 @@ The Scroll to end motion is CSS only, so the compositor runs it at the display r
 
 To change the glass tint, edit `local-fork/themes/environment/<id>-glass.css`. To change the glass for all Glass themes, edit `local-fork/glass.css`. Then run `themes` and `themes --apply`. To remove one Glass theme, delete its `<id>-glass.css` and run `themes --apply`.
 
+## Performance check
+
+Measure a local look or motion change in Electron on the hardware GPU. Do not use headless Chromium or `vp run report:client` for it. Headless Chromium draws with SwiftShader, a software GPU, so the CPU does the GPU work. In a headless test, the Glass theme showed 77% GPU process CPU at idle. In Electron on the hardware GPU, it showed 18%.
+
+1. Start the dev server from the main checkout: `vp run dev`. It uses `~/.t3/dev`. Copy the themes that you test from `~/.t3/userdata/themes/` to `~/.t3/dev/themes/`. Do not start a server against `~/.t3/userdata`.
+2. Make a small Electron app in a folder outside the repo: a `package.json` with `"main": "main.cjs"`, and a `main.cjs` that calls `app.commandLine.appendSwitch("remote-debugging-port", "9333")` and opens one `BrowserWindow` with `backgroundThrottling: false`. Put the window on the display with the highest `screen.getAllDisplays()[i].displayFrequency`.
+3. Start it with the repo Electron binary: `env -u ELECTRON_RUN_AS_NODE node_modules/.pnpm/electron@*/node_modules/electron/dist/Electron.app/Contents/MacOS/Electron <folder>`. Pi and T3 set `ELECTRON_RUN_AS_NODE=1`. With that variable, Electron runs as Node and cannot load `electron`.
+4. Connect from a Node script with `chromium.connectOverCDP("http://127.0.0.1:9333")` from `scripts/node_modules/playwright-core`. Use `browser.contexts()[0]`. Add the session cookies from a paired browser state with `context.addCookies`.
+5. Before you measure, make sure that `SystemInfo.getInfo` shows a hardware GPU (for example `ANGLE Metal Renderer: Apple M3 Pro`) and `gpu_compositing: enabled`. Count `requestAnimationFrame` calls for 120 frames to get the display rate. For 120 Hz, open the window on the built-in display. If you have only a 60 Hz display, also measure with `Emulation.setCPUThrottlingRate` at 4 to get a minimum.
+6. Compare the two themes in the same build, in the order A B B A. To select a theme, set `t3code:theme` and `t3code:theme-halves:v1` (`{"light":id,"dark":id}`) in `localStorage` and load the page again.
+
+| Measure                     | How                                                                                                                           |
+| --------------------------- | ----------------------------------------------------------------------------------------------------------------------------- |
+| Idle CPU of each process    | `SystemInfo.getProcessInfo` `cpuTime` for `renderer` and `GPU`, 10 s, once with the composer focused and once with it blurred |
+| Repaint at idle             | `Tracing` with `devtools.timeline` for 3 s: count `Paint`, `Layout`, `UpdateLayoutTree`                                       |
+| Running animations at idle  | `document.getAnimations()` with `playState === "running"`                                                                     |
+| Frame time and long tasks   | `requestAnimationFrame` deltas and a `longtask` `PerformanceObserver` while you scroll and type                               |
+| Re-renders for one keypress | A `__REACT_DEVTOOLS_GLOBAL_HOOK__` stub in `addInitScript` that counts commits and rendered `Glass` fibers                    |
+| Heap                        | `HeapProfiler.collectGarbage` two times, then `Performance.getMetrics` `JSHeapUsedSize`                                       |
+| Glass filter leak           | Count `filter[id^="glisse-backdrop-"]` after 12 window resizes                                                                |
+
+The last check (Carbonfox Drafting against Carbonfox Drafting Glass, Apple M3 Pro, 60 Hz display, dev build) found:
+
+| Measure                                       | Drafting          | Drafting Glass    |
+| --------------------------------------------- | ----------------- | ----------------- |
+| Idle, composer blurred: renderer / GPU        | 0.1–0.3% / 0–0.2% | 0.1–0.3% / 0–0.2% |
+| Idle, composer focused: renderer / GPU        | 2.8–7.9% / 11%    | 9.1–14.3% / 17%   |
+| Paints in 3 s of idle                         | 0                 | 0                 |
+| Glass renders and `--lg-*` writes for 38 keys | 0 / 0             | 0 / 0             |
+| Heap after the flow                           | 146.0 MB          | 146.6 MB          |
+| Glass filters after 12 resizes                | 0                 | 2                 |
+
+When the composer has focus, the caret fade (`BLINK` in `apps/web/src/composer-smooth-caret.ts`) animates `opacity` on each frame for up to 30 minutes. In a Glass theme, each of these frames also draws the Glisse filter of the composer again. With a `steps(1, end)` blink, the focused Glass composer used 1.1% renderer and 1.2% GPU.
+
 ## When upstream has the local fixes
 
 The quit error fix is in upstream `main` as [#33620](https://github.com/pingdotgg/t3code/pull/33620). This branch uses upstream's version.
