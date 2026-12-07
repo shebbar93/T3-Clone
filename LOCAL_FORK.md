@@ -226,7 +226,7 @@ Glisse does not bend glass that is larger than 80,000 px². The composer is abou
 
 `pnpm-workspace.yaml` pins `glisse` to `1.0.0` and applies the patch. On a conflict, `sync` takes upstream's `pnpm-workspace.yaml`, then puts the pin and the patch back. `build` stops if the patch is missing. Without the patch, the composer shows only blur, with no error.
 
-Glisse loads after the composer shows on app start. Until then, `glass.css` paints the host with the same `--dg-glass` tint and blur as the glass, so the composer does not change tone when the glass arrives.
+Glisse loads after the composer shows on app start. Until then, `glass.css` paints the host with the same `--dg-glass` tint and blur as the glass, and a `--dg-rim` shadow that matches the Glisse rim (and, in light, its outer drop), so the composer does not change tone or edge when the glass arrives. The rim rule repeats `:root` three times so that it wins over the dark `box-shadow` in `drafting.css`, which loads after it. The Quicksilver `box-shadow` while the agent works still wins.
 
 When a banner is attached to the composer, the theme hides the glass layer. The banner and the input area then use the Drafting look.
 

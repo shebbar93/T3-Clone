@@ -1,5 +1,11 @@
 :root {
   --dg-blur: 8px;
+  --dg-rim:
+    inset 0 0 0 0.5px rgb(182 182 182 / 0.2), inset 0 0 0 1px rgb(255 255 255 / 0.16),
+    0 1px 3px rgb(0 0 0 / 0.06);
+}
+.dark {
+  --dg-rim: inset 0 0 0 0.5px rgb(255 255 255 / 0.13), inset 0 0 0 1px rgb(255 255 255 / 0.07);
 }
 [data-slot="composer-shell"]::before,
 [data-slot="composer-host"]::before {
@@ -16,6 +22,12 @@
   background: var(--dg-glass) !important;
   -webkit-backdrop-filter: blur(var(--dg-blur)) saturate(1.5) !important;
   backdrop-filter: blur(var(--dg-blur)) saturate(1.5) !important;
+}
+:root:root:root
+  [data-slot="composer-host"]:not(
+    :has(> [data-slot="composer-glass"], [data-composer-banner-surface="attached"])
+  ) {
+  box-shadow: var(--dg-rim), var(--qs-drop) !important;
 }
 [data-slot="composer-host"]:has([data-composer-banner-surface="attached"])
   > [data-slot="composer-glass"] {
