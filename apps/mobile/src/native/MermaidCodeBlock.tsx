@@ -8,6 +8,7 @@ import { PixelRatio, Platform, Pressable, StyleSheet, Text, View } from "react-n
 import { parse, Svg, SvgXml } from "react-native-svg";
 
 import { FilePreviewModal } from "../components/ui/FilePreviewModal";
+import { useAppearancePreferences } from "../features/settings/appearance/AppearancePreferencesProvider";
 import { copyTextWithHaptic } from "../lib/copyTextWithHaptic";
 import { mermaidSvgForNative, withDiagramBackground } from "../lib/mermaidSvg";
 import { themeColorWithAlpha } from "../lib/mobileTheme";
@@ -48,6 +49,11 @@ function loadDiagram(source: string): Promise<Diagram> {
 
 // Pele measures labels with metrics close to Helvetica when no canvas is available.
 const DIAGRAM_FONT = Platform.OS === "ios" ? "Helvetica" : "sans-serif";
+
+const PELE_SERIES = {
+  light: ["#7c8f6f", "#5e7a9b", "#b8915a", "#9c6b50", "#6e6479", "#4f8a86", "#a85d6a", "#8a8a3f"],
+  dark: ["#9caf8f", "#82a0c0", "#d3ad7a", "#b88670", "#8d8298", "#74aca7", "#c98290", "#acac63"],
+};
 
 async function renderDiagram(source: string): Promise<Diagram> {
   peleLoad ??= import("pele/lazy").catch(() => null);
@@ -133,6 +139,7 @@ function RenderedMermaidBlock(props: MermaidCodeBlockProps) {
 function MermaidBlock(props: MermaidCodeBlockProps & { readonly diagram: Diagram | null }) {
   const { code, textStyle, diagram } = props;
   const gt = useGT();
+  const { themeAppearance } = useAppearancePreferences();
   const [showCode, setShowCode] = useState(false);
   const [expansion, setExpansion] = useState<Expansion | null>(null);
   const exportSvg = useRef<Svg>(null);
@@ -157,6 +164,14 @@ function MermaidBlock(props: MermaidCodeBlockProps & { readonly diagram: Diagram
           "--pele-accent": textStyle.linkColor,
           "--pele-font": DIAGRAM_FONT,
           "--pele-font-mono": textStyle.monoFontFamily,
+          "--pele-radius": "6px",
+          "--pele-heading-weight": "600",
+          ...Object.fromEntries(
+            PELE_SERIES[themeAppearance].map((color, index) => [
+              `--pele-series-${index + 1}`,
+              color,
+            ]),
+          ),
         })
       : null;
   const exportXml =

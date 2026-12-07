@@ -184,8 +184,8 @@ function sanitizeMathDiagramSvg(svg: string): Node {
   });
 }
 
-// Pele colors diagrams through these, which a standalone image cannot inherit.
-const PELE_COLOR_VARIABLES = [
+// Pele styles diagrams through these, which a standalone image cannot inherit.
+const PELE_THEME_VARIABLES = [
   "--pele-bg",
   "--pele-fg",
   "--pele-muted",
@@ -195,6 +195,10 @@ const PELE_COLOR_VARIABLES = [
   "--pele-border",
   "--pele-accent",
   "--pele-critical",
+  "--pele-radius",
+  "--pele-heading-weight",
+  "--pele-font",
+  "--pele-font-mono",
   ...Array.from({ length: 8 }, (_, index) => `--pele-series-${index + 1}`),
 ];
 
@@ -207,7 +211,7 @@ let expandedImageUrl: string | null = null;
 function diagramImageUrl(svg: SVGSVGElement): string {
   const element = svg.cloneNode(true) as SVGSVGElement;
   const computed = getComputedStyle(svg);
-  for (const name of PELE_COLOR_VARIABLES) {
+  for (const name of PELE_THEME_VARIABLES) {
     const value = computed.getPropertyValue(name).trim();
     if (value) element.style.setProperty(name, value);
   }
