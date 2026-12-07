@@ -21,6 +21,7 @@ const draftingCss = NodeFS.readFileSync(NodePath.join(here, "drafting.css"), "ut
 const draftingFlatCss = NodeFS.readFileSync(NodePath.join(here, "drafting-flat.css"), "utf8");
 const runeButtonsCss = NodeFS.readFileSync(NodePath.join(here, "rune-buttons.css"), "utf8");
 const runeCss = NodeFS.readFileSync(NodePath.join(here, "rune-theme.css"), "utf8");
+const glassCss = NodeFS.readFileSync(NodePath.join(here, "glass.css"), "utf8");
 const decode = Schema.decodeUnknownExit(Schema.fromJsonString(EnvironmentThemeFile));
 const isId = Schema.is(EnvironmentThemeId);
 
@@ -128,7 +129,7 @@ for (const file of jsonFiles(environmentDir)) {
     addEnvironment(
       glassId,
       { ...rest, id: glassId, name: `${String(theme.name)} Glass` },
-      `${css}\n${draftingFlatCss}\n${runeButtonsCss}\n${draftingSidecar}`,
+      `${css}\n${draftingFlatCss}\n${runeButtonsCss}\n${draftingSidecar}\n${glassCss}`,
       `glass copy of ${file}`,
     );
   }
@@ -147,6 +148,7 @@ if (themeCssLoadsRemoteFiles(draftingCss)) fail("drafting.css loads remote files
 if (themeCssLoadsRemoteFiles(draftingFlatCss)) fail("drafting-flat.css loads remote files");
 if (themeCssLoadsRemoteFiles(runeButtonsCss)) fail("rune-buttons.css loads remote files");
 if (themeCssLoadsRemoteFiles(runeCss)) fail("rune-theme.css loads remote files");
+if (themeCssLoadsRemoteFiles(glassCss)) fail("glass.css loads remote files");
 
 const ids = new Set<string>();
 for (const output of outputs) {

@@ -1,6 +1,6 @@
 import { useSyncExternalStore } from "react";
 
-const GLASS_THEME_ID = "carbonfox-drafting-glass";
+const GLASS_THEME_IDS = new Set(["carbonfox-drafting-glass", "stillwater-drafting-glass"]);
 
 const themeIdListeners = new Set<() => void>();
 let themeIdObserver: MutationObserver | undefined;
@@ -24,9 +24,8 @@ function subscribeThemeId(onChange: () => void) {
   };
 }
 
-const readThemeId = () => document.documentElement.dataset.themeId;
+const readIsGlass = () => GLASS_THEME_IDS.has(document.documentElement.dataset.themeId ?? "");
 
 export function useGlassTheme() {
-  const themeId = useSyncExternalStore(subscribeThemeId, readThemeId, () => undefined);
-  return themeId === GLASS_THEME_ID;
+  return useSyncExternalStore(subscribeThemeId, readIsGlass, () => false);
 }
