@@ -206,14 +206,14 @@ This is the one local theme that needs app code. Theme CSS cannot bend the page,
 
 For each `local-fork/themes/environment/<id>.json` that has a `<id>-glass.css` file, `themes --apply` publishes `<id>-glass.json`, shown as "&lt;Name&gt; Glass". It uses the same palette as `<id>.json`.
 
-| CSS of a Glass theme, in order                 | What it gives                                                                                                                          |
-| ---------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------- |
-| `local-fork/videorc-theme.css`                 | Videorc look                                                                                                                           |
-| `local-fork/drafting-flat.css`                 | Flat Videorc gradients                                                                                                                 |
-| `local-fork/rune-buttons.css`                  | Rune buttons                                                                                                                           |
-| `local-fork/themes/environment/<id>.css`       | The CSS of the Drafting theme                                                                                                          |
-| `local-fork/themes/environment/<id>-glass.css` | No host blur, glass tint and blur (`--lg-*`), bubbly dark glass (rim shine, inset sheen and shade), no glass rim while the agent works |
-| `local-fork/drafting.css`                      | Sharp corners, corner ticks, and the Quicksilver composer edge                                                                         |
+| CSS of a Glass theme, in order                 | What it gives                                                                    |
+| ---------------------------------------------- | -------------------------------------------------------------------------------- |
+| `local-fork/videorc-theme.css`                 | Videorc look                                                                     |
+| `local-fork/drafting-flat.css`                 | Flat Videorc gradients                                                           |
+| `local-fork/rune-buttons.css`                  | Rune buttons                                                                     |
+| `local-fork/themes/environment/<id>.css`       | The CSS of the Drafting theme                                                    |
+| `local-fork/themes/environment/<id>-glass.css` | No host blur, glass tint and blur (`--lg-*`), no glass rim while the agent works |
+| `local-fork/drafting.css`                      | Sharp corners, corner ticks, and the Quicksilver composer edge                   |
 
 Glisse does not bend glass that is larger than 80,000 px². The composer is about 736×112 px (82,000 px²), so `patches/glisse@1.0.0.patch` sets the limit to 400,000 px². The patch also makes the glass cheaper:
 

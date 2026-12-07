@@ -19,18 +19,6 @@
 :root:not(.dark) [data-slot="composer-glass"] {
   --lg-glass: rgb(228 228 228 / 0.72);
 }
-.dark [data-slot="composer-glass"] {
-  --lg-glass: color-mix(in srgb, #404044 66%, transparent);
-  --lg-rim-shine: 0.6;
-  --lg-glass-depth: 0.45;
-}
-.dark [data-slot="composer-glass"][data-rim] {
-  box-shadow:
-    inset 0 1px 0 rgb(255 255 255 / 0.18),
-    inset 0 0 0 1px rgb(255 255 255 / 0.07),
-    inset 0 36px 36px -30px rgb(255 255 255 / 0.12),
-    inset 0 -20px 26px -18px rgb(0 0 0 / 0.55);
-}
 [data-slot="composer-host"]:has(
     button[aria-label^="Stop"],
     button[aria-label="Queue message"],
