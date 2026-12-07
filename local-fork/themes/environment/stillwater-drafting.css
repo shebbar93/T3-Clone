@@ -40,18 +40,7 @@
   --ob-well: color-mix(in srgb, var(--stillwater-canvas-overlay) 55%, transparent);
   --ob-focus: color-mix(in srgb, var(--stillwater-accent) 40%, transparent);
   --ob-halo: color-mix(in srgb, var(--stillwater-accent) 8%, transparent);
-  --ob-workspace-background:
-    radial-gradient(
-      60% 45% at 8% 6%,
-      color-mix(in srgb, var(--stillwater-accent-deep) 18%, transparent),
-      transparent 70%
-    ),
-    radial-gradient(
-      45% 50% at 96% 96%,
-      color-mix(in srgb, var(--stillwater-warm) 9%, transparent),
-      transparent 70%
-    ),
-    var(--stillwater-canvas);
+  --ob-workspace-background: var(--stillwater-canvas);
 }
 :root:not(.dark) {
   --ob-glass: rgb(235 228 216 / 0.6);
