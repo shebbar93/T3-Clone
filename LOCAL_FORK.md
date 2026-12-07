@@ -202,7 +202,7 @@ To change the Rune look, edit `local-fork/rune-buttons.css` or `local-fork/rune-
 
 "Carbonfox Drafting Glass" and "Stillwater Drafting Glass" are the Drafting themes with a glass composer. The original Drafting themes do not change.
 
-These are the only local themes that need app code. Theme CSS cannot bend the page, so `GlassLayer.tsx` adds a Glisse `Glass` layer in two places: inside `composer-host` (`ComposerSurface.tsx`), and behind the Scroll to end button (`TimelineOverlays.tsx`). `useGlassTheme.ts` adds the layer only when the theme id on `<html data-theme-id>` is in `GLASS_THEME_IDS`. Other themes do not load Glisse. A new Glass theme needs its id in `GLASS_THEME_IDS`.
+These are the only local themes that need app code. Theme CSS cannot bend the page, so `GlassLayer.tsx` adds a Glisse `Glass` layer in four places: inside `composer-host` (`ComposerSurface.tsx`), inside each attached banner (`ComposerBanner.tsx`), inside the input area (`ChatComposer.tsx`), and behind the Scroll to end button (`TimelineOverlays.tsx`). `useGlassTheme.ts` adds the layer only when the theme id on `<html data-theme-id>` is in `GLASS_THEME_IDS`. Other themes do not load Glisse. A new Glass theme needs its id in `GLASS_THEME_IDS`.
 
 For each `local-fork/themes/environment/<id>.json` that has a `<id>-glass.css` file, `themes --apply` publishes `<id>-glass.json`, shown as "&lt;Name&gt; Glass". It uses the same palette as `<id>.json`.
 
@@ -228,7 +228,7 @@ Glisse does not bend glass that is larger than 80,000 px². The composer is abou
 
 Glisse loads after the composer shows on app start. Until then, `glass.css` paints the host with the same `--dg-glass` tint and blur as the glass, and a `--dg-rim` shadow that matches the Glisse rim (and, in light, its outer drop), so the composer does not change tone or edge when the glass arrives. The rim rule repeats `:root` three times so that it wins over the dark `box-shadow` in `drafting.css`, which loads after it. The Quicksilver `box-shadow` while the agent works still wins.
 
-When a banner is attached to the composer, the theme hides the glass layer. The banner and the input area then use the Drafting look.
+When a banner is attached to the composer, the theme hides the host glass. The banner and the input area then each have their own glass (`composer-banner-glass`, `composer-card-glass`), and their frosted layers are off. Until Glisse loads, they use the same tint and blur as the host. The input area glass is hidden when no banner is attached.
 
 `scripts/local-fork.sh selectors` does not check the Glass theme. After a merge, check these in a Glass theme:
 
@@ -239,7 +239,7 @@ When a banner is attached to the composer, the theme hides the glass layer. The 
 | Scroll to end grows when pressed        | `.chat-scroll-to-bottom` > wrapper > glass + button in `TimelineOverlays.tsx`                |
 | No blur layer above the glass           | `[data-slot="composer-host"]`, `[data-slot="composer-shell"]` `::before`                     |
 | No glass rim while the agent works      | Composer button labels `Stop generation`, `Stopping`, `Queue message`, `Steer message`       |
-| Drafting look when a banner is attached | `[data-composer-banner-surface="attached"]`                                                  |
+| Glass on attached banner and input area | `[data-composer-banner-surface="attached"]`, `[data-chat-composer-main-surface]`             |
 
 The Scroll to end motion is CSS only, so the compositor runs it at the display rate. The pill grows 3% with a spring when pressed (Glisse mouse spring values, as `linear()` curves) and flashes. The button does not shrink, so the label and the glass move as one. The composer does not grow: it is a text surface, and a press there places the caret. Two rules keep the motion on the compositor:
 

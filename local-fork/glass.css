@@ -34,6 +34,8 @@
   display: none !important;
 }
 [data-slot="composer-glass"],
+[data-slot="composer-banner-glass"],
+[data-slot="composer-card-glass"],
 [data-slot="scroll-to-end-glass"] {
   --lg-glass: var(--dg-glass);
   --lg-blur: var(--dg-blur);
@@ -44,8 +46,48 @@
     button[aria-label="Queue message"],
     button[aria-label="Steer message"]
   )
-  > [data-slot="composer-glass"] {
+  :is([data-slot="composer-glass"], [data-slot="composer-card-glass"]) {
   --lg-rim-shine: 0;
+}
+[data-composer-banner-surface="attached"]::before {
+  background-color: var(--dg-glass) !important;
+  -webkit-backdrop-filter: blur(var(--dg-blur)) saturate(1.5) !important;
+  backdrop-filter: blur(var(--dg-blur)) saturate(1.5) !important;
+}
+[data-composer-banner-surface="attached"]:has(> [data-slot="composer-banner-glass"])::before {
+  background-color: transparent !important;
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+}
+[data-slot="composer-banner-glass"] {
+  z-index: -2 !important;
+  border-radius: var(--ob-card-radius) var(--ob-card-radius) 0 0 !important;
+  -webkit-mask-image: linear-gradient(to top, transparent 1rem, #000 1rem) !important;
+  mask-image: linear-gradient(to top, transparent 1rem, #000 1rem) !important;
+}
+[data-slot="composer-banner-attachment"]
+  + [data-slot="composer-banner-attachment"]
+  [data-slot="composer-banner-glass"] {
+  border-radius: 0 !important;
+}
+[data-slot="composer-shell"]:has([data-composer-banner-surface="attached"])
+  [data-chat-composer-main-surface] {
+  background: var(--dg-glass) !important;
+  -webkit-backdrop-filter: blur(var(--dg-blur)) saturate(1.5) !important;
+  backdrop-filter: blur(var(--dg-blur)) saturate(1.5) !important;
+}
+[data-slot="composer-shell"]:has([data-composer-banner-surface="attached"])
+  [data-chat-composer-main-surface]:has(> [data-slot="composer-card-glass"]) {
+  background: transparent !important;
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+}
+[data-slot="composer-card-glass"] {
+  z-index: -1 !important;
+}
+[data-slot="composer-shell"]:not(:has([data-composer-banner-surface="attached"]))
+  [data-slot="composer-card-glass"] {
+  display: none !important;
 }
 [data-slot="scroll-to-end-glass"] + [data-scroll-to-end="true"] {
   background: transparent !important;

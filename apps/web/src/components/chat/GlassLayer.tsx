@@ -12,7 +12,11 @@ const glassLayerStyle: CSSProperties = {
   pointerEvents: "none",
 };
 
-export function GlassLayer({ slot }: { slot: "composer-glass" | "scroll-to-end-glass" }) {
+export function GlassLayer({
+  slot,
+}: {
+  slot: "composer-glass" | "composer-banner-glass" | "composer-card-glass" | "scroll-to-end-glass";
+}) {
   const appearance = useRenderedAppearance();
   return (
     <Suspense fallback={null}>
