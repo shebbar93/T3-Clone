@@ -50,9 +50,30 @@ function loadDiagram(source: string): Promise<Diagram> {
 // Pele measures labels with metrics close to Helvetica when no canvas is available.
 const DIAGRAM_FONT = Platform.OS === "ios" ? "Helvetica" : "sans-serif";
 
+const seriesVariables = (colors: readonly string[]) =>
+  Object.fromEntries(colors.map((color, index) => [`--pele-series-${index + 1}`, color]));
+
 const PELE_SERIES = {
-  light: ["#7c8f6f", "#5e7a9b", "#b8915a", "#9c6b50", "#6e6479", "#4f8a86", "#a85d6a", "#8a8a3f"],
-  dark: ["#9caf8f", "#82a0c0", "#d3ad7a", "#b88670", "#8d8298", "#74aca7", "#c98290", "#acac63"],
+  light: seriesVariables([
+    "#7c8f6f",
+    "#5e7a9b",
+    "#b8915a",
+    "#9c6b50",
+    "#6e6479",
+    "#4f8a86",
+    "#a85d6a",
+    "#8a8a3f",
+  ]),
+  dark: seriesVariables([
+    "#9caf8f",
+    "#82a0c0",
+    "#d3ad7a",
+    "#b88670",
+    "#8d8298",
+    "#74aca7",
+    "#c98290",
+    "#acac63",
+  ]),
 };
 
 async function renderDiagram(source: string): Promise<Diagram> {
@@ -166,12 +187,7 @@ function MermaidBlock(props: MermaidCodeBlockProps & { readonly diagram: Diagram
           "--pele-font-mono": textStyle.monoFontFamily,
           "--pele-radius": "6px",
           "--pele-heading-weight": "600",
-          ...Object.fromEntries(
-            PELE_SERIES[themeAppearance].map((color, index) => [
-              `--pele-series-${index + 1}`,
-              color,
-            ]),
-          ),
+          ...PELE_SERIES[themeAppearance],
         })
       : null;
   const exportXml =

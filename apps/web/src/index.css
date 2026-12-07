@@ -1953,8 +1953,6 @@ code {
   --pele-critical: var(--destructive);
   --pele-radius: 6px;
   --pele-heading-weight: 600;
-  --pele-font: var(--font-sans);
-  --pele-font-mono: var(--font-mono);
   --pele-series-1: #7c8f6f;
   --pele-series-2: #5e7a9b;
   --pele-series-3: #b8915a;
@@ -1974,6 +1972,10 @@ code {
     --pele-series-7: #c98290;
     --pele-series-8: #acac63;
   }
+}
+
+.chat-markdown-mermaid {
+  --pele-font-mono: var(--font-mono);
 }
 
 /* Window drag region (frameless titlebar) */
