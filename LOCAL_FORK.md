@@ -280,7 +280,18 @@ The last check (Carbonfox Drafting against Carbonfox Drafting Glass, Apple M3 Pr
 | Heap after the flow                           | 146.0 MB          | 146.6 MB          |
 | Glass filters after 12 resizes                | 0                 | 2                 |
 
-When the composer has focus, the caret fade (`BLINK` in `apps/web/src/composer-smooth-caret.ts`) animates `opacity` on each frame for up to 30 minutes. In a Glass theme, each of these frames also draws the Glisse filter of the composer again. With a `steps(1, end)` blink, the focused Glass composer used 1.1% renderer and 1.2% GPU.
+The focused row above was measured before the caret change below.
+
+Each change to the caret opacity draws the composer blur or Glisse filter under the caret again. Incipit samples its caret fade at 30 fps (`CaretInterval` in Incipit `internal/ui/motion/caret.go`). The caret fade (`BLINK_KEYFRAMES` in `apps/web/src/composer-smooth-caret.ts`) uses the same curve and the same 30 fps steps. The fade before this change drew a new frame at each display refresh.
+
+The last caret check (Apple M3 Pro, 120 Hz built-in display, composer focused, order new, old, old, new):
+
+| Measure                         | Drafting, old fade | Drafting, 30 fps fade | Drafting Glass, old fade | Drafting Glass, 30 fps fade |
+| ------------------------------- | ------------------ | --------------------- | ------------------------ | --------------------------- |
+| Frames drawn in 3 s             | 360                | 90–97                 | 359–361                  | 90–96                       |
+| Renderer CPU                    | 13.3–21.1%         | 11.6–17.2%            | 37.2–48.4%               | 15.7–22%                    |
+| GPU process CPU                 | 31.4–41.9%         | 13–14.7%              | 40.6–46.7%               | 13.1–15.4%                  |
+| Composer blurred: renderer, GPU | Not measured       | 0.1%, 0.1%            | Not measured             | 0.2%, 0%                    |
 
 ## When upstream has the local fixes
 

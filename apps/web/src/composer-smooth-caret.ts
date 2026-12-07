@@ -71,12 +71,18 @@ interface Paint {
 }
 
 const BLINK_CYCLES = 1500;
+const BLINK_PERIOD_MS = 1200;
+const BLINK_FPS = 30;
+const BLINK_FRAMES = (BLINK_PERIOD_MS * BLINK_FPS) / 1000;
+const BLINK_KEYFRAMES = Array.from({ length: BLINK_FRAMES + 1 }, (_, frame) => ({
+  offset: frame / BLINK_FRAMES,
+  opacity: 0.5 + 0.5 * Math.cos((2 * Math.PI * frame) / BLINK_FRAMES),
+  easing: "steps(1, end)",
+})) satisfies Keyframe[];
 const BLINK = {
   delay: 450,
-  duration: 600,
-  direction: "alternate",
-  easing: "cubic-bezier(0.37, 0, 0.63, 1)",
-  iterations: BLINK_CYCLES * 2,
+  duration: BLINK_PERIOD_MS,
+  iterations: BLINK_CYCLES,
 } satisfies KeyframeAnimationOptions;
 const BAR_WIDTH_PX = 2;
 const BLOCK_WIDTH_EM = 0.6;
@@ -296,7 +302,7 @@ function mountSmoothCaret(view: EditorView) {
   let applied: CaretTarget = HIDDEN;
   let paint: Paint | null = null;
   let frame = 0;
-  const blink = caret.animate({ opacity: [1, 0] }, BLINK);
+  const blink = caret.animate(BLINK_KEYFRAMES, BLINK);
   blink.cancel();
 
   const fontOf = (element: Element) => {
