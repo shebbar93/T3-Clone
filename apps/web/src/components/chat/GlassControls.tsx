@@ -1,4 +1,4 @@
-import { memo, Suspense, use } from "react";
+import { memo, Suspense, use, type ReactNode } from "react";
 
 import { useStableCallback } from "~/hooks/useStableCallback";
 import { useRenderedAppearance } from "~/hooks/useTheme";
@@ -7,7 +7,7 @@ import { loadGlisse } from "./loadGlisse";
 
 type ToolbarProps = {
   label: string;
-  items: { label: string; disabled?: boolean; onSelect?: () => void }[][];
+  items: { label: string; icon?: ReactNode; disabled?: boolean; onSelect?: () => void }[][];
 };
 
 const itemsKey = ({ items }: ToolbarProps) =>
@@ -40,7 +40,16 @@ export function GlassToolbar({ label, items }: ToolbarProps) {
       <GlassToolbarBody
         label={label}
         items={items.map((group, g) =>
-          group.map((item, i) => ({ ...item, onSelect: () => select(g, i) })),
+          group.map((item, i) => ({
+            ...item,
+            icon: item.icon ? (
+              <>
+                {item.icon}
+                {item.label}
+              </>
+            ) : undefined,
+            onSelect: () => select(g, i),
+          })),
         )}
       />
     </Suspense>
