@@ -35,6 +35,8 @@ import {
 import { resolveAssistantCitationCommentDismissal } from "./assistantCitationCommentDismissal";
 import { observeAssistantCitationCommentSource } from "./AssistantCitationSource";
 import { composerFloatingLayerProps } from "./composerEventScope";
+import { GlassPanel } from "./GlassControls";
+import { useGlassTheme } from "./useGlassTheme";
 import { textDirection } from "~/textDirection";
 
 function useCitationSourceLinkProps(citation: AssistantCitation) {
@@ -200,6 +202,7 @@ export function AssistantCitationChip({
   };
 }) {
   const gt = useGT();
+  const glass = useGlassTheme();
   const sourceLinkProps = useCitationSourceLinkProps(citation);
   const commentInputRef = useRef<HTMLTextAreaElement>(null);
   const commentPopupRef = useRef<HTMLDivElement>(null);
@@ -331,41 +334,43 @@ export function AssistantCitationChip({
               ref={commentPopupRef}
               aria-label={gt`Edit citation comment`}
               width="md"
-              padding="compact"
+              padding={glass ? "none" : "compact"}
               onPointerDown={(event) => event.stopPropagation()}
             >
-              <AssistantCitationCommentEditor
-                key={serializeAssistantCitation(citation)}
-                citation={citation}
-                inputRef={commentInputRef}
-                editorRef={editorRef}
-                onVoiceSetupOpenChange={setVoiceSetupOpen}
-                onDraftChange={(comment) => {
-                  draftCommentRef.current = comment;
-                  commentEditor.onDraftChange?.(comment);
-                }}
-                onSubmit={(comment) => {
-                  if (!commentEditor.onSave(comment)) return false;
-                  commentEditor.onOpenChange(false);
-                  return true;
-                }}
-                {...(commentEditor.onSaveAndSend
-                  ? {
-                      onSubmitAndSend: (comment: string) => {
-                        if (!commentEditor.onSaveAndSend?.(comment)) return false;
-                        commentEditor.onOpenChange(false);
-                        return true;
-                      },
-                    }
-                  : {})}
-                onCancel={() => {
-                  if (commentEditor.onCancel) {
-                    commentEditor.onCancel();
-                  } else {
+              <GlassPanel>
+                <AssistantCitationCommentEditor
+                  key={serializeAssistantCitation(citation)}
+                  citation={citation}
+                  inputRef={commentInputRef}
+                  editorRef={editorRef}
+                  onVoiceSetupOpenChange={setVoiceSetupOpen}
+                  onDraftChange={(comment) => {
+                    draftCommentRef.current = comment;
+                    commentEditor.onDraftChange?.(comment);
+                  }}
+                  onSubmit={(comment) => {
+                    if (!commentEditor.onSave(comment)) return false;
                     commentEditor.onOpenChange(false);
-                  }
-                }}
-              />
+                    return true;
+                  }}
+                  {...(commentEditor.onSaveAndSend
+                    ? {
+                        onSubmitAndSend: (comment: string) => {
+                          if (!commentEditor.onSaveAndSend?.(comment)) return false;
+                          commentEditor.onOpenChange(false);
+                          return true;
+                        },
+                      }
+                    : {})}
+                  onCancel={() => {
+                    if (commentEditor.onCancel) {
+                      commentEditor.onCancel();
+                    } else {
+                      commentEditor.onOpenChange(false);
+                    }
+                  }}
+                />
+              </GlassPanel>
             </PopoverPopup>
           ) : null}
         </Popover>

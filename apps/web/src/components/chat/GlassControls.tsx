@@ -1,20 +1,66 @@
-import { memo, Suspense, use, type ReactNode } from "react";
+import { isValidElement, memo, Suspense, use, type ComponentProps, type ReactNode } from "react";
+import type { Button as GlisseButton } from "glisse";
 
 import { useStableCallback } from "~/hooks/useStableCallback";
 import { useRenderedAppearance } from "~/hooks/useTheme";
 
 import { loadGlisse } from "./loadGlisse";
+import { useGlassTheme } from "./useGlassTheme";
 
 type ToolbarProps = {
   label: string;
   items: { label: string; icon?: ReactNode; disabled?: boolean; onSelect?: () => void }[][];
 };
 
+const labelOf = (node: ReactNode) =>
+  isValidElement<{ children?: ReactNode }>(node) ? node.props.children : node;
+
 const itemsKey = ({ items }: ToolbarProps) =>
   items
     .flat()
     .map((item) => `${item.label}:${item.disabled}`)
     .join();
+
+export const GlassButton = memo(
+  function GlassButton(props: ComponentProps<typeof GlisseButton>) {
+    const { Button } = use(loadGlisse());
+    return <Button data-theme={useRenderedAppearance()} {...props} />;
+  },
+  (prev, next) => {
+    const { children: prevChildren, ...prevRest } = prev;
+    const { children: nextChildren, ...nextRest } = next;
+    const keys = Object.keys(prevRest);
+    return (
+      keys.length === Object.keys(nextRest).length &&
+      keys.every(
+        (key) =>
+          Object.hasOwn(nextRest, key) &&
+          Object.is(prevRest[key as keyof typeof prevRest], nextRest[key as keyof typeof nextRest]),
+      ) &&
+      Object.is(labelOf(prevChildren), labelOf(nextChildren))
+    );
+  },
+);
+
+function GlassPanelBody({ appearance, children }: { appearance: string; children: ReactNode }) {
+  const { Glass } = use(loadGlisse());
+  return (
+    <Glass data-slot="citation-comment-glass" data-theme={appearance}>
+      {children}
+    </Glass>
+  );
+}
+
+export function GlassPanel({ children }: { children: ReactNode }) {
+  const glass = useGlassTheme();
+  const appearance = useRenderedAppearance();
+  if (!glass) return children;
+  return (
+    <Suspense fallback={children}>
+      <GlassPanelBody appearance={appearance}>{children}</GlassPanelBody>
+    </Suspense>
+  );
+}
 
 const GlassToolbarBody = memo(
   function GlassToolbarBody({ label, items }: ToolbarProps) {
