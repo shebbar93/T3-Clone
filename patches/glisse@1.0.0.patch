@@ -1,18 +1,40 @@
 diff --git a/dist/index.cjs b/dist/index.cjs
-index e048a1f..9aee75f 100644
+index e048a1fee62594a8506156892bd98ae71625c9ca..17e4d76d99d7b5f5786b5155636a6c9af15bd8bd 100644
 --- a/dist/index.cjs
 +++ b/dist/index.cjs
-@@ -397,7 +397,9 @@ function encode(key, draw) {
- 		light: png(map.light),
- 		shape: png(map.shape)
+@@ -376,7 +376,12 @@ function lensField(shape, options, density) {
  	};
+ }
+ const encoded = /* @__PURE__ */ new Map();
+-function encode(key, draw) {
++function encode(key, draw, names = [
++	"across",
++	"down",
++	"light",
++	"shape"
++]) {
+ 	const cached = encoded.get(key);
+ 	if (cached) return cached;
+ 	const map = draw();
+@@ -391,13 +396,11 @@ function encode(key, draw) {
+ 		context.putImageData(image, 0, 0);
+ 		return canvas.toDataURL();
+ 	};
+-	const result = {
+-		across: png(map.across),
+-		down: png(map.down),
+-		light: png(map.light),
+-		shape: png(map.shape)
+-	};
++	const result = {};
++	for (const name of names) result[name] = png(map[name]);
 +	canvas.width = canvas.height = 0;
  	encoded.set(key, result);
-+	if (encoded.size > 4) encoded.delete(encoded.keys().next().value);
++	if (encoded.size > 24) encoded.delete(encoded.keys().next().value);
  	return result;
  }
  /** WebKit needs filters in bounding-box units. */
-@@ -488,7 +490,7 @@ function graph(lenses, box, standIn) {
+@@ -488,7 +491,7 @@ function graph(lenses, box, standIn) {
  		height: 1
  	})) filter.setAttribute(key, String(value));
  	const single = lenses.length === 1;
@@ -21,7 +43,7 @@ index e048a1f..9aee75f 100644
  		const merged = (name) => single ? name : `${name}-${k}`;
  		const image = (href, result) => svg("feImage", {
  			href,
-@@ -523,7 +525,7 @@ function graph(lenses, box, standIn) {
+@@ -523,7 +526,7 @@ function graph(lenses, box, standIn) {
  				result: `${pull}-grey-${k}`
  			}), half);
  		}
@@ -30,7 +52,7 @@ index e048a1f..9aee75f 100644
  			const across = svg("feDisplacementMap", {
  				in: "SourceGraphic",
  				in2: `across-pull-${k}`,
-@@ -536,13 +538,13 @@ function graph(lenses, box, standIn) {
+@@ -536,13 +539,13 @@ function graph(lenses, box, standIn) {
  				in2: `down-pull-${k}`,
  				xChannelSelector: "A",
  				yChannelSelector: "R",
@@ -46,7 +68,58 @@ index e048a1f..9aee75f 100644
  		let soften;
  		if (blur) {
  			soften = svg("feGaussianBlur", {
-@@ -1179,7 +1181,8 @@ function fitBackdropLens(glass, options, sized = glass) {
+@@ -723,14 +726,15 @@ function tuning(style, shape, options) {
+ 		page
+ 	};
+ }
+-function fit(glass, options, sized = glass) {
++function fit(glass, options, sized = glass, thin = false) {
+ 	const style = getComputedStyle(glass);
+ 	const shape = sized === glass ? shapeOf(glass, style) : shapeOf(sized);
+ 	if (!shape) return null;
+ 	const { width, height, radius } = shape;
+ 	const { reach, dispersion, page } = tuning(style, shape, options);
+ 	const shine = options.paintsLight ? 0 : options.shine === void 0 ? page : Math.sign(page) * options.shine;
+-	const density = Math.min(devicePixelRatio || 1, 2);
++	const device = Math.min(devicePixelRatio || 1, 2);
++	const density = thin ? 1 : device;
+ 	const theme = page < 0 && !options.paintsLight ? LIGHT : DARK;
+ 	const light = options.edgeWidth === void 0 ? theme : {
+ 		...theme,
+@@ -740,11 +744,21 @@ function fit(glass, options, sized = glass) {
+ 		width,
+ 		height,
+ 		radius,
+-		density,
++		thin ? `${density}@${device}` : density,
+ 		JSON.stringify(light),
+ 		JSON.stringify(options)
+ 	].join("|");
+-	const maps = encode(key, () => lensMap(shape, options, light, density));
++	const rim = thin && device > density;
++	const thinMaps = encode(key, () => lensMap(shape, options, light, density), thin ? rim ? ["across", "down"] : [
++		"across",
++		"down",
++		"light"
++	] : void 0);
++	const sharp = rim ? encode(`${key}|rim`, () => lensMap(shape, options, light, device), ["light"]) : null;
++	const maps = rim ? thinMaps && sharp && {
++		...thinMaps,
++		light: sharp.light
++	} : thinMaps;
+ 	const blur = options.blur ?? 0;
+ 	const ink = options.ink ? page < 0 ? "light" : "dark" : void 0;
+ 	return maps ? {
+@@ -1171,7 +1185,7 @@ const backdrops = /* @__PURE__ */ new Map();
+ * `backdrop-filter`.
+ */
+ function fitBackdropLens(glass, options, sized = glass) {
+-	const fitted = fit(glass, options, sized);
++	const fitted = fit(glass, options, sized, true);
+ 	if (!fitted) return;
+ 	const { maps, key, shine, reach, dispersion, width, height } = fitted;
+ 	const id = `${key}|${reach}|${dispersion}`;
+@@ -1179,7 +1193,8 @@ function fitBackdropLens(glass, options, sized = glass) {
  	if (!name) {
  		const built = graph([{
  			maps,
@@ -56,7 +129,7 @@ index e048a1f..9aee75f 100644
  		}], false, false);
  		place$1(built, [{
  			x: 0,
-@@ -1190,12 +1193,24 @@ function fitBackdropLens(glass, options, sized = glass) {
+@@ -1190,12 +1205,24 @@ function fitBackdropLens(glass, options, sized = glass) {
  			dispersion,
  			blur: 0
  		}], width, height, false);
@@ -82,7 +155,7 @@ index e048a1f..9aee75f 100644
  }
  // src/internal/optics.ts
  const MEDIA = /^(IMG|VIDEO|CANVAS)$/;
-@@ -2927,7 +2942,9 @@ function rimPicture(shape, shine, edge, density) {
+@@ -2927,7 +2954,9 @@ function rimPicture(shape, shine, edge, density) {
  		image.data.set(data);
  		context.putImageData(image, 0, 0);
  		url = canvas.toDataURL();
@@ -92,7 +165,7 @@ index e048a1f..9aee75f 100644
  	}
  	return url;
  }
-@@ -3431,7 +3448,7 @@ function bend(element, source) {
+@@ -3431,7 +3460,7 @@ function bend(element, source) {
  		}
  	};
  }
@@ -101,21 +174,85 @@ index e048a1f..9aee75f 100644
  /**
  * Bends what's behind the element. Content marked `data-glisse-backdrop`
  * behind it is bent in every browser: filtered with the glass's lens placed
+@@ -3834,10 +3863,10 @@ function rehearsing(run, end, kind, control) {
+ 		stood = of;
+ 		rehearsed.set(of, (rehearsed.get(of) ?? 0) + 1);
+ 	};
+-	const leave = () => {
++	const leave = (keep) => {
+ 		if (stood === null) return;
+ 		const left = rehearsed.get(stood) - 1;
+-		if (left) rehearsed.set(stood, left);
++		if (left || keep) rehearsed.set(stood, left);
+ 		else rehearsed.delete(stood);
+ 		stood = null;
+ 	};
+@@ -3889,7 +3918,10 @@ function rehearsing(run, end, kind, control) {
+ 	};
+ 	const stops = [
+ 		onBackdropChange(again),
+-		onThemeChange(again),
++		onThemeChange(() => {
++			for (const [name, count] of rehearsed) if (!count) rehearsed.delete(name);
++			again();
++		}),
+ 		onPress(pressed)
+ 	];
+ 	queue();
+@@ -3897,7 +3929,7 @@ function rehearsing(run, end, kind, control) {
+ 	const stop = () => {
+ 		stopped = true;
+ 		off();
+-		leave();
++		leave(true);
+ 		document.removeEventListener("visibilitychange", shown);
+ 		stops.forEach((stop) => stop());
+ 	};
+@@ -8536,7 +8568,6 @@ function Group({ items }) {
+ 			const shared = {
+ 				className: "lg-toolbar-item",
+ 				"aria-label": item.icon == null ? void 0 : item.label,
+-				title: item.icon == null ? void 0 : item.label,
+ 				onClick: item.onSelect,
+ 				children: item.icon ?? item.label
+ 			};
 diff --git a/dist/index.js b/dist/index.js
-index abc5d7b..5b8e704 100644
+index abc5d7b83fbc3e76527755f29485cce5415191cf..c98d0b6b542f8b3226fac1d1428e73df52e96c4d 100644
 --- a/dist/index.js
 +++ b/dist/index.js
-@@ -396,7 +396,9 @@ function encode(key, draw) {
- 		light: png(map.light),
- 		shape: png(map.shape)
+@@ -375,7 +375,12 @@ function lensField(shape, options, density) {
  	};
+ }
+ const encoded = /* @__PURE__ */ new Map();
+-function encode(key, draw) {
++function encode(key, draw, names = [
++	"across",
++	"down",
++	"light",
++	"shape"
++]) {
+ 	const cached = encoded.get(key);
+ 	if (cached) return cached;
+ 	const map = draw();
+@@ -390,13 +395,11 @@ function encode(key, draw) {
+ 		context.putImageData(image, 0, 0);
+ 		return canvas.toDataURL();
+ 	};
+-	const result = {
+-		across: png(map.across),
+-		down: png(map.down),
+-		light: png(map.light),
+-		shape: png(map.shape)
+-	};
++	const result = {};
++	for (const name of names) result[name] = png(map[name]);
 +	canvas.width = canvas.height = 0;
  	encoded.set(key, result);
-+	if (encoded.size > 4) encoded.delete(encoded.keys().next().value);
++	if (encoded.size > 24) encoded.delete(encoded.keys().next().value);
  	return result;
  }
  /** WebKit needs filters in bounding-box units. */
-@@ -487,7 +489,7 @@ function graph(lenses, box, standIn) {
+@@ -487,7 +490,7 @@ function graph(lenses, box, standIn) {
  		height: 1
  	})) filter.setAttribute(key, String(value));
  	const single = lenses.length === 1;
@@ -124,7 +261,7 @@ index abc5d7b..5b8e704 100644
  		const merged = (name) => single ? name : `${name}-${k}`;
  		const image = (href, result) => svg("feImage", {
  			href,
-@@ -522,7 +524,7 @@ function graph(lenses, box, standIn) {
+@@ -522,7 +525,7 @@ function graph(lenses, box, standIn) {
  				result: `${pull}-grey-${k}`
  			}), half);
  		}
@@ -133,7 +270,7 @@ index abc5d7b..5b8e704 100644
  			const across = svg("feDisplacementMap", {
  				in: "SourceGraphic",
  				in2: `across-pull-${k}`,
-@@ -535,13 +537,13 @@ function graph(lenses, box, standIn) {
+@@ -535,13 +538,13 @@ function graph(lenses, box, standIn) {
  				in2: `down-pull-${k}`,
  				xChannelSelector: "A",
  				yChannelSelector: "R",
@@ -149,7 +286,58 @@ index abc5d7b..5b8e704 100644
  		let soften;
  		if (blur) {
  			soften = svg("feGaussianBlur", {
-@@ -1178,7 +1180,8 @@ function fitBackdropLens(glass, options, sized = glass) {
+@@ -722,14 +725,15 @@ function tuning(style, shape, options) {
+ 		page
+ 	};
+ }
+-function fit(glass, options, sized = glass) {
++function fit(glass, options, sized = glass, thin = false) {
+ 	const style = getComputedStyle(glass);
+ 	const shape = sized === glass ? shapeOf(glass, style) : shapeOf(sized);
+ 	if (!shape) return null;
+ 	const { width, height, radius } = shape;
+ 	const { reach, dispersion, page } = tuning(style, shape, options);
+ 	const shine = options.paintsLight ? 0 : options.shine === void 0 ? page : Math.sign(page) * options.shine;
+-	const density = Math.min(devicePixelRatio || 1, 2);
++	const device = Math.min(devicePixelRatio || 1, 2);
++	const density = thin ? 1 : device;
+ 	const theme = page < 0 && !options.paintsLight ? LIGHT : DARK;
+ 	const light = options.edgeWidth === void 0 ? theme : {
+ 		...theme,
+@@ -739,11 +743,21 @@ function fit(glass, options, sized = glass) {
+ 		width,
+ 		height,
+ 		radius,
+-		density,
++		thin ? `${density}@${device}` : density,
+ 		JSON.stringify(light),
+ 		JSON.stringify(options)
+ 	].join("|");
+-	const maps = encode(key, () => lensMap(shape, options, light, density));
++	const rim = thin && device > density;
++	const thinMaps = encode(key, () => lensMap(shape, options, light, density), thin ? rim ? ["across", "down"] : [
++		"across",
++		"down",
++		"light"
++	] : void 0);
++	const sharp = rim ? encode(`${key}|rim`, () => lensMap(shape, options, light, device), ["light"]) : null;
++	const maps = rim ? thinMaps && sharp && {
++		...thinMaps,
++		light: sharp.light
++	} : thinMaps;
+ 	const blur = options.blur ?? 0;
+ 	const ink = options.ink ? page < 0 ? "light" : "dark" : void 0;
+ 	return maps ? {
+@@ -1170,7 +1184,7 @@ const backdrops = /* @__PURE__ */ new Map();
+ * `backdrop-filter`.
+ */
+ function fitBackdropLens(glass, options, sized = glass) {
+-	const fitted = fit(glass, options, sized);
++	const fitted = fit(glass, options, sized, true);
+ 	if (!fitted) return;
+ 	const { maps, key, shine, reach, dispersion, width, height } = fitted;
+ 	const id = `${key}|${reach}|${dispersion}`;
+@@ -1178,7 +1192,8 @@ function fitBackdropLens(glass, options, sized = glass) {
  	if (!name) {
  		const built = graph([{
  			maps,
@@ -159,7 +347,7 @@ index abc5d7b..5b8e704 100644
  		}], false, false);
  		place$1(built, [{
  			x: 0,
-@@ -1189,12 +1192,24 @@ function fitBackdropLens(glass, options, sized = glass) {
+@@ -1189,12 +1204,24 @@ function fitBackdropLens(glass, options, sized = glass) {
  			dispersion,
  			blur: 0
  		}], width, height, false);
@@ -185,7 +373,7 @@ index abc5d7b..5b8e704 100644
  }
  // src/internal/optics.ts
  const MEDIA = /^(IMG|VIDEO|CANVAS)$/;
-@@ -2926,7 +2941,9 @@ function rimPicture(shape, shine, edge, density) {
+@@ -2926,7 +2953,9 @@ function rimPicture(shape, shine, edge, density) {
  		image.data.set(data);
  		context.putImageData(image, 0, 0);
  		url = canvas.toDataURL();
@@ -195,7 +383,7 @@ index abc5d7b..5b8e704 100644
  	}
  	return url;
  }
-@@ -3430,7 +3447,7 @@ function bend(element, source) {
+@@ -3430,7 +3459,7 @@ function bend(element, source) {
  		}
  	};
  }
@@ -204,3 +392,45 @@ index abc5d7b..5b8e704 100644
  /**
  * Bends what's behind the element. Content marked `data-glisse-backdrop`
  * behind it is bent in every browser: filtered with the glass's lens placed
+@@ -3833,10 +3862,10 @@ function rehearsing(run, end, kind, control) {
+ 		stood = of;
+ 		rehearsed.set(of, (rehearsed.get(of) ?? 0) + 1);
+ 	};
+-	const leave = () => {
++	const leave = (keep) => {
+ 		if (stood === null) return;
+ 		const left = rehearsed.get(stood) - 1;
+-		if (left) rehearsed.set(stood, left);
++		if (left || keep) rehearsed.set(stood, left);
+ 		else rehearsed.delete(stood);
+ 		stood = null;
+ 	};
+@@ -3888,7 +3917,10 @@ function rehearsing(run, end, kind, control) {
+ 	};
+ 	const stops = [
+ 		onBackdropChange(again),
+-		onThemeChange(again),
++		onThemeChange(() => {
++			for (const [name, count] of rehearsed) if (!count) rehearsed.delete(name);
++			again();
++		}),
+ 		onPress(pressed)
+ 	];
+ 	queue();
+@@ -3896,7 +3928,7 @@ function rehearsing(run, end, kind, control) {
+ 	const stop = () => {
+ 		stopped = true;
+ 		off();
+-		leave();
++		leave(true);
+ 		document.removeEventListener("visibilitychange", shown);
+ 		stops.forEach((stop) => stop());
+ 	};
+@@ -8535,7 +8567,6 @@ function Group({ items }) {
+ 			const shared = {
+ 				className: "lg-toolbar-item",
+ 				"aria-label": item.icon == null ? void 0 : item.label,
+-				title: item.icon == null ? void 0 : item.label,
+ 				onClick: item.onSelect,
+ 				children: item.icon ?? item.label
+ 			};
