@@ -308,7 +308,8 @@ export function AssistantCitationChip({
               {...(glass
                 ? {
                     "data-glass-host": "",
-                    className: "rounded-[24px] before:hidden",
+                    className:
+                      "rounded-[24px] before:hidden [&>[data-slot=popover-viewport]]:overflow-y-visible!",
                     underlay: (
                       <GlassLayer
                         swell={false}
