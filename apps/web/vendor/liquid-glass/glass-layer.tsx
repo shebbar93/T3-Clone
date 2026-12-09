@@ -493,10 +493,7 @@ export function followGlass(root: Element) {
   })
 }
 
-/**
- * Injects GLASS_CSS once, at the end of <head>. A hoisted `<style precedence>` lands before the
- * app's sheets, which makes the browser re-evaluate every sheet after it (a full style recalc).
- */
+/** Injects GLASS_CSS once, at the end of <head>. */
 export function GlassStyles() {
   useInsertionEffect(() => {
     if (document.getElementById('liquid-glass')) return

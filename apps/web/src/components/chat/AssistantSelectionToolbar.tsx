@@ -201,7 +201,10 @@ export function AssistantSelectionToolbar({
       if (warmIdle !== null) return;
       const nativeSelection = view.getSelection();
       if (!nativeSelection || nativeSelection.isCollapsed) return;
-      if (!viewport.contains(nativeSelection.anchorNode)) return;
+      const anchor = nativeSelection.anchorNode;
+      const anchorElement = anchor instanceof Element ? anchor : anchor?.parentElement;
+      if (!anchorElement?.closest("[data-assistant-citation-source]")) return;
+      if (!viewport.contains(anchorElement)) return;
       view.document.removeEventListener("selectionchange", warmGlass);
       warmIdle = view.requestIdleCallback(() => getGlassEngine(), { timeout: 500 });
     };
