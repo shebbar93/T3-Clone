@@ -1056,10 +1056,10 @@ export function resolveAdjacentThreadId<T>(input: {
   }
 
   if (direction === "previous") {
-    return currentIndex > 0 ? (threadIds[currentIndex - 1] ?? null) : null;
+    return threadIds[(currentIndex - 1 + threadIds.length) % threadIds.length] ?? null;
   }
 
-  return currentIndex < threadIds.length - 1 ? (threadIds[currentIndex + 1] ?? null) : null;
+  return threadIds[(currentIndex + 1) % threadIds.length] ?? null;
 }
 
 /** What the window title says the open thread is doing, in the words its announcer uses. */

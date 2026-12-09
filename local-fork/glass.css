@@ -1,0 +1,228 @@
+:root {
+  --dg-blur: 8px;
+  --dg-rim:
+    inset 0 0 0 0.5px rgb(182 182 182 / 0.2), inset 0 0 0 1px rgb(255 255 255 / 0.16),
+    0 1px 3px rgb(0 0 0 / 0.06);
+}
+.dark {
+  --dg-rim: inset 0 0 0 0.5px rgb(255 255 255 / 0.13), inset 0 0 0 1px rgb(255 255 255 / 0.07);
+}
+[data-slot="composer-shell"]::before,
+[data-slot="composer-host"]::before {
+  display: none !important;
+}
+[data-slot="composer-host"] {
+  background: transparent !important;
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+}
+[data-slot="composer-host"]:not(
+  :has(> [data-slot="composer-glass"], [data-composer-banner-surface="attached"])
+) {
+  background: var(--dg-glass) !important;
+  -webkit-backdrop-filter: blur(var(--dg-blur)) saturate(1.5) !important;
+  backdrop-filter: blur(var(--dg-blur)) saturate(1.5) !important;
+}
+:root:root:root
+  [data-slot="composer-host"]:not(
+    :has(> [data-slot="composer-glass"], [data-composer-banner-surface="attached"])
+  ) {
+  box-shadow: var(--dg-rim), var(--qs-drop) !important;
+}
+[data-slot="composer-host"]:has([data-composer-banner-surface="attached"])
+  > [data-slot="composer-glass"] {
+  display: none !important;
+}
+[data-slot="composer-glass"],
+[data-slot="composer-banner-glass"],
+[data-slot="composer-card-glass"],
+[data-slot="scroll-to-end-glass"] {
+  --lg-glass: var(--dg-glass);
+  --lg-blur: var(--dg-blur);
+  --lg-glass-dispersion: 0;
+}
+[data-slot="composer-host"]:has(
+    button[aria-label^="Stop"],
+    button[aria-label="Queue message"],
+    button[aria-label="Steer message"]
+  )
+  :is([data-slot="composer-glass"], [data-slot="composer-card-glass"]) {
+  --lg-rim-shine: 0;
+}
+[data-composer-banner-surface="attached"]::before {
+  background-color: var(--dg-glass) !important;
+  -webkit-backdrop-filter: blur(var(--dg-blur)) saturate(1.5) !important;
+  backdrop-filter: blur(var(--dg-blur)) saturate(1.5) !important;
+}
+[data-composer-banner-surface="attached"]:has(> [data-slot="composer-banner-glass"])::before {
+  background-color: transparent !important;
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+}
+[data-slot="composer-banner-glass"] {
+  z-index: -2 !important;
+  border-radius: var(--ob-card-radius) var(--ob-card-radius) 0 0 !important;
+  -webkit-mask-image: linear-gradient(to top, transparent 1rem, #000 1rem) !important;
+  mask-image: linear-gradient(to top, transparent 1rem, #000 1rem) !important;
+}
+[data-slot="composer-banner-attachment"]
+  + [data-slot="composer-banner-attachment"]
+  [data-slot="composer-banner-glass"] {
+  border-radius: 0 !important;
+}
+[data-slot="composer-shell"]:has([data-composer-banner-surface="attached"])
+  [data-chat-composer-main-surface] {
+  background: var(--dg-glass) !important;
+  -webkit-backdrop-filter: blur(var(--dg-blur)) saturate(1.5) !important;
+  backdrop-filter: blur(var(--dg-blur)) saturate(1.5) !important;
+}
+[data-slot="composer-shell"]:has([data-composer-banner-surface="attached"])
+  [data-chat-composer-main-surface]:has(> [data-slot="composer-card-glass"]) {
+  background: transparent !important;
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+}
+[data-slot="composer-card-glass"] {
+  z-index: -1 !important;
+}
+[data-slot="composer-shell"]:not(:has([data-composer-banner-surface="attached"]))
+  [data-slot="composer-card-glass"] {
+  display: none !important;
+}
+[data-slot="scroll-to-end-glass"] + [data-scroll-to-end="true"] {
+  background: transparent !important;
+  border-color: transparent !important;
+  box-shadow: none !important;
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+  scale: none !important;
+  will-change: auto !important;
+  animation: lg-materialize-fade 200ms ease-out;
+}
+[data-slot="scroll-to-end-glass"] {
+  animation: lg-materialize-fade 200ms ease-out;
+}
+[data-slot="scroll-to-end-glass"]::after {
+  background: radial-gradient(
+    circle at 50% 50%,
+    rgb(255 255 255 / 0.2),
+    rgb(255 255 255 / 0.07) 55%,
+    transparent
+  );
+}
+[data-slot="scroll-to-end-glass"]:has(+ [data-scroll-to-end="true"]:active)::after {
+  opacity: 1;
+  transition-duration: 0s;
+}
+@keyframes lg-materialize-fade {
+  from {
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .chat-scroll-to-bottom > :has(> [data-slot="scroll-to-end-glass"]) {
+    transition: scale 574ms
+      linear(
+        0,
+        0.044,
+        0.144,
+        0.271,
+        0.404,
+        0.531,
+        0.645,
+        0.742,
+        0.821,
+        0.883,
+        0.93,
+        0.964,
+        0.988,
+        1.004,
+        1.013,
+        1.017,
+        1.019,
+        1.018,
+        1.017,
+        1.014,
+        1.012,
+        1.009,
+        1.007,
+        1.005,
+        1.004,
+        1.002,
+        1.002,
+        1.001,
+        1
+      );
+  }
+  .chat-scroll-to-bottom:has(> * > [data-slot="scroll-to-end-glass"]) {
+    animation: lg-materialize-scale 684ms
+      linear(
+        0,
+        0.068,
+        0.224,
+        0.413,
+        0.608,
+        0.78,
+        0.917,
+        1.015,
+        1.076,
+        1.106,
+        1.113,
+        1.104,
+        1.085,
+        1.063,
+        1.042,
+        1.023,
+        1.008,
+        0.997,
+        0.991,
+        0.988,
+        0.987,
+        0.989,
+        0.991,
+        0.993,
+        0.996,
+        0.998,
+        0.999,
+        1,
+        1
+      );
+  }
+  .chat-scroll-to-bottom
+    > :has(> [data-slot="scroll-to-end-glass"]):has(> [data-scroll-to-end="true"]:active) {
+    scale: 1.03;
+    transition: scale 418ms
+      linear(
+        0,
+        0.058,
+        0.187,
+        0.34,
+        0.5,
+        0.645,
+        0.768,
+        0.861,
+        0.933,
+        0.983,
+        1.014,
+        1.031,
+        1.038,
+        1.039,
+        1.036,
+        1.03,
+        1.024,
+        1.018,
+        1.012,
+        1.008,
+        1.004,
+        1.002,
+        1,
+        0.999,
+        1
+      );
+  }
+}
+@keyframes lg-materialize-scale {
+  from {
+    scale: 0.92;
+  }
+}

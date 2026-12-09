@@ -15,18 +15,18 @@ export function resolveSelectionToolbarMaxWidth({ bounds, viewport }: SelectionT
 }
 
 /**
- * Places a selection toolbar above the selection at `anchorLeft`, an edge that stays put
- * whichever way the selection was dragged and wherever its lines end. The toolbar goes below
- * the selection when there is no room above, and stays inside `bounds` and the window.
+ * Places a selection toolbar above the selection with its right edge at `anchorRight`, where the
+ * selection's last line ends. The toolbar goes below the selection when there is no room above,
+ * and stays inside `bounds` and the window.
  */
 export function resolveSelectionToolbarPosition(
   options: SelectionToolbarSpace & {
     selection: { top: number; bottom: number };
-    anchorLeft: number;
+    anchorRight: number;
     size: { width: number; height: number };
   },
 ) {
-  const { bounds, selection, anchorLeft, size, viewport } = options;
+  const { bounds, selection, anchorRight, size, viewport } = options;
   const minLeft = Math.max(bounds.left, 0) + SELECTION_TOOLBAR_MARGIN;
   const maxLeft = Math.min(bounds.right, viewport.width) - SELECTION_TOOLBAR_MARGIN - size.width;
   const minTop = Math.max(bounds.top, 0) + SELECTION_TOOLBAR_MARGIN;
@@ -34,7 +34,7 @@ export function resolveSelectionToolbarPosition(
   const above = Math.max(selection.top, bounds.top) - SELECTION_TOOLBAR_GAP - size.height;
   const below = Math.min(selection.bottom, bounds.bottom) + SELECTION_TOOLBAR_GAP;
   return {
-    x: Math.max(minLeft, Math.min(anchorLeft, maxLeft)),
+    x: Math.max(minLeft, Math.min(anchorRight - size.width, maxLeft)),
     // A selection that fills the viewport leaves room on neither side, so the toolbar pins to its top.
     y: above >= minTop ? above : below <= maxTop ? below : minTop,
   };

@@ -1925,6 +1925,14 @@ code {
   font-family: var(--font-mono);
 }
 
+:where(html) {
+  font-feature-settings: var(--font-sans-features, normal);
+}
+
+:where(pre, code, kbd, samp, .font-mono) {
+  font-feature-settings: var(--font-mono-features, normal);
+}
+
 /* Code blocks in chat carry the size preference. Scoped to chat markdown
    rather than every pre: a global rule would beat text-size utilities and
    inherited sizes on unrelated pre surfaces (terminal previews, approvals).
@@ -1944,6 +1952,7 @@ code {
 :root {
   --diffs-font-family: var(--font-mono);
   --diffs-header-font-family: var(--font-sans);
+  --diffs-font-features: var(--font-mono-features, normal);
 }
 
 /* Pele diagrams read their colors through these, so a theme change recolors
@@ -1953,11 +1962,36 @@ code {
   --pele-fg: var(--foreground);
   --pele-muted: var(--muted-foreground);
   --pele-line: var(--muted-foreground);
-  --pele-surface: var(--secondary);
+  --pele-surface: var(--card);
   --pele-surface-alt: var(--accent);
   --pele-border: color-mix(in srgb, var(--foreground) 28%, transparent);
   --pele-accent: var(--primary);
   --pele-critical: var(--destructive);
+  --pele-radius: 6px;
+  --pele-heading-weight: 600;
+  --pele-series-1: #7c8f6f;
+  --pele-series-2: #5e7a9b;
+  --pele-series-3: #b8915a;
+  --pele-series-4: #9c6b50;
+  --pele-series-5: #6e6479;
+  --pele-series-6: #4f8a86;
+  --pele-series-7: #a85d6a;
+  --pele-series-8: #8a8a3f;
+
+  @variant dark {
+    --pele-series-1: #9caf8f;
+    --pele-series-2: #82a0c0;
+    --pele-series-3: #d3ad7a;
+    --pele-series-4: #b88670;
+    --pele-series-5: #8d8298;
+    --pele-series-6: #74aca7;
+    --pele-series-7: #c98290;
+    --pele-series-8: #acac63;
+  }
+}
+
+.chat-markdown-mermaid {
+  --pele-font-mono: var(--font-mono);
 }
 
 /* Window drag region (frameless titlebar) */
@@ -2413,6 +2447,7 @@ code {
   pre {
   unicode-bidi: plaintext;
   font-variant-ligatures: none;
+  --font-mono-features: normal;
 }
 
 /* Sent messages color prose with the message foreground, which is not chosen
@@ -2701,7 +2736,7 @@ code {
    Any non-zero word-spacing makes it reshape the whole run instead. */
 .composer-tiptap.ProseMirror {
   font-variant-ligatures: normal;
-  font-feature-settings: normal;
+  font-feature-settings: var(--font-composer-features, normal);
   word-spacing: 0.01px;
 }
 

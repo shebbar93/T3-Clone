@@ -12,6 +12,7 @@ import {
   withPullRequestUrlHost,
   selectActiveRightPanel,
   selectActiveRightPanelSurface,
+  selectThreadPanelOpen,
   selectThreadRightPanelState,
   useRightPanelStore,
 } from "./rightPanelStore";
@@ -410,6 +411,26 @@ describe("rightPanelStore", () => {
         { id: "thread:sub", kind: "thread", threadId: "sub" },
       ],
     });
+  });
+
+  it("hides thread details by default and keeps a user toggle across reloads", async () => {
+    const inlineOpen = (ref: typeof refA) =>
+      selectThreadPanelOpen(
+        useRightPanelStore.getState().threadPanelVisibilityByThreadKey,
+        ref,
+        "inline",
+      );
+    expect(inlineOpen(refA)).toBe(false);
+
+    useRightPanelStore.getState().toggleThreadPanel(refA, "inline");
+    await reloadRightPanelStore();
+    expect(inlineOpen(refA)).toBe(true);
+    expect(inlineOpen(refB)).toBe(false);
+
+    useRightPanelStore.getState().toggleThreadPanel(refA, "inline");
+    expect(useRightPanelStore.getState().threadPanelVisibilityByThreadKey).toEqual({});
+    await reloadRightPanelStore();
+    expect(inlineOpen(refA)).toBe(false);
   });
 
   it("walks a folder browser up and back down in one tab", () => {

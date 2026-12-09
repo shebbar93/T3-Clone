@@ -6,6 +6,8 @@ import type { ComponentProps } from "react";
 import { cn } from "~/lib/utils";
 import { Button } from "../ui/button";
 import { ScrollArea } from "../ui/scroll-area";
+import { GlassLayer } from "./GlassLayer";
+import { useGlassTheme } from "./useGlassTheme";
 
 export type ComposerBannerVariant = "default" | "error" | "info" | "success" | "warning";
 
@@ -43,11 +45,13 @@ function Surface({
   variant = "default",
   detached = false,
   className,
+  children,
   ...props
 }: ComponentProps<"div"> & {
   variant?: ComposerBannerVariant;
   detached?: boolean;
 }) {
+  const glass = useGlassTheme();
   return (
     <div
       data-composer-banner-surface={detached ? "detached" : "attached"}
@@ -69,7 +73,10 @@ function Surface({
         className,
       )}
       {...props}
-    />
+    >
+      {children}
+      {glass && !detached ? <GlassLayer slot="composer-banner-glass" /> : null}
+    </div>
   );
 }
 

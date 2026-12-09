@@ -17,6 +17,37 @@ export const DEFAULT_SANS_FONT_STACK =
 export const DEFAULT_CODE_FONT_STACK =
   '"SF Mono", "SFMono-Regular", Menlo, Consolas, "Liberation Mono", monospace';
 
+const INTEL_ONE_MONO_FEATURES = '"ss01", "ss02", "ss03"';
+
+function fontFeatures(custom: string): string | undefined {
+  const first = custom
+    .split(",")[0]
+    ?.trim()
+    .replace(/^(['"])(.*)\1$/, "$2")
+    .toLowerCase();
+  return first === "intel one mono" ? INTEL_ONE_MONO_FEATURES : undefined;
+}
+
+function applyFontFeatureVariables(input: {
+  readonly style: CSSStyleDeclaration;
+  readonly preferences: AppearanceFontPreferences;
+}): void {
+  const { style, preferences } = input;
+  const featureVariables: ReadonlyArray<readonly [variable: string, custom: string]> = [
+    ["--font-sans-features", preferences.sans],
+    ["--font-mono-features", preferences.code],
+    ["--font-composer-features", preferences.separate ? preferences.composer : preferences.sans],
+  ];
+  for (const [variable, custom] of featureVariables) {
+    const features = fontFeatures(custom);
+    if (features === undefined) {
+      style.removeProperty(variable);
+    } else {
+      style.setProperty(variable, features);
+    }
+  }
+}
+
 export const TYPOGRAPHY_ADVANCED_STORAGE_KEY = "t3code:typography-advanced";
 
 export function resolveTerminalFontPreference(input: {
@@ -87,6 +118,8 @@ export function applyAppearanceFontVariables(
       root.style.setProperty(variable, `${list}, ${fallback}`);
     }
   }
+
+  applyFontFeatureVariables({ style: root.style, preferences });
 
   const markerWidth = probeWidth(
     appearanceFontStack(preferences.sans, DEFAULT_SANS_FONT_STACK),

@@ -470,7 +470,7 @@ export function HtmlRenderDocument(props: {
       <iframe
         ref={frameRef}
         src={src}
-        title={props.title}
+        aria-label={props.title}
         // Never allow-same-origin: the opaque origin keeps the page out of the app's session.
         sandbox="allow-scripts allow-forms"
         // Lets a page's video or image viewer take the screen.
