@@ -48,6 +48,9 @@
   --lg-blur: var(--dg-blur);
   --lg-glass-dispersion: 0;
 }
+[data-slot="selection-toolbar"] .lg-toolbar-item:not(:disabled) {
+  cursor: pointer;
+}
 [data-slot="popover-popup"]:has(
   > [data-slot="popover-viewport"] [data-slot="citation-comment-glass"]
 ) {
