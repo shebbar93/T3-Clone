@@ -45,7 +45,11 @@ export const GlassButton = memo(
 function GlassPanelBody({ appearance, children }: { appearance: string; children: ReactNode }) {
   const { Glass } = use(loadGlisse());
   return (
-    <Glass data-slot="citation-comment-glass" data-theme={appearance}>
+    <Glass
+      data-slot="citation-comment-glass"
+      data-theme={appearance}
+      style={{ padding: "8px 12px" }}
+    >
       {children}
     </Glass>
   );

@@ -66,7 +66,6 @@
 }
 [data-slot="citation-comment-glass"] {
   border-radius: var(--radius-lg) !important;
-  padding: 0.5rem 0.75rem;
 }
 [data-slot="composer-host"]:has(
     button[aria-label^="Stop"],
