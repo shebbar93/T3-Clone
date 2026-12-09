@@ -287,7 +287,7 @@ const GROW_WIDE = 128
 export const GLASS_CSS = `
 ${TEMPO_CSS}
 /* Layered, so a utility class on the host (absolute, fixed) still wins over relative. */
-@layer components{:where([data-glass-host]){position:relative;isolation:isolate}}
+@layer theme, base, clerk, components, utilities;@layer components{:where([data-glass-host]){position:relative;isolation:isolate}}
 /* Unlayered on purpose: once the glass draws, it must beat the host's own fill utilities. */
 /* No grey flash on a tap: the glass answers the press itself. */
 [data-glass-host],[data-glass-anchor]{-webkit-tap-highlight-color:transparent}
