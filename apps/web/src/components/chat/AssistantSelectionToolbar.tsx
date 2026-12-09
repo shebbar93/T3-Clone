@@ -23,6 +23,8 @@ import { useOwnerWindow } from "~/lib/ownerWindow";
 import { Button } from "../ui/button";
 import { usePortalContainer } from "../ui/portal-container";
 import { BackgroundThreadContext } from "./backgroundThread";
+import { GlassToolbar } from "./GlassControls";
+import { useGlassTheme } from "./useGlassTheme";
 
 export function AssistantSelectionToolbar({
   viewport,
@@ -56,6 +58,7 @@ export function AssistantSelectionToolbar({
   const gt = useGT();
   const view = useOwnerWindow();
   const portalContainer = usePortalContainer();
+  const glass = useGlassTheme();
 
   // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- measures the toolbar DOM node and places it beside the selection before paint; its size follows the actions shown
   useLayoutEffect(() => {
@@ -224,9 +227,13 @@ export function AssistantSelectionToolbar({
   return createPortal(
     <div
       ref={toolbarRef}
-      role="toolbar"
-      aria-label={gt`Selection actions`}
-      className="fixed z-50 flex flex-wrap gap-0.5 rounded-lg border border-border bg-popover p-1 text-popover-foreground shadow-lg"
+      role={glass ? undefined : "toolbar"}
+      aria-label={glass ? undefined : gt`Selection actions`}
+      className={
+        glass
+          ? "fixed z-50 flex"
+          : "fixed z-50 flex flex-wrap gap-0.5 rounded-lg border border-border bg-popover p-1 text-popover-foreground shadow-lg"
+      }
       onPointerDown={(event) => event.preventDefault()}
       onKeyDown={(event) => {
         event.stopPropagation();
@@ -236,7 +243,32 @@ export function AssistantSelectionToolbar({
         }
       }}
     >
-      {onCite ? (
+      {glass ? (
+        <GlassToolbar
+          data-slot="selection-toolbar"
+          aria-label={gt`Selection actions`}
+          items={[
+            [
+              ...(onCite
+                ? [
+                    {
+                      label: tooLong
+                        ? gt`Shorten selection`
+                        : gt({ context: "verb, button that quotes the selected text" })`Cite`,
+                      disabled: tooLong,
+                      onSelect: cite,
+                    },
+                  ]
+                : []),
+              ...(onAskInSideChat
+                ? [{ label: gt`Ask in side chat`, disabled: tooLong, onSelect: askInSideChat }]
+                : []),
+              ...(readable ? [{ label: gt`Read from here`, onSelect: read }] : []),
+            ],
+          ]}
+        />
+      ) : null}
+      {onCite && !glass ? (
         <Button
           type="button"
           size="sm"
@@ -251,13 +283,13 @@ export function AssistantSelectionToolbar({
             : gt({ context: "verb, button that quotes the selected text" })`Cite`}
         </Button>
       ) : null}
-      {onAskInSideChat ? (
+      {onAskInSideChat && !glass ? (
         <Button type="button" size="sm" variant="ghost" disabled={tooLong} onClick={askInSideChat}>
           <MessagesSquareIcon aria-hidden="true" />
           {gt`Ask in side chat`}
         </Button>
       ) : null}
-      {readable ? (
+      {readable && !glass ? (
         <Button type="button" size="sm" variant="ghost" onClick={read}>
           <Volume2Icon aria-hidden="true" />
           {gt`Read from here`}
