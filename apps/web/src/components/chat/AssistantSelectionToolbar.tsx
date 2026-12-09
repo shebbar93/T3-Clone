@@ -61,6 +61,7 @@ export function AssistantSelectionToolbar({
   const gt = useGT();
   const view = useOwnerWindow();
   const portalContainer = usePortalContainer();
+  const glass = isElectron && view === window;
 
   // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- measures the toolbar DOM node and places it beside the selection before paint; its size follows the actions shown
   useLayoutEffect(() => {
@@ -183,7 +184,9 @@ export function AssistantSelectionToolbar({
       ) {
         return;
       }
-      const action = toolbar.querySelector<HTMLButtonElement>("button:enabled");
+      const action = toolbar.querySelector<HTMLButtonElement>(
+        'button:enabled:not([aria-disabled="true"])',
+      );
       if (!action) return;
       event.preventDefault();
       event.stopPropagation();
@@ -229,10 +232,10 @@ export function AssistantSelectionToolbar({
   return createPortal(
     <div
       ref={toolbarRef}
-      role={isElectron ? undefined : "toolbar"}
-      aria-label={isElectron ? undefined : gt`Selection actions`}
+      role={glass ? undefined : "toolbar"}
+      aria-label={glass ? undefined : gt`Selection actions`}
       className={
-        isElectron
+        glass
           ? "fixed z-50"
           : "fixed z-50 flex flex-wrap gap-0.5 rounded-lg border border-border bg-popover p-1 text-popover-foreground shadow-lg"
       }
@@ -245,8 +248,13 @@ export function AssistantSelectionToolbar({
         }
       }}
     >
-      {isElectron ? (
-        <GlassButtonGroup size="sm" material="clear" aria-label={gt`Selection actions`}>
+      {glass ? (
+        <GlassButtonGroup
+          size="sm"
+          material="clear"
+          className="flex-wrap"
+          aria-label={gt`Selection actions`}
+        >
           {onCite ? (
             <GlassButtonGroupItem
               disabled={tooLong}
@@ -275,7 +283,7 @@ export function AssistantSelectionToolbar({
           ) : null}
         </GlassButtonGroup>
       ) : null}
-      {!isElectron && onCite ? (
+      {!glass && onCite ? (
         <Button
           type="button"
           size="sm"
@@ -290,13 +298,13 @@ export function AssistantSelectionToolbar({
             : gt({ context: "verb, button that quotes the selected text" })`Cite`}
         </Button>
       ) : null}
-      {!isElectron && onAskInSideChat ? (
+      {!glass && onAskInSideChat ? (
         <Button type="button" size="sm" variant="ghost" disabled={tooLong} onClick={askInSideChat}>
           <MessagesSquareIcon aria-hidden="true" />
           {gt`Ask in side chat`}
         </Button>
       ) : null}
-      {!isElectron && readable ? (
+      {!glass && readable ? (
         <Button type="button" size="sm" variant="ghost" onClick={read}>
           <Volume2Icon aria-hidden="true" />
           {gt`Read from here`}
