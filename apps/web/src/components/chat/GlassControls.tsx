@@ -1,5 +1,4 @@
-import { isValidElement, memo, Suspense, use, type ComponentProps, type ReactNode } from "react";
-import type { Button as GlisseButton } from "glisse";
+import { memo, Suspense, use } from "react";
 
 import { useStableCallback } from "~/hooks/useStableCallback";
 import { useRenderedAppearance } from "~/hooks/useTheme";
@@ -11,25 +10,11 @@ type ToolbarProps = {
   items: { label: string; disabled?: boolean; onSelect?: () => void }[][];
 };
 
-const labelOf = (node: ReactNode) =>
-  isValidElement<{ children?: ReactNode }>(node) ? node.props.children : node;
-
 const itemsKey = ({ items }: ToolbarProps) =>
   items
     .flat()
     .map((item) => `${item.label}:${item.disabled}`)
     .join();
-
-export const GlassButton = memo(
-  function GlassButton(props: ComponentProps<typeof GlisseButton>) {
-    const { Button } = use(loadGlisse());
-    return <Button data-theme={useRenderedAppearance()} {...props} />;
-  },
-  (prev, next) =>
-    prev.variant === next.variant &&
-    prev.disabled === next.disabled &&
-    Object.is(labelOf(prev.children), labelOf(next.children)),
-);
 
 const GlassToolbarBody = memo(
   function GlassToolbarBody({ label, items }: ToolbarProps) {

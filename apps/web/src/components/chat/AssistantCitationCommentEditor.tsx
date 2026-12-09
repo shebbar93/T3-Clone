@@ -16,8 +16,8 @@ import { TextFieldSpeechControls, useTextFieldSpeech } from "~/speech/useTextFie
 import { textDirection } from "~/textDirection";
 
 import { ComposerContextActionsContext } from "../composerContextActions";
+import { Button } from "../ui/button";
 import { assistantCitationCommentChanged } from "./assistantCitationCommentDismissal";
-import { CitationCommentButton } from "./CitationCommentButton";
 
 /** Lets the popover settle the editor's draft when the popover itself is dismissed. */
 export type AssistantCitationCommentEditorHandle = {
@@ -183,16 +183,16 @@ export function AssistantCitationCommentEditor({
         {/* Wrap as a pair so the recording pill never pushes Save alone onto a new row under Cancel. */}
         {confirmingDiscard ? (
           <div className="flex flex-wrap justify-end gap-2">
-            <CitationCommentButton variant="destructive-outline" size="xs" onClick={onCancel}>
+            <Button variant="destructive-outline" size="xs" onClick={onCancel}>
               <T>Discard</T>
-            </CitationCommentButton>
-            <CitationCommentButton ref={keepEditingRef} size="xs" onClick={keepEditing}>
+            </Button>
+            <Button ref={keepEditingRef} size="xs" onClick={keepEditing}>
               <T>Keep editing</T>
-            </CitationCommentButton>
+            </Button>
           </div>
         ) : (
           <div className="flex gap-2">
-            <CitationCommentButton
+            <Button
               variant="outline"
               size="xs"
               // Escape cancels; keep Tab from the comment on Save so Enter cannot discard a new citation.
@@ -201,8 +201,8 @@ export function AssistantCitationCommentEditor({
               onClick={cancel}
             >
               <T>Cancel</T>
-            </CitationCommentButton>
-            <CitationCommentButton
+            </Button>
+            <Button
               size="xs"
               disabled={speech.preparing || (commentTooLong && !speech.blocksSubmission)}
               onPointerDown={(event) => event.preventDefault()}
@@ -211,7 +211,7 @@ export function AssistantCitationCommentEditor({
               {commentTooLong
                 ? gt`Shorten comment`
                 : gt({ context: "verb, saves the comment" })`Save`}
-            </CitationCommentButton>
+            </Button>
           </div>
         )}
       </div>

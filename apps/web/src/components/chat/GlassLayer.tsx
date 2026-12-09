@@ -16,8 +16,7 @@ type GlassSlot =
   | "composer-glass"
   | "composer-banner-glass"
   | "composer-card-glass"
-  | "scroll-to-end-glass"
-  | "citation-comment-glass";
+  | "scroll-to-end-glass";
 
 function GlassBackdrop({ slot, appearance }: { slot: GlassSlot; appearance: string }) {
   const { Glass } = use(loadGlisse());
