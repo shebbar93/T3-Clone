@@ -29,13 +29,12 @@ export const GlassButton = memo(
   (prev, next) => {
     const { children: prevChildren, ...prevRest } = prev;
     const { children: nextChildren, ...nextRest } = next;
-    const keys = Object.keys(prevRest);
+    const nextEntries = new Map(Object.entries(nextRest));
+    const prevEntries = Object.entries(prevRest);
     return (
-      keys.length === Object.keys(nextRest).length &&
-      keys.every(
-        (key) =>
-          Object.hasOwn(nextRest, key) &&
-          Object.is(prevRest[key as keyof typeof prevRest], nextRest[key as keyof typeof nextRest]),
+      prevEntries.length === nextEntries.size &&
+      prevEntries.every(
+        ([key, value]) => nextEntries.has(key) && Object.is(nextEntries.get(key), value),
       ) &&
       Object.is(labelOf(prevChildren), labelOf(nextChildren))
     );
