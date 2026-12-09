@@ -193,6 +193,7 @@ export default defineConfig({
       ".repos/**",
       "infra/task-cache/vendor/**",
       "pstack-pi/**",
+      "apps/web/vendor/liquid-glass/**",
       // Macroscope requires one glob per line; Markdown formatting corrupts it.
       ".macroscope/ignore.md",
       ".alchemy",
@@ -231,6 +232,7 @@ export default defineConfig({
       ".repos",
       ".repos/**",
       "pstack-pi/**",
+      "apps/web/vendor/liquid-glass/**",
       "infra/task-cache/vendor/**",
       "dist",
       "dist-electron",
