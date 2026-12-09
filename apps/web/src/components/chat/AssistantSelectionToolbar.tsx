@@ -8,6 +8,7 @@ import { useGT } from "gt-react";
 import { MessagesSquareIcon, QuoteIcon, Volume2Icon } from "lucide-react";
 import { use, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
+import { isElectron } from "~/env";
 import {
   captureAssistantTextSelection,
   resolveAssistantCitationEndRect,
@@ -20,6 +21,10 @@ import {
   resolveSelectionToolbarPosition,
 } from "~/lib/selectionActions";
 import { useOwnerWindow } from "~/lib/ownerWindow";
+import {
+  GlassButtonGroup,
+  GlassButtonGroupItem,
+} from "../../../vendor/liquid-glass/glass-button-group";
 import { Button } from "../ui/button";
 import { usePortalContainer } from "../ui/portal-container";
 import { BackgroundThreadContext } from "./backgroundThread";
@@ -224,9 +229,13 @@ export function AssistantSelectionToolbar({
   return createPortal(
     <div
       ref={toolbarRef}
-      role="toolbar"
-      aria-label={gt`Selection actions`}
-      className="fixed z-50 flex flex-wrap gap-0.5 rounded-lg border border-border bg-popover p-1 text-popover-foreground shadow-lg"
+      role={isElectron ? undefined : "toolbar"}
+      aria-label={isElectron ? undefined : gt`Selection actions`}
+      className={
+        isElectron
+          ? "fixed z-50"
+          : "fixed z-50 flex flex-wrap gap-0.5 rounded-lg border border-border bg-popover p-1 text-popover-foreground shadow-lg"
+      }
       onPointerDown={(event) => event.preventDefault()}
       onKeyDown={(event) => {
         event.stopPropagation();
@@ -236,7 +245,37 @@ export function AssistantSelectionToolbar({
         }
       }}
     >
-      {onCite ? (
+      {isElectron ? (
+        <GlassButtonGroup size="sm" material="clear" aria-label={gt`Selection actions`}>
+          {onCite ? (
+            <GlassButtonGroupItem
+              disabled={tooLong}
+              aria-label={
+                tooLong ? gt`Selection is too long to cite` : gt`Cite selection in composer`
+              }
+              onClick={cite}
+            >
+              <QuoteIcon aria-hidden="true" />
+              {tooLong
+                ? gt`Shorten selection`
+                : gt({ context: "verb, button that quotes the selected text" })`Cite`}
+            </GlassButtonGroupItem>
+          ) : null}
+          {onAskInSideChat ? (
+            <GlassButtonGroupItem disabled={tooLong} onClick={askInSideChat}>
+              <MessagesSquareIcon aria-hidden="true" />
+              {gt`Ask in side chat`}
+            </GlassButtonGroupItem>
+          ) : null}
+          {readable ? (
+            <GlassButtonGroupItem onClick={read}>
+              <Volume2Icon aria-hidden="true" />
+              {gt`Read from here`}
+            </GlassButtonGroupItem>
+          ) : null}
+        </GlassButtonGroup>
+      ) : null}
+      {!isElectron && onCite ? (
         <Button
           type="button"
           size="sm"
@@ -251,13 +290,13 @@ export function AssistantSelectionToolbar({
             : gt({ context: "verb, button that quotes the selected text" })`Cite`}
         </Button>
       ) : null}
-      {onAskInSideChat ? (
+      {!isElectron && onAskInSideChat ? (
         <Button type="button" size="sm" variant="ghost" disabled={tooLong} onClick={askInSideChat}>
           <MessagesSquareIcon aria-hidden="true" />
           {gt`Ask in side chat`}
         </Button>
       ) : null}
-      {readable ? (
+      {!isElectron && readable ? (
         <Button type="button" size="sm" variant="ghost" onClick={read}>
           <Volume2Icon aria-hidden="true" />
           {gt`Read from here`}
