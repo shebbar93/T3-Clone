@@ -23,7 +23,7 @@ import { useOwnerWindow } from "~/lib/ownerWindow";
 import { Button } from "../ui/button";
 import { usePortalContainer } from "../ui/portal-container";
 import { BackgroundThreadContext } from "./backgroundThread";
-import { GlassToolbar } from "./GlassControls";
+import { GlassSelectionToolbar } from "./GlassSelectionToolbar";
 import { useGlassTheme } from "./useGlassTheme";
 
 export function AssistantSelectionToolbar({
@@ -244,28 +244,11 @@ export function AssistantSelectionToolbar({
       }}
     >
       {glass ? (
-        <GlassToolbar
-          data-slot="selection-toolbar"
-          aria-label={gt`Selection actions`}
-          items={[
-            [
-              ...(onCite
-                ? [
-                    {
-                      label: tooLong
-                        ? gt`Shorten selection`
-                        : gt({ context: "verb, button that quotes the selected text" })`Cite`,
-                      disabled: tooLong,
-                      onSelect: cite,
-                    },
-                  ]
-                : []),
-              ...(onAskInSideChat
-                ? [{ label: gt`Ask in side chat`, disabled: tooLong, onSelect: askInSideChat }]
-                : []),
-              ...(readable ? [{ label: gt`Read from here`, onSelect: read }] : []),
-            ],
-          ]}
+        <GlassSelectionToolbar
+          tooLong={tooLong}
+          onCite={onCite ? cite : undefined}
+          onAskInSideChat={onAskInSideChat ? askInSideChat : undefined}
+          onRead={readable ? read : undefined}
         />
       ) : null}
       {onCite && !glass ? (

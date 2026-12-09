@@ -1,87 +1,61 @@
 import { isValidElement, memo, Suspense, use, type ComponentProps, type ReactNode } from "react";
-import type { Button as GlisseButton, Toolbar as GlisseToolbar } from "glisse";
+import type { Button as GlisseButton } from "glisse";
 
-import { useRenderedAppearance } from "~/hooks/useTheme";
 import { useStableCallback } from "~/hooks/useStableCallback";
+import { useRenderedAppearance } from "~/hooks/useTheme";
 
 import { loadGlisse } from "./loadGlisse";
 
-type ButtonProps = ComponentProps<typeof GlisseButton>;
-type ToolbarProps = ComponentProps<typeof GlisseToolbar>;
-type ToolbarItem = { label: string; disabled?: boolean; onSelect?: () => void };
+type ToolbarProps = {
+  label: string;
+  items: { label: string; disabled?: boolean; onSelect?: () => void }[][];
+};
 
-function sameNode(a: ReactNode, b: ReactNode): boolean {
-  if (Object.is(a, b)) return true;
-  if (Array.isArray(a) && Array.isArray(b)) {
-    return a.length === b.length && a.every((node, index) => sameNode(node, b[index]));
-  }
-  if (
-    !isValidElement<{ children?: ReactNode }>(a) ||
-    !isValidElement<{ children?: ReactNode }>(b)
-  ) {
-    return false;
-  }
-  return a.type === b.type && a.key === b.key && sameNode(a.props.children, b.props.children);
-}
+const labelOf = (node: ReactNode) =>
+  isValidElement<{ children?: ReactNode }>(node) ? node.props.children : node;
 
-function sameProps<Props extends object>(prev: Props, next: Props, same: (key: string) => boolean) {
-  const keys = Object.keys(prev);
-  return keys.length === Object.keys(next).length && keys.every(same);
-}
-
-function GlassButtonBody(props: ButtonProps) {
-  const { Button } = use(loadGlisse());
-  return <Button {...props} />;
-}
+const itemsKey = ({ items }: ToolbarProps) =>
+  items
+    .flat()
+    .map((item) => `${item.label}:${item.disabled}`)
+    .join();
 
 export const GlassButton = memo(
-  function GlassButton(props: ButtonProps) {
-    const appearance = useRenderedAppearance();
-    return (
-      <Suspense fallback={null}>
-        <GlassButtonBody data-theme={appearance} {...props} />
-      </Suspense>
-    );
+  function GlassButton(props: ComponentProps<typeof GlisseButton>) {
+    const { Button } = use(loadGlisse());
+    return <Button data-theme={useRenderedAppearance()} {...props} />;
   },
   (prev, next) =>
-    sameProps(prev, next, (key) =>
-      key === "children"
-        ? sameNode(prev.children, next.children)
-        : Object.is(prev[key as keyof ButtonProps], next[key as keyof ButtonProps]),
-    ),
+    prev.variant === next.variant &&
+    prev.disabled === next.disabled &&
+    Object.is(labelOf(prev.children), labelOf(next.children)),
 );
-
-const withoutHandlers = (items: ToolbarProps["items"]) =>
-  JSON.stringify(items, (name, value) => (name === "onSelect" ? undefined : value));
 
 const GlassToolbarBody = memo(
-  function GlassToolbarBody(props: ToolbarProps) {
+  function GlassToolbarBody({ label, items }: ToolbarProps) {
     const { Toolbar } = use(loadGlisse());
-    return <Toolbar {...props} />;
+    return (
+      <Toolbar
+        data-slot="selection-toolbar"
+        data-theme={useRenderedAppearance()}
+        aria-label={label}
+        items={items}
+      />
+    );
   },
-  (prev, next) =>
-    sameProps(prev, next, (key) =>
-      key === "items"
-        ? withoutHandlers(prev.items) === withoutHandlers(next.items)
-        : Object.is(prev[key as keyof ToolbarProps], next[key as keyof ToolbarProps]),
-    ),
+  (prev, next) => prev.label === next.label && itemsKey(prev) === itemsKey(next),
 );
 
-export function GlassToolbar({
-  items,
-  ...props
-}: Omit<ToolbarProps, "items"> & { items: ToolbarItem[][] }) {
-  const appearance = useRenderedAppearance();
+export function GlassToolbar({ label, items }: ToolbarProps) {
   const select = useStableCallback((group: number, index: number) =>
     items[group]?.[index]?.onSelect?.(),
   );
   return (
     <Suspense fallback={null}>
       <GlassToolbarBody
-        data-theme={appearance}
-        {...props}
-        items={items.map((group, groupIndex) =>
-          group.map((item, index) => ({ ...item, onSelect: () => select(groupIndex, index) })),
+        label={label}
+        items={items.map((group, g) =>
+          group.map((item, i) => ({ ...item, onSelect: () => select(g, i) })),
         )}
       />
     </Suspense>
