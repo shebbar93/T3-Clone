@@ -250,14 +250,14 @@ To change the glass tint, edit `local-fork/themes/environment/<id>-glass.css`. T
 
 ## Performance check
 
-Measure a local look or motion change in Electron on the hardware GPU. Do not use headless Chromium or `vp run report:client` for it. Headless Chromium draws with SwiftShader, a software GPU, so the CPU does the GPU work. In a headless test, the Glass theme showed 77% GPU process CPU at idle. In Electron on the hardware GPU, it showed 18%.
+Measure a local look or motion change in headless system Chrome on the hardware GPU. It opens no window, so it does not change your view. Do not use `vp run report:client` for it. Playwright's default headless browser (`chromium.launch({ headless: true })` with no `channel`) draws with SwiftShader, a software GPU, so the CPU does the GPU work. In a SwiftShader test, the Glass theme showed 77% GPU process CPU at idle. On the hardware GPU, it showed 18%.
 
 1. Start the dev server from the main checkout: `vp run dev`. It uses `~/.t3/dev`. Copy the themes that you test from `~/.t3/userdata/themes/` to `~/.t3/dev/themes/`. Do not start a server against `~/.t3/userdata`.
-2. Make a small Electron app in a folder outside the repo: a `package.json` with `"main": "main.cjs"`, and a `main.cjs` that calls `app.commandLine.appendSwitch("remote-debugging-port", "9333")` and opens one `BrowserWindow` with `backgroundThrottling: false`. Put the window on the display with the highest `screen.getAllDisplays()[i].displayFrequency`.
-3. Start it with the repo Electron binary: `env -u ELECTRON_RUN_AS_NODE node_modules/.pnpm/electron@*/node_modules/electron/dist/Electron.app/Contents/MacOS/Electron <folder>`. Pi and T3 set `ELECTRON_RUN_AS_NODE=1`. With that variable, Electron runs as Node and cannot load `electron`.
-4. Connect from a Node script with `chromium.connectOverCDP("http://127.0.0.1:9333")` from `scripts/node_modules/playwright-core`. Use `browser.contexts()[0]`. Add the session cookies from a paired browser state with `context.addCookies`.
-5. Before you measure, make sure that `SystemInfo.getInfo` shows a hardware GPU (for example `ANGLE Metal Renderer: Apple M3 Pro`) and `gpu_compositing: enabled`. Count `requestAnimationFrame` calls for 120 frames to get the display rate. For 120 Hz, open the window on the built-in display. If you have only a 60 Hz display, also measure with `Emulation.setCPUThrottlingRate` at 4 to get a minimum.
-6. Compare the two themes in the same build, in the order A B B A. To select a theme, set `t3code:theme` and `t3code:theme-halves:v1` (`{"light":id,"dark":id}`) in `localStorage` and load the page again.
+2. Launch `chromium.launch({ headless: true, channel: "chrome" })` from `scripts/node_modules/playwright-core`. Make the context with `deviceScaleFactor: 2`, so the GPU draws as many pixels as on the Retina display. Add the session cookies from a paired browser state with `context.addCookies`. To test a path that only Electron shows (`isElectron`), change the gate in the served module with `page.route`.
+3. Before you measure, read `UNMASKED_RENDERER_WEBGL` from a WebGL context. If it contains `SwiftShader`, stop. It must show the hardware GPU (for example `ANGLE Metal Renderer: Apple M3 Pro`).
+4. Get the CPU of each process from `browser.newBrowserCDPSession()` with `SystemInfo.getProcessInfo`.
+5. Headless Chrome draws at 60 Hz. To prove 120 Hz, set `Emulation.setCPUThrottlingRate` to 2 and record frame time. A frame that needs more than 8.3 ms of main-thread work at full speed needs more than 16.7 ms at rate 2, so it misses a 60 Hz frame. In a test page, 6 ms of work for each frame passed, and 11 ms of work missed 66 of 180 frames. The throttle does not slow the GPU process, so also compare the GPU process CPU.
+6. Compare A and B in the same build, in the order A B B A. To select a theme, set `t3code:theme` and `t3code:theme-halves:v1` (`{"light":id,"dark":id}`) in `localStorage` and load the page again.
 
 | Measure                     | How                                                                                                                           |
 | --------------------------- | ----------------------------------------------------------------------------------------------------------------------------- |
@@ -265,9 +265,18 @@ Measure a local look or motion change in Electron on the hardware GPU. Do not us
 | Repaint at idle             | `Tracing` with `devtools.timeline` for 3 s: count `Paint`, `Layout`, `UpdateLayoutTree`                                       |
 | Running animations at idle  | `document.getAnimations()` with `playState === "running"`                                                                     |
 | Frame time and long tasks   | `requestAnimationFrame` deltas and a `longtask` `PerformanceObserver` while you scroll and type                               |
+| 120 Hz frame budget         | `requestAnimationFrame` deltas with `Emulation.setCPUThrottlingRate` at 2 while you scroll, type, and select text             |
 | Re-renders for one keypress | A `__REACT_DEVTOOLS_GLOBAL_HOOK__` stub in `addInitScript` that counts commits and rendered `Glass` fibers                    |
 | Heap                        | `HeapProfiler.collectGarbage` two times, then `Performance.getMetrics` `JSHeapUsedSize`                                       |
-| Glass filter leak           | Count `filter[id^="glisse-backdrop-"]` after 12 window resizes                                                                |
+| Glass filter leak           | Count `filter[id^="glisse-backdrop-"]` after 12 `page.setViewportSize` calls                                                  |
+
+B passes when all of these are true:
+
+- Idle renderer and GPU process CPU are at most 1 percentage point above A.
+- Heap after the flow is at most 2 MB above A.
+- No long task is longer than 50 ms.
+- In the 120 Hz row, B has no more frames over 17.5 ms than A, and the p95 frame time stays at 16.7 ms.
+- Canvases, WebGL contexts, and Glass filters do not increase when you do the flow again.
 
 The last check (Carbonfox Drafting against Carbonfox Drafting Glass, Apple M3 Pro, 60 Hz display, dev build) found:
 
