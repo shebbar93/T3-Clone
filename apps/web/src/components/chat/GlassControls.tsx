@@ -43,10 +43,10 @@ export function GlassToolbar({ label, items }: ToolbarProps) {
           group.map((item, i) => ({
             ...item,
             icon: item.icon ? (
-              <>
+              <span className="inline-flex items-center gap-1.5 whitespace-nowrap px-0.5 text-base sm:text-sm [&_svg]:-mx-0.5 [&_svg]:shrink-0 [&_svg]:size-4.5 sm:[&_svg]:size-4">
                 {item.icon}
                 {item.label}
-              </>
+              </span>
             ) : undefined,
             onSelect: () => select(g, i),
           })),

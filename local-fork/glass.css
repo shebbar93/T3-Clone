@@ -49,19 +49,6 @@
 [data-slot="selection-toolbar"] .lg-toolbar-item:not(:disabled) {
   cursor: pointer;
 }
-[data-slot="selection-toolbar"] .lg-toolbar-item {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 6px;
-  white-space: nowrap;
-  font-size: 12px;
-}
-[data-slot="selection-toolbar"] .lg-toolbar-item > svg {
-  width: 14px;
-  height: 14px;
-  flex-shrink: 0;
-}
 [data-slot="composer-host"]:has(
     button[aria-label^="Stop"],
     button[aria-label="Queue message"],
