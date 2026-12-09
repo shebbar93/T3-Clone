@@ -36,10 +36,38 @@
 [data-slot="composer-glass"],
 [data-slot="composer-banner-glass"],
 [data-slot="composer-card-glass"],
-[data-slot="scroll-to-end-glass"] {
+[data-slot="scroll-to-end-glass"],
+[data-slot="citation-comment-glass"] {
   --lg-glass: var(--dg-glass);
   --lg-blur: var(--dg-blur);
   --lg-glass-dispersion: 0;
+}
+:root [data-slot="selection-toolbar"] [role="group"],
+[data-slot="citation-comment-button"] {
+  --lg-glass: var(--dg-glass);
+  --lg-blur: var(--dg-blur);
+  --lg-glass-dispersion: 0;
+}
+[data-slot="popover-popup"]:has(
+  > [data-slot="popover-viewport"] > [data-slot="citation-comment-glass"]
+) {
+  background: transparent !important;
+  border-color: transparent !important;
+  box-shadow: none !important;
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+}
+[data-slot="popover-popup"]:has(
+    > [data-slot="popover-viewport"] > [data-slot="citation-comment-glass"]
+  )::before {
+  display: none !important;
+}
+[data-slot="citation-comment-glass"] {
+  border-radius: calc(var(--radius-lg) - 1px) !important;
+}
+[data-slot="citation-comment-glass"] + [data-citation-comment-editor] {
+  position: relative;
+  z-index: 1;
 }
 [data-slot="composer-host"]:has(
     button[aria-label^="Stop"],

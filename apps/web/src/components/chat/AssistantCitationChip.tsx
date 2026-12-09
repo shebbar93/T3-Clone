@@ -35,6 +35,8 @@ import {
 import { resolveAssistantCitationCommentDismissal } from "./assistantCitationCommentDismissal";
 import { observeAssistantCitationCommentSource } from "./AssistantCitationSource";
 import { composerFloatingLayerProps } from "./composerEventScope";
+import { GlassLayer } from "./GlassLayer";
+import { useGlassTheme } from "./useGlassTheme";
 import { textDirection } from "~/textDirection";
 
 function useCitationSourceLinkProps(citation: AssistantCitation) {
@@ -200,6 +202,7 @@ export function AssistantCitationChip({
   };
 }) {
   const gt = useGT();
+  const glass = useGlassTheme();
   const sourceLinkProps = useCitationSourceLinkProps(citation);
   const commentInputRef = useRef<HTMLTextAreaElement>(null);
   const commentPopupRef = useRef<HTMLDivElement>(null);
@@ -334,6 +337,7 @@ export function AssistantCitationChip({
               padding="compact"
               onPointerDown={(event) => event.stopPropagation()}
             >
+              {glass ? <GlassLayer slot="citation-comment-glass" /> : null}
               <AssistantCitationCommentEditor
                 key={serializeAssistantCitation(citation)}
                 citation={citation}

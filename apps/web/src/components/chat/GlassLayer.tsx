@@ -15,7 +15,12 @@ const glassLayerStyle: CSSProperties = {
 export function GlassLayer({
   slot,
 }: {
-  slot: "composer-glass" | "composer-banner-glass" | "composer-card-glass" | "scroll-to-end-glass";
+  slot:
+    | "composer-glass"
+    | "composer-banner-glass"
+    | "composer-card-glass"
+    | "scroll-to-end-glass"
+    | "citation-comment-glass";
 }) {
   const appearance = useRenderedAppearance();
   return (
