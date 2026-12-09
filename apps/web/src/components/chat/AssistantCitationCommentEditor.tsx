@@ -6,15 +6,19 @@ import {
   useImperativeHandle,
   useRef,
   useState,
+  type PointerEventHandler,
+  type ReactNode,
   type Ref,
   type RefObject,
 } from "react";
 import { flushSync } from "react-dom";
 
 import { useFormattingLocale } from "~/i18n/I18nProvider";
+import { useGlassEnabled } from "~/lib/glassSurface";
 import { TextFieldSpeechControls, useTextFieldSpeech } from "~/speech/useTextFieldSpeech";
 import { textDirection } from "~/textDirection";
 
+import { GlassButton } from "../../../vendor/liquid-glass/glass-button";
 import { ComposerContextActionsContext } from "../composerContextActions";
 import { Button } from "../ui/button";
 import { assistantCitationCommentChanged } from "./assistantCitationCommentDismissal";
@@ -26,6 +30,49 @@ export type AssistantCitationCommentEditorHandle = {
   /** True when the comment has unsaved changes, after asking whether to discard them. */
   confirmDiscard: () => boolean;
 };
+
+function CommentAction({
+  glass,
+  tone,
+  onClick,
+  ...props
+}: {
+  ref?: Ref<HTMLButtonElement>;
+  tabIndex?: number;
+  disabled?: boolean;
+  onPointerDown?: PointerEventHandler<HTMLButtonElement>;
+  children: ReactNode;
+  glass: boolean;
+  tone: "primary" | "outline" | "destructive-outline";
+  onClick: () => void;
+}) {
+  if (glass) {
+    return tone === "primary" ? (
+      <GlassButton
+        size="sm"
+        material="tinted"
+        className="bg-primary text-primary-foreground"
+        onClick={onClick}
+        {...props}
+      />
+    ) : (
+      <GlassButton
+        size="sm"
+        className={tone === "destructive-outline" ? "text-destructive!" : ""}
+        onClick={onClick}
+        {...props}
+      />
+    );
+  }
+  return (
+    <Button
+      size="xs"
+      onClick={onClick}
+      {...(tone === "primary" ? {} : { variant: tone })}
+      {...props}
+    />
+  );
+}
 
 export function AssistantCitationCommentEditor({
   citation,
@@ -47,6 +94,7 @@ export function AssistantCitationCommentEditor({
   editorRef?: Ref<AssistantCitationCommentEditorHandle>;
 }) {
   const gt = useGT();
+  const glass = useGlassEnabled();
   const locale = useFormattingLocale();
   const [comment, setComment] = useState(citation.comment ?? "");
   const [confirmingDiscard, setConfirmingDiscard] = useState(false);
@@ -183,27 +231,28 @@ export function AssistantCitationCommentEditor({
         {/* Wrap as a pair so the recording pill never pushes Save alone onto a new row under Cancel. */}
         {confirmingDiscard ? (
           <div className="flex flex-wrap justify-end gap-2">
-            <Button variant="destructive-outline" size="xs" onClick={onCancel}>
+            <CommentAction glass={glass} tone="destructive-outline" onClick={onCancel}>
               <T>Discard</T>
-            </Button>
-            <Button ref={keepEditingRef} size="xs" onClick={keepEditing}>
+            </CommentAction>
+            <CommentAction glass={glass} tone="primary" ref={keepEditingRef} onClick={keepEditing}>
               <T>Keep editing</T>
-            </Button>
+            </CommentAction>
           </div>
         ) : (
           <div className="flex gap-2">
-            <Button
-              variant="outline"
-              size="xs"
+            <CommentAction
+              glass={glass}
+              tone="outline"
               // Escape cancels; keep Tab from the comment on Save so Enter cannot discard a new citation.
               tabIndex={-1}
               onPointerDown={(event) => event.preventDefault()}
               onClick={cancel}
             >
               <T>Cancel</T>
-            </Button>
-            <Button
-              size="xs"
+            </CommentAction>
+            <CommentAction
+              glass={glass}
+              tone="primary"
               disabled={speech.preparing || (commentTooLong && !speech.blocksSubmission)}
               onPointerDown={(event) => event.preventDefault()}
               onClick={submit}
@@ -211,7 +260,7 @@ export function AssistantCitationCommentEditor({
               {commentTooLong
                 ? gt`Shorten comment`
                 : gt({ context: "verb, saves the comment" })`Save`}
-            </Button>
+            </CommentAction>
           </div>
         )}
       </div>

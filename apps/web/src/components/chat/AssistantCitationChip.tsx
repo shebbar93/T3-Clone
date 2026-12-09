@@ -24,6 +24,7 @@ import {
   assistantCitationNavigation,
   assistantCitationRoute,
 } from "../../lib/assistantCitationNavigation";
+import { useGlassEnabled } from "~/lib/glassSurface";
 import { cn } from "~/lib/utils";
 import { useQuietThreadShell } from "~/state/entities";
 import { ContextChip, ContextChipAction, ContextChipLabel } from "../ContextChip";
@@ -36,6 +37,8 @@ import { resolveAssistantCitationCommentDismissal } from "./assistantCitationCom
 import { observeAssistantCitationCommentSource } from "./AssistantCitationSource";
 import { composerFloatingLayerProps } from "./composerEventScope";
 import { textDirection } from "~/textDirection";
+import { GlassLayer } from "../../../vendor/liquid-glass/glass-layer";
+import { SURFACE_CARD } from "../../../vendor/liquid-glass/glass-popup";
 
 function useCitationSourceLinkProps(citation: AssistantCitation) {
   const navigate = useNavigate();
@@ -208,6 +211,7 @@ export function AssistantCitationChip({
   const [voiceSetupOpen, setVoiceSetupOpen] = useState(false);
   const [unavailableSourceAnchor, setUnavailableSourceAnchor] =
     useState<AssistantCitationSourceAnchor | null>(null);
+  const glass = useGlassEnabled();
   const commentOpen = commentEditor?.open ?? false;
   const sourceAnchor = commentEditor?.sourceAnchor;
   const activeSourceAnchor = sourceAnchor === unavailableSourceAnchor ? undefined : sourceAnchor;
@@ -301,6 +305,21 @@ export function AssistantCitationChip({
               // The editor stays mounted while its voice setup dialog replaces the popover.
               keepMounted
               {...composerFloatingLayerProps}
+              {...(glass
+                ? {
+                    "data-glass-host": "",
+                    className: "rounded-[24px] before:hidden",
+                    underlay: (
+                      <GlassLayer
+                        swell={false}
+                        pull={false}
+                        tint={SURFACE_CARD.tint}
+                        blur={SURFACE_CARD.blur}
+                        optics={SURFACE_CARD.optics}
+                      />
+                    ),
+                  }
+                : {})}
               side={activeSourceAnchor ? "bottom" : "top"}
               align="end"
               anchor={popupAnchor}

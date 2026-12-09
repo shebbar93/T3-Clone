@@ -8,7 +8,6 @@ import { useGT } from "gt-react";
 import { MessagesSquareIcon, QuoteIcon, Volume2Icon } from "lucide-react";
 import { use, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import { isElectron } from "~/env";
 import {
   captureAssistantTextSelection,
   resolveAssistantCitationEndRect,
@@ -20,6 +19,7 @@ import {
   resolveSelectionToolbarMaxWidth,
   resolveSelectionToolbarPosition,
 } from "~/lib/selectionActions";
+import { useGlassEnabled } from "~/lib/glassSurface";
 import { useOwnerWindow } from "~/lib/ownerWindow";
 import { getGlassEngine } from "../../../vendor/liquid-glass/engine";
 import {
@@ -62,7 +62,7 @@ export function AssistantSelectionToolbar({
   const gt = useGT();
   const view = useOwnerWindow();
   const portalContainer = usePortalContainer();
-  const glass = isElectron && view === window;
+  const glass = useGlassEnabled();
 
   // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- measures the toolbar DOM node and places it beside the selection before paint; its size follows the actions shown
   useLayoutEffect(() => {
