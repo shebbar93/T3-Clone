@@ -21,6 +21,7 @@ import {
   resolveSelectionToolbarPosition,
 } from "~/lib/selectionActions";
 import { useOwnerWindow } from "~/lib/ownerWindow";
+import { getGlassEngine } from "../../../vendor/liquid-glass/engine";
 import {
   GlassButtonGroup,
   GlassButtonGroupItem,
@@ -195,13 +196,25 @@ export function AssistantSelectionToolbar({
     // Tab belongs to the foreground chat; a background timeline only follows its selection.
     if (!backgroundThread) view.document.addEventListener("keydown", focusActions, true);
     view.document.addEventListener("selectionchange", actions.selectionChanged);
+    let warmIdle: number | null = null;
+    const warmGlass = () => {
+      if (warmIdle !== null) return;
+      const nativeSelection = view.getSelection();
+      if (!nativeSelection || nativeSelection.isCollapsed) return;
+      if (!viewport.contains(nativeSelection.anchorNode)) return;
+      view.document.removeEventListener("selectionchange", warmGlass);
+      warmIdle = view.requestIdleCallback(() => getGlassEngine(), { timeout: 500 });
+    };
+    if (glass) view.document.addEventListener("selectionchange", warmGlass);
     return () => {
       view.document.removeEventListener("keydown", focusActions, true);
       view.document.removeEventListener("selectionchange", actions.selectionChanged);
+      view.document.removeEventListener("selectionchange", warmGlass);
+      if (warmIdle !== null) view.cancelIdleCallback(warmIdle);
       actions.dispose();
       actionsRef.current = null;
     };
-  }, [backgroundThread, threadRef, view, viewport]);
+  }, [backgroundThread, glass, threadRef, view, viewport]);
 
   if (!selection) return null;
   const tooLong = selection.citation.text.length > ASSISTANT_CITATION_MAX_TEXT_LENGTH;

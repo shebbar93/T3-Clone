@@ -2803,6 +2803,7 @@ function createEngine(): GlassEngine | null {
     last = now
     const still = reduced.matches
     const target = pointer.active && !still ? 1 : 0
+    if (!views.size) pointer.mix = target
     const before = pointer.mix
     pointer.mix += (target - pointer.mix) * Math.min(1, dt * 6)
     if (Math.abs(pointer.mix - target) < 0.002) pointer.mix = target

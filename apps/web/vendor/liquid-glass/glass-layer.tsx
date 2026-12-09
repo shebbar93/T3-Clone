@@ -39,7 +39,7 @@
 // and bends what really lies behind it. COPY VERBATIM.
 // MIT — https://github.com/bilalgursen/liquid-glass
 
-import { isValidElement, useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore, type CSSProperties, type ReactNode } from 'react'
+import { isValidElement, useEffect, useInsertionEffect, useLayoutEffect, useRef, useState, useSyncExternalStore, type CSSProperties, type ReactNode } from 'react'
 
 import { drawAround, drawDom } from './dom-snapshot'
 import {
@@ -283,7 +283,7 @@ const GROW = 24
  */
 const GROW_WIDE = 128
 
-/** The CSS the glass relies on. Rendered once per page by <GlassStyles /> (React 19 dedupes it). */
+/** The CSS the glass relies on. Rendered once per page by <GlassStyles />. */
 export const GLASS_CSS = `
 ${TEMPO_CSS}
 /* Layered, so a utility class on the host (absolute, fixed) still wins over relative. */
@@ -493,13 +493,19 @@ export function followGlass(root: Element) {
   })
 }
 
-/** Injects GLASS_CSS once (React 19 hoists and dedupes `<style href precedence>`). */
+/**
+ * Injects GLASS_CSS once, at the end of <head>. A hoisted `<style precedence>` lands before the
+ * app's sheets, which makes the browser re-evaluate every sheet after it (a full style recalc).
+ */
 export function GlassStyles() {
-  return (
-    <style href="liquid-glass" precedence="default">
-      {GLASS_CSS}
-    </style>
-  )
+  useInsertionEffect(() => {
+    if (document.getElementById('liquid-glass')) return
+    const style = document.createElement('style')
+    style.id = 'liquid-glass'
+    style.textContent = GLASS_CSS
+    document.head.appendChild(style)
+  }, [])
+  return null
 }
 
 export function GlassLayer({
