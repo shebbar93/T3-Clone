@@ -1,8 +1,8 @@
-import { lazy, Suspense, type CSSProperties } from "react";
+import { Suspense, use, type CSSProperties } from "react";
 
 import { useRenderedAppearance } from "~/hooks/useTheme";
 
-const Glass = lazy(() => import("glisse").then((module) => ({ default: module.Glass })));
+import { loadGlisse } from "./loadGlisse";
 
 const glassLayerStyle: CSSProperties = {
   position: "absolute",
@@ -12,20 +12,23 @@ const glassLayerStyle: CSSProperties = {
   pointerEvents: "none",
 };
 
-export function GlassLayer({
-  slot,
-}: {
-  slot:
-    | "composer-glass"
-    | "composer-banner-glass"
-    | "composer-card-glass"
-    | "scroll-to-end-glass"
-    | "citation-comment-glass";
-}) {
+type GlassSlot =
+  | "composer-glass"
+  | "composer-banner-glass"
+  | "composer-card-glass"
+  | "scroll-to-end-glass"
+  | "citation-comment-glass";
+
+function GlassBackdrop({ slot, appearance }: { slot: GlassSlot; appearance: string }) {
+  const { Glass } = use(loadGlisse());
+  return <Glass data-slot={slot} data-theme={appearance} aria-hidden style={glassLayerStyle} />;
+}
+
+export function GlassLayer({ slot }: { slot: GlassSlot }) {
   const appearance = useRenderedAppearance();
   return (
     <Suspense fallback={null}>
-      <Glass data-slot={slot} data-theme={appearance} aria-hidden style={glassLayerStyle} />
+      <GlassBackdrop slot={slot} appearance={appearance} />
     </Suspense>
   );
 }

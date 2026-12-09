@@ -1,13 +1,27 @@
 import type { ComponentProps } from "react";
 
+import { useStableCallback } from "~/hooks/useStableCallback";
 import { Button } from "../ui/button";
 import { GlassButton } from "./GlassControls";
 import { useGlassTheme } from "./useGlassTheme";
 
-export function CitationCommentButton(props: ComponentProps<typeof Button>) {
-  const glass = useGlassTheme();
-  if (!glass) return <Button {...props} />;
-  const { variant, ref, children, disabled, tabIndex, onClick, onPointerDown } = props;
+type CitationCommentButtonProps = ComponentProps<typeof Button>;
+
+function GlassCitationCommentButton({
+  variant,
+  ref,
+  children,
+  disabled,
+  tabIndex,
+  onClick,
+  onPointerDown,
+}: CitationCommentButtonProps) {
+  const click = useStableCallback<[Parameters<NonNullable<typeof onClick>>[0]], void>((event) =>
+    onClick?.(event),
+  );
+  const pointerDown = useStableCallback<[Parameters<NonNullable<typeof onPointerDown>>[0]], void>(
+    (event) => onPointerDown?.(event),
+  );
   return (
     <GlassButton
       data-slot="citation-comment-button"
@@ -17,10 +31,15 @@ export function CitationCommentButton(props: ComponentProps<typeof Button>) {
       ref={ref}
       disabled={disabled}
       tabIndex={tabIndex}
-      onClick={onClick}
-      onPointerDown={onPointerDown}
+      onClick={click}
+      onPointerDown={pointerDown}
     >
       {children}
     </GlassButton>
   );
+}
+
+export function CitationCommentButton(props: CitationCommentButtonProps) {
+  const glass = useGlassTheme();
+  return glass ? <GlassCitationCommentButton {...props} /> : <Button {...props} />;
 }
