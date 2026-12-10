@@ -84,6 +84,7 @@ const BLINK = {
   duration: BLINK_PERIOD_MS,
   iterations: BLINK_CYCLES,
 } satisfies KeyframeAnimationOptions;
+const IDLE_CARET_ATTRIBUTE = "data-idle-caret";
 const BAR_WIDTH_PX = 2;
 const BLOCK_WIDTH_EM = 0.6;
 const GRAPHEME_SLICE_LENGTH = 32;
@@ -321,7 +322,9 @@ function mountSmoothCaret(view: EditorView) {
 
   const restartBlink = () => {
     blink.cancel();
-    if (!reducedMotion.matches) blink.play();
+    if (applied.kind === "hidden" || reducedMotion.matches) return;
+    if (view.dom.hasAttribute(IDLE_CARET_ATTRIBUTE)) return;
+    blink.play();
   };
 
   const measure = () => {
@@ -378,6 +381,8 @@ function mountSmoothCaret(view: EditorView) {
   };
 
   syncMode();
+  const idleObserver = new MutationObserver(restartBlink);
+  idleObserver.observe(view.dom, { attributes: true, attributeFilter: [IDLE_CARET_ATTRIBUTE] });
   const { signal } = abort;
   view.dom.addEventListener(
     "focus",
@@ -410,6 +415,7 @@ function mountSmoothCaret(view: EditorView) {
     update: schedule,
     destroy() {
       abort.abort();
+      idleObserver.disconnect();
       stopObservingSize();
       window.cancelAnimationFrame(frame);
       blink.cancel();
