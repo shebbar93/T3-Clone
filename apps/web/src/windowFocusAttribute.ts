@@ -1,7 +1,11 @@
-export function startWindowFocusAttribute() {
-  const root = document.documentElement;
-  const sync = () => root.toggleAttribute("data-window-inactive", !document.hasFocus());
+export function startWindowFocusAttribute(win: Window = window) {
+  const root = win.document.documentElement;
+  const sync = () => root.toggleAttribute("data-window-inactive", !win.document.hasFocus());
   sync();
-  window.addEventListener("focus", sync);
-  window.addEventListener("blur", sync);
+  win.addEventListener("focus", sync);
+  win.addEventListener("blur", sync);
+  return () => {
+    win.removeEventListener("focus", sync);
+    win.removeEventListener("blur", sync);
+  };
 }

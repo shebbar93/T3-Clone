@@ -4,6 +4,7 @@ import { create } from "zustand";
 
 import { isElectron } from "./env";
 import { readAppliedThemeCss, subscribeThemeCss } from "./themeCss";
+import { startWindowFocusAttribute } from "./windowFocusAttribute";
 
 export interface ThreadPopout {
   readonly key: string;
@@ -98,9 +99,12 @@ function mirrorDocumentStyles(child: Document): () => void {
   const syncRoot = () => {
     const source = document.documentElement;
     for (const name of child.documentElement.getAttributeNames()) {
-      if (!source.hasAttribute(name)) child.documentElement.removeAttribute(name);
+      if (name !== "data-window-inactive" && !source.hasAttribute(name)) {
+        child.documentElement.removeAttribute(name);
+      }
     }
     for (const name of source.getAttributeNames()) {
+      if (name === "data-window-inactive") continue;
       child.documentElement.setAttribute(name, source.getAttribute(name) ?? "");
     }
   };
@@ -192,14 +196,19 @@ export async function openThreadPopout(threadRef: ScopedThreadRef): Promise<void
     if (child === null) return;
     pendingWindow = child;
     makeNodesWithThisDocument(child.document);
+    const stopWindowFocus = startWindowFocusAttribute(child);
     const stopMirroringStyles = mirrorDocumentStyles(child.document);
+    const stopPopoutMirroring = () => {
+      stopWindowFocus();
+      stopMirroringStyles();
+    };
     // A window closed while its styles load never reports them as loaded.
     const closed = new Promise<"closed">((resolve) => {
       child.addEventListener("pagehide", () => resolve("closed"), { once: true });
     });
     const loaded = await Promise.race([stylesLoaded(child.document), closed]);
     if (loaded === "closed" || cancelled || child.closed) {
-      stopMirroringStyles();
+      stopPopoutMirroring();
       return;
     }
     const popout: ThreadPopout = {
@@ -209,7 +218,7 @@ export async function openThreadPopout(threadRef: ScopedThreadRef): Promise<void
       window: child,
       chat: createPopoutContainer(child.document),
       popups: createPopoutContainer(child.document),
-      stopMirroringStyles,
+      stopMirroringStyles: stopPopoutMirroring,
     };
     // The user closing the window returns the thread to the main window.
     child.addEventListener("pagehide", () => closeThreadPopout(threadRef));
