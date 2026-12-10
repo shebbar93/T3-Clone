@@ -523,7 +523,6 @@ svg.lucide {
       opacity: 1;
       transition: opacity 0.6s ease-out;
       animation: qs-cycle var(--qs-cycle) var(--qs-pace) infinite;
-      will-change: transform;
     }
     :root[data-window-inactive]
       &:has(
