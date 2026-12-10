@@ -103,7 +103,7 @@ svg.lucide {
   --qs-line: 2.5px;
   --qs-band: 8px;
   --qs-cycle: 5s;
-  --qs-pace: steps(300);
+  --qs-pace: steps(150);
   --qs-box-still: linear-gradient(
     105deg,
     #f5f5ff 0%,
@@ -523,6 +523,10 @@ svg.lucide {
       opacity: 1;
       transition: opacity 0.6s ease-out;
       animation: qs-cycle var(--qs-cycle) var(--qs-pace) infinite;
+      will-change: transform;
+      :root[data-window-inactive] & {
+        animation-play-state: paused;
+      }
     }
   }
 }
