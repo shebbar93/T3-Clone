@@ -140,9 +140,9 @@ cmd_sync() {
 
 cmd_check() {
   step "typecheck and focused tests in apps/web"
+  vp run check apps/web
   (
     cd apps/web
-    vp run typecheck
     vp test run src/lib/workspaceFocus.browser.test.ts src/components/ChatView.logic.browser.test.ts \
       src/components/ChatView.composerFocus.browser.test.tsx src/components/Sidebar.logic.test.ts \
       src/components/settings/KeybindingsSettings.logic.test.ts src/rightPanelStore.test.ts

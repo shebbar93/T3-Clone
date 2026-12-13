@@ -52,8 +52,10 @@ export function AssistantSelectionToolbar({
     citation: AssistantCitation;
     placement: Pick<
       Parameters<typeof resolveSelectionToolbarPosition>[0],
-      "bounds" | "selection" | "anchorRight"
-    >;
+      "bounds" | "selection"
+    > & {
+      anchorRight: number;
+    };
     sourceAnchor: AssistantCitationSourceAnchor;
   } | null>(null);
   const toolbarRef = useRef<HTMLDivElement>(null);
@@ -112,8 +114,10 @@ export function AssistantSelectionToolbar({
     // an earlier position near the right edge would wrap them sooner.
     toolbar.style.left = "0px";
     toolbar.style.maxWidth = `${resolveSelectionToolbarMaxWidth({ bounds: selection.placement.bounds, viewport })}px`;
+    const { anchorRight, ...placement } = selection.placement;
     const position = resolveSelectionToolbarPosition({
-      ...selection.placement,
+      ...placement,
+      anchorLeft: anchorRight - toolbar.offsetWidth,
       size: { width: toolbar.offsetWidth, height: toolbar.offsetHeight },
       viewport,
     });
