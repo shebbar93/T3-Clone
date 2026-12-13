@@ -24,7 +24,11 @@ export function CitationCommentButton(props: CitationCommentButtonProps) {
       <GlassButton
         data-slot="citation-comment-button"
         size="sm"
-        variant={variant === "outline" || variant === "destructive-outline" ? "glass" : "filled"}
+        variant={
+          variant === "outline" || variant === "ghost-muted" || variant === "destructive-outline"
+            ? "glass"
+            : "filled"
+        }
         destructive={variant === "destructive-outline"}
         ref={ref}
         disabled={disabled}
