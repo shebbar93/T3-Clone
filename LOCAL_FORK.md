@@ -293,6 +293,40 @@ The last caret check (Apple M3 Pro, 120 Hz built-in display, composer focused, o
 | GPU process CPU                 | 31.4–41.9%         | 13–14.7%              | 40.6–46.7%               | 13.1–15.4%                  |
 | Composer blurred: renderer, GPU | Not measured       | 0.1%, 0.1%            | Not measured             | 0.2%, 0%                    |
 
+## Keybinding SchemaError from another build
+
+All T3 Code builds on this machine use the same file, `~/.t3/userdata/keybindings.json`. This includes T3 Code (Beta), T3 Code (Nightly), and builds from other branches or repos, such as `local/redesign` or `maria-redesign`. At startup, each build adds its default keys to this file. If a build adds a command that T3 Code (Beta) does not know, Beta shows this error when it opens:
+
+```
+SchemaError: Expected "workspace.focusNext" | ... at ["command"] Expected a string matching template literal parts at ["command"]
+```
+
+Beta still opens. It ignores each bad entry, so those keys do not work. A `vp run dev` server uses `~/.t3/dev/keybindings.json`, and the same error can occur there.
+
+On 2026-12-14, a `local/redesign` build added 49 entries for `layout.*`, `tab.*`, and `pullRequests.toggle`. Upstream `main` and this branch do not have these commands. The backup from before the fix is `~/.t3/userdata/keybindings.json.bak-redesign-20261214230844`.
+
+The error also occurs if upstream removes or renames a command that is in the file. It also occurs if a `sync` removes a local command (`composer.focus`, `thread.firstWorking`, `diff.latestTurn`).
+
+To fix the error:
+
+1. Make a backup:
+
+   ```bash
+   cp ~/.t3/userdata/keybindings.json ~/.t3/userdata/keybindings.json.bak-$(date +%Y%m%d%H%M%S)
+   ```
+
+2. Find the commands that this branch does not know. Run this from the repo root:
+
+   ```bash
+   node -e 'for(const e of JSON.parse(require("fs").readFileSync(process.env.HOME+"/.t3/userdata/keybindings.json","utf8")))console.log(e.command)' | sort -u | while read c; do rg -q "\"$c\"" packages/contracts/src/keybindings.ts || echo "$c"; done
+   ```
+
+   A `script.<id>.run` command is valid, but this check shows it. Keep these commands.
+
+3. Remove the entries for these commands from the file. Keep all the other entries. Then quit Beta and open it again.
+
+To prevent the error, do not open a build from another branch with your real data in `~/.t3/userdata`. If you open one, it adds its entries again.
+
 ## When upstream has the local fixes
 
 The quit error fix is in upstream `main` as [#33620](https://github.com/pingdotgg/t3code/pull/33620). This branch uses upstream's version.
