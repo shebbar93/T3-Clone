@@ -76,17 +76,17 @@ export function MarkdownTable({ children, ...props }: ComponentProps<"table">) {
     <div ref={containerRef} className="chat-markdown-table-container">
       <div
         ref={(wrap) => {
-          const viewport = wrap?.querySelector<HTMLElement>('[data-slot="scroll-area-viewport"]');
-          const table = wrap?.querySelector<HTMLTableElement>("table");
+          const viewport = wrap?.querySelector('[data-slot="scroll-area-viewport"]');
+          const table = wrap?.querySelector("table");
           if (!viewport || !table) return;
           let viewportWidth: number | null = null;
           let tableWidth: number | null = null;
           return observeResize([viewport, table], (entries) => {
             for (const entry of entries) {
               if (entry.target === viewport) {
-                viewportWidth = entry.contentBoxSize?.[0]?.inlineSize ?? entry.contentRect.width;
+                viewportWidth = entry.contentBoxSize[0]?.inlineSize ?? entry.contentRect.width;
               } else if (entry.target === table) {
-                tableWidth = entry.borderBoxSize?.[0]?.inlineSize ?? entry.contentRect.width;
+                tableWidth = entry.borderBoxSize[0]?.inlineSize ?? entry.contentRect.width;
               }
             }
             if (viewportWidth === null || tableWidth === null) return;
