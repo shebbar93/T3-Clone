@@ -20,7 +20,7 @@ const css = NodeFS.readFileSync(NodePath.join(here, "videorc-theme.css"), "utf8"
 const draftingCss = NodeFS.readFileSync(NodePath.join(here, "drafting.css"), "utf8");
 const draftingFlatCss = NodeFS.readFileSync(NodePath.join(here, "drafting-flat.css"), "utf8");
 const runeButtonsCss = NodeFS.readFileSync(NodePath.join(here, "rune-buttons.css"), "utf8");
-const runeCss = NodeFS.readFileSync(NodePath.join(here, "rune-theme.css"), "utf8");
+const runeElevationCss = NodeFS.readFileSync(NodePath.join(here, "rune-elevation.css"), "utf8");
 const glassCss = NodeFS.readFileSync(NodePath.join(here, "glass.css"), "utf8");
 const decode = Schema.decodeUnknownExit(Schema.fromJsonString(EnvironmentThemeFile));
 const isId = Schema.is(EnvironmentThemeId);
@@ -94,12 +94,12 @@ const addEnvironment = (
   const sidecarPath = NodePath.join(environmentDir, `${id}.css`);
   const sidecar = NodeFS.existsSync(sidecarPath) ? NodeFS.readFileSync(sidecarPath, "utf8") : null;
   if (sidecar !== null && themeCssLoadsRemoteFiles(sidecar)) fail(`${id}.css loads remote files`);
+  const drafting = id.endsWith("-drafting") || id.endsWith("-drafting-glass");
   const parts = [
     baseCss,
     sidecar,
-    id.endsWith("-drafting") || id.endsWith("-rune") || id.endsWith("-drafting-glass")
-      ? draftingCss
-      : null,
+    drafting ? draftingCss : null,
+    drafting ? runeElevationCss : null,
   ];
   const themeCss = parts.filter((part) => part !== null).join("\n");
   outputs.push({
@@ -133,21 +133,13 @@ for (const file of jsonFiles(environmentDir)) {
       `glass copy of ${file}`,
     );
   }
-  const runeId = id.replace(/-drafting$/, "-rune");
-  const runeName = `${String(theme.name).replace(/ Drafting$/, "")} Rune`;
-  addEnvironment(
-    runeId,
-    { ...rest, id: runeId, name: runeName },
-    `${runeButtonsCss}\n${runeCss}`,
-    `rune copy of ${file}`,
-  );
 }
 
 if (themeCssLoadsRemoteFiles(css)) fail("videorc-theme.css loads remote files");
 if (themeCssLoadsRemoteFiles(draftingCss)) fail("drafting.css loads remote files");
 if (themeCssLoadsRemoteFiles(draftingFlatCss)) fail("drafting-flat.css loads remote files");
 if (themeCssLoadsRemoteFiles(runeButtonsCss)) fail("rune-buttons.css loads remote files");
-if (themeCssLoadsRemoteFiles(runeCss)) fail("rune-theme.css loads remote files");
+if (themeCssLoadsRemoteFiles(runeElevationCss)) fail("rune-elevation.css loads remote files");
 if (themeCssLoadsRemoteFiles(glassCss)) fail("glass.css loads remote files");
 
 const ids = new Set<string>();

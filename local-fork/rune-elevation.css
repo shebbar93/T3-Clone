@@ -1,0 +1,80 @@
+:root {
+  --rune-edge: color-mix(in srgb, var(--foreground) 7%, transparent);
+  --rune-rim: oklch(0 0 0 / 12%);
+  --rune-top: 0 0 #0000;
+  --rune-hairline: var(--rune-top), 0 0 0 0.5px var(--rune-rim);
+  --rune-raised-drop: 0 1px 2px -1px oklch(0 0 0 / 8%), 0 2px 4px oklch(0 0 0 / 4%);
+  --rune-floating: var(--rune-hairline), 0 4px 8px oklch(0 0 0 / 8%), 0 8px 16px oklch(0 0 0 / 4%);
+  --rune-overlay: var(--rune-hairline), 0 8px 16px oklch(0 0 0 / 8%), 0 16px 32px oklch(0 0 0 / 4%);
+  --rune-input: 0 0 0 0.5px oklch(0 0 0 / 14%), 0 1px 1.5px oklch(0 0 0 / 10%);
+}
+
+.dark {
+  --rune-rim: oklch(1 0 0 / 16%);
+  --rune-top: 0 -0.5px 0 oklch(1 0 0 / 6%);
+  --rune-raised-drop: 0 1px 2px oklch(0 0 0 / 30%), 0 2px 4px oklch(0 0 0 / 30%);
+  --rune-floating:
+    var(--rune-hairline), 0 4px 8px oklch(0 0 0 / 30%), 0 8px 16px oklch(0 0 0 / 30%);
+  --rune-overlay:
+    var(--rune-hairline), 0 8px 16px oklch(0 0 0 / 30%), 0 16px 32px oklch(0 0 0 / 30%);
+  --rune-input: var(--rune-hairline);
+}
+
+@media (prefers-contrast: more) {
+  :root {
+    --rune-rim: oklch(0 0 0 / 30%);
+    --rune-edge: color-mix(in srgb, var(--foreground) 30%, transparent);
+  }
+  .dark {
+    --rune-rim: oklch(1 0 0 / 32%);
+  }
+}
+
+[data-user-message-bubble] {
+  border-color: var(--rune-edge) !important;
+  box-shadow:
+    var(--rune-raised-drop),
+    inset 0 1px 0 oklch(1 0 0 / 4%) !important;
+}
+
+:is(
+  [data-slot="menu-popup"],
+  [data-slot="select-popup"],
+  [data-slot="popover-popup"]:not(:has([data-thread-details-panel="popover"])),
+  [data-slot="tooltip-popup"],
+  [data-slot="preview-card-popup"],
+  [data-slot="combobox-popup"],
+  [data-slot="autocomplete-popup"],
+  [data-slot="toast-popup"]
+) {
+  border-color: transparent !important;
+  box-shadow: var(--rune-floating) !important;
+}
+
+:is(
+  [data-slot="dialog-popup"]:not(.dialog-glass),
+  [data-slot="alert-dialog-popup"],
+  [data-slot="command-dialog-popup"],
+  [data-slot="sheet-popup"]
+) {
+  border-color: transparent !important;
+  box-shadow: var(--rune-overlay) !important;
+}
+
+[data-composer-banner-surface="detached"]::before {
+  box-shadow: var(--rune-floating);
+}
+
+[data-slot="input-control"].border:not(.shadow-none),
+[data-slot="select-trigger"].bg-background {
+  background-clip: border-box;
+  box-shadow:
+    var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--rune-input);
+}
+
+[data-slot="input-control"].border:not(.shadow-none):not(
+    :has(:focus-visible, [aria-invalid="true"])
+  ),
+[data-slot="select-trigger"].bg-background:not(:focus-visible, [aria-invalid="true"]) {
+  border-color: transparent;
+}
