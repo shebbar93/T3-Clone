@@ -54,7 +54,7 @@ Run `scripts/local-fork.sh` with no command to see all commands.
 5. `scripts/local-fork.sh themes --apply`
 6. Open the app and check the look tables below.
 
-`push` also fast-forwards `origin/main` to `upstream/main`, so [PR #1](https://github.com/shebbar93/T3-Clone/pull/1) shows only local changes. Do not add commits to `origin/main`.
+`push` also fast-forwards `origin/main` to the upstream commit in the branch, so [PR #1](https://github.com/shebbar93/T3-Clone/pull/1) shows only local changes. Do not add commits to `origin/main`.
 
 `scripts/local-fork.sh upstream-status` prints `REMOVE` when upstream has a local change. For each `REMOVE`, remove that change.
 

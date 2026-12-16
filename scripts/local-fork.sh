@@ -156,13 +156,16 @@ cmd_push() {
   need_clean_tree
   need_branch
   git fetch --multiple origin upstream
-  git merge-base --is-ancestor origin/main upstream/main || die "origin/main is not an ancestor of upstream/main. Do not add commits to origin/main"
-  git merge-base --is-ancestor upstream/main HEAD || die "$BRANCH does not contain upstream/main. Run: $0 sync"
+  local base behind
+  base="$(git merge-base HEAD upstream/main)"
+  git merge-base --is-ancestor origin/main "$base" || die "origin/main is not an ancestor of the upstream commit in $BRANCH. Do not add commits to origin/main"
   step "push $BRANCH"
   git push
-  step "fast-forward origin/main to upstream/main"
-  git push origin upstream/main:main
+  step "fast-forward origin/main to ${base:0:10}"
+  git push origin "$base:refs/heads/main"
+  behind="$(git rev-list --count HEAD..upstream/main)"
   ok "push"
+  [ "$behind" = 0 ] || echo "Note: upstream/main is $behind commits ahead. Run: $0 sync"
 }
 
 check_dev_watcher() {
@@ -343,7 +346,7 @@ Usage: $0 <command>
 
   sync [--continue]       Merge upstream/main, keep local pins, run vp i, check Videorc selectors and themes
   check                   Local change guards, typecheck, and focused tests in apps/web
-  push                    Push $BRANCH, fast-forward origin/main to upstream/main
+  push                    Push $BRANCH, fast-forward origin/main to the upstream commit in $BRANCH
   build [--allow-dirty]   Build the zip, install to $APP, sign, verify
   verify                  Verify the installed app
   selectors               Check that Videorc selectors still exist in apps/web/src
