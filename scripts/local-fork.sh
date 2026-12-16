@@ -7,6 +7,9 @@ cd "$ROOT"
 BRANCH="local/pr-28191"
 MIN_ELECTRON="45.2.3"
 MIN_NODE_ABI="4.40.0"
+MIN_TAILWIND="4.3.5"
+TAILWIND_CATALOG='^  (tailwindcss|"@tailwindcss/(node|oxide|vite)"): '
+SLOW_HAS_VARIANT='(^|[\s"'"'"'`])((group-|peer-)?(not-)?has-[^\s"'"'"'`]*:\*{1,2}:|not-(group|peer)-has-)'
 CERT="T3 Local Signing"
 APP="$HOME/Applications/T3 Code (Beta).app"
 
@@ -37,7 +40,18 @@ pin_check() {
   version_ge "$electron" "$MIN_ELECTRON" || die "electron $electron is below $MIN_ELECTRON. Run: $0 sync"
   version_ge "${node_abi:-0}" "$MIN_NODE_ABI" || die "node-abi ${node_abi:-missing} is below $MIN_NODE_ABI. Run: $0 sync"
   grep -qx '  glisse@1.0.0: patches/glisse@1.0.0.patch' pnpm-workspace.yaml || die "glisse patch is missing from pnpm-workspace.yaml. Run: $0 sync"
+  tailwind_check
   ok "electron $electron, node-abi $node_abi, glisse patch"
+}
+
+tailwind_check() {
+  local versions version
+  versions="$(grep -E "${TAILWIND_CATALOG}[0-9.]+$" pnpm-workspace.yaml | sed -E 's/.*: //')"
+  [ "$(printf '%s\n' "$versions" | grep -c .)" = 4 ] || die "Tailwind catalog entries not found in pnpm-workspace.yaml"
+  for version in $versions; do
+    version_ge "$version" "$MIN_TAILWIND" || die "Tailwind $version is below $MIN_TAILWIND. Run: $0 sync"
+  done
+  ok "Tailwind $MIN_TAILWIND or later"
 }
 
 pin_electron() {
@@ -65,6 +79,19 @@ pin_node_abi() {
     sed -i '' -E "s/^  node-abi: [0-9.]+$/  node-abi: $MIN_NODE_ABI/" "$file"
     ok "node-abi $current -> $MIN_NODE_ABI"
   fi
+}
+
+pin_tailwind() {
+  local file=pnpm-workspace.yaml line version changed=0
+  while IFS= read -r line; do
+    version="${line##*: }"
+    if ! version_ge "$version" "$MIN_TAILWIND"; then
+      sed -i '' -E "s#^(${line%%: *}): ${version}\$#\1: $MIN_TAILWIND#" "$file"
+      changed=1
+    fi
+  done < <(grep -E "${TAILWIND_CATALOG}[0-9.]+$" "$file")
+  [ "$changed" = 1 ] && ok "Tailwind -> $MIN_TAILWIND"
+  tailwind_check
 }
 
 pin_glisse_patch() {
@@ -119,6 +146,7 @@ cmd_sync() {
   [ "$merging" = 1 ] && resolve_conflicts
   pin_electron
   pin_node_abi
+  pin_tailwind
   pin_glisse_patch
 
   step "vp i"
@@ -286,6 +314,12 @@ cmd_guards() {
   else
     ok "no :root:has() rule"
   fi
+  if rg -n -P -g '!*.test.*' "$SLOW_HAS_VARIANT" apps/web/src >&2; then
+    echo "BACK: slow :has() Tailwind variant. Use [&:has(b)_.c]: or [:where(.g):has(b)_&_.c]:. See the :has() row in LOCAL_FORK.md" >&2
+    failed=1
+  else
+    ok "no slow :has() Tailwind variant"
+  fi
   for file in apps/web/src/index.css apps/web/src/components/chat/MermaidDiagram.tsx apps/mobile/src/native/MermaidCodeBlock.tsx; do
     if rg -q 'pele-radius' "$file"; then
       ok "Pele look in $file"
@@ -331,6 +365,14 @@ cmd_upstream_status() {
     echo "REMOVE: Electron and node-abi pins (upstream has electron $electron)"
   else
     echo "KEEP:   Electron and node-abi pins (upstream has electron $electron)"
+  fi
+
+  local tailwind
+  tailwind="$(git show upstream/main:pnpm-workspace.yaml | sed -nE 's/^  tailwindcss: ([0-9.]+)$/\1/p')"
+  if version_ge "${tailwind:-0}" "$MIN_TAILWIND"; then
+    echo "REMOVE: Tailwind pin (upstream has tailwindcss $tailwind)"
+  else
+    echo "KEEP:   Tailwind pin (upstream has tailwindcss ${tailwind:-unknown})"
   fi
 
   if git show upstream/main:apps/web/src/index.css | grep -q 'caret-shape'; then
