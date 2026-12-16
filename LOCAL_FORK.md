@@ -2,74 +2,65 @@
 
 This repo is a fork of [pingdotgg/t3code](https://github.com/pingdotgg/t3code).
 
-Branch `local/pr-28191` is upstream `main` plus these local changes. The genui cards MCP server and its Pi support are on branch `local/genui-mcp`, not on this branch.
+Branch `local/pr-28191` is upstream `main` plus the local changes below. The genui cards MCP server and its Pi support are on branch `local/genui-mcp`, not on this branch.
 
-| Change                                                                                                                                                                                                                                          | Why                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         |
-| ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Composer block caret (`caret-shape: block` on `.composer-tiptap` in `local-fork/videorc-theme.css`)                                                                                                                                             | Local preference. Part of the [Videorc themes](#videorc-themes). Needs Chromium 144 or later (Electron 45 has Chromium 156).                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                |
-| Smooth block caret (`composer-smooth-caret.ts`, `composer-smooth-caret.css`, `ComposerPromptEditorTiptap.tsx`)                                                                                                                                  | Local preference. The prompt box draws its own block caret. The caret glides to each new place, like [Incipit](https://github.com/caelyreth/incipit). The native caret returns during IME input. The `caret-shape: block` rules apply only during IME input. The caret fades in and out when it blinks. After 30 minutes with no change, it stops blinking and stays solid (`BLINK_CYCLES` in `composer-smooth-caret.ts`). The caret is gold `#c4a489` in all themes. A theme can change it with `--composer-caret-color` and `--composer-caret-text`. The variables are safe to leave in the themes. To remove the caret, delete the two `composer-smooth-caret` files. Then delete the import and the array entry in `ComposerPromptEditorTiptap.tsx`. Then delete this row.                                                                                                                                                                                                                                                                                                                                                                                              |
-| Allo font features (`font-feature-settings: "cv05", "ss03"` on `html` in `local-fork/videorc-theme.css`, `--font-*-features` in `apps/web/src/index.css`)                                                                                       | Dotted zero and open figures for the [Allo](https://allo.joshpuckett.me/) Interface font. `.font-mono` and `--diffs-font-features` reset to `normal`, so code and diffs do not get them. When a font slot is Intel One Mono, `appearanceFonts.ts` sets `--font-sans-features`, `--font-mono-features`, or `--font-composer-features` to `"ss01", "ss02", "ss03"`. These replace the Allo features and turn on the Intel One Mono code ligatures (`->`, `=>`, `<=`). `apps/web/src/index.css` reads the variables in every theme: `--font-sans-features` on `html`, `--font-mono-features` on `pre`, `code`, `kbd`, `samp`, `.font-mono` and in `--diffs-font-features`, and `--font-composer-features` on `.composer-tiptap.ProseMirror`. Each one falls back to `normal`. Plain-text `pre` sets `--font-mono-features` to `normal`.                                                                                                                                                                                                                                                                                                                                        |
-| No hover title on HTML documents (`aria-label` on the `<iframe>` in `HtmlRenderDocument`, `BrowserDocumentFrame.tsx`)                                                                                                                           | Local preference. An `<iframe>` `title` shows as a tooltip on hover over a rendered HTML file, such as a diagram. `aria-label` keeps the name for screen readers.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           |
-| Thread details hidden by default (`rightPanelStore.ts`, `rightPanelStore.test.ts`)                                                                                                                                                              | Local preference.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           |
-| Electron `45.2.3` (`apps/desktop/package.json`), `node-abi` `4.40.0` (`pnpm-workspace.yaml`)                                                                                                                                                    | Electron 44 (Chromium 152) draws a typed `->` as `>` after the next space. Electron 45 (Chromium 156) draws the arrow correctly.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            |
-| Videorc look (`local-fork/`, published as environment themes)                                                                                                                                                                                   | Light skeuomorphic style from [Videorc UI](https://ui.videorc.com). No app code change. See [Videorc themes](#videorc-themes).                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              |
-| pstack-pi setup (`pstack-pi/`, ignored by `vp fmt` and `vp lint` in `vite.config.ts`)                                                                                                                                                           | Local tooling for pstack with pi, herdr, Rex, and T3 Code. No app code. See `pstack-pi/README.md`.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          |
-| Glass composer (`GlassLayer.tsx`, `useGlassTheme.ts`, `ComposerSurface.tsx`, `ChatComposer.tsx`, `ComposerBanner.tsx`, `TimelineOverlays.tsx`, `glisse` in `apps/web/package.json`, `patches/glisse@1.0.0.patch`)                               | In "Carbonfox Drafting Glass" and "Stillwater Drafting Glass", the composer, its attached banners, and the Scroll to end button bend the reply text below them with [Glisse](https://github.com/0kzh/glisse) `Glass`. These are the only themes with app code. See [Glass theme](#glass-theme).                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             |
-| Composer focus (`ChatView.tsx`, `KeybindingsSettings.logic.ts`, `composer.focus` in `packages/contracts/src/keybindings.ts`, `ChatView.composerFocus.browser.test.tsx` and its entry in `oxlint-plugin-t3code/legacy-mock-soup-allowlist.json`) | The `composer.focus` command puts focus in the prompt box. It has no default key. Bind Ctrl+L in Settings > Keybindings. Cmd+W closes the selected right panel tabs. When no right panel surface is left, Cmd+W also puts focus in the prompt box.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          |
-| Thread cycle (`resolveAdjacentThreadId` in `Sidebar.logic.ts`)                                                                                                                                                                                  | `thread.previous` and `thread.next` go around from the first thread to the last, and from the last to the first.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            |
-| First working thread (`thread.firstWorking` in contracts, `packages/shared/src/keybindings.ts`, `Sidebar.tsx`)                                                                                                                                  | `mod+shift+w` goes to the first thread in the Working section. If that thread is open, it stays open. Settings > Keybindings shows it as "Thread: First Working".                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           |
-| Latest turn diff (`diff.latestTurn` in contracts, `useRightPanelActions.ts`)                                                                                                                                                                    | Opens Changes on the latest turn of the thread. With no turn checkpoints, Changes opens on the branch view. It has no default key, because `mod+shift+d` stays on dictation. Bind `mod+shift+d` in Settings > Keybindings as "Diff: Open Latest Turn" and replace dictation. The turn list comes from upstream `readThreadCheckpointSummaries` in `entities.ts`.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            |
-| Pele diagram look (`.pele` and `.chat-markdown-mermaid` in `apps/web/src/index.css`, `PELE_COLOR_VARIABLES` in `MermaidDiagram.tsx`, `PELE_SERIES` in `apps/mobile/src/native/MermaidCodeBlock.tsx`)                                            | Local preference. Mermaid diagrams use the card color as the diagram surface, 6px corners, heading weight 600, the app mono font, and 8 muted series colors. Dark mode has a lighter set of the same 8 colors. Only style values change. The diagram parse and layout do not change. Web sets the values as CSS variables. `PELE_COLOR_VARIABLES` copies them into the image for expand and export, because a standalone image cannot read the page CSS. Do not set `--pele-font` or `--pele-font-mono` on `.pele`. Pele measures labels with the font of the mount container. When the SVG has a different font, Pele lays out each diagram a second time, and the first render was 23% slower. `--pele-font-mono` is on `.chat-markdown-mermaid`, so the container and the SVG get the same value. Pele already gets the app sans font from the container. Mobile has no CSS, so `MermaidCodeBlock.tsx` sets the same values in the style object and picks the light or dark set from `themeAppearance`. Keep the web and mobile colors the same. To remove the look, run `git revert` on the two `feat(local)` and `perf(local)` Pele commits, then delete this row.     |
-| Selection toolbar at the end of the selection (`AssistantSelectionToolbar.tsx`, `resolveAssistantCitationEndRect` in `assistantTextSelection.ts`, `AssistantCitationChip.tsx`)                                                                  | Local preference. Upstream puts the Cite and Ask in side chat toolbar at the left edge of the message. On a selection at the right, the toolbar is far from the selection. Here the right edge of the toolbar is at the end of the last selected line, the same point as the citation comment popup. The toolbar stays above the selection, and goes below only when there is no space above. The toolbar and the comment popup use one helper, `resolveAssistantCitationEndRect`. `AssistantSelectionToolbar.tsx` passes `anchorRight` minus the toolbar width as `anchorLeft`, so the shared upstream `resolveSelectionToolbarPosition` does not change. To remove the change, run `git revert e92a8c3726`, fix the conflict in `AssistantSelectionToolbar.tsx`, then delete this row.                                                                                                                                                                                                                                                                                                                                                                                    |
-| Boxed markdown tables (`MarkdownTable.tsx`, `.chat-markdown-table-container` rules in `apps/web/src/index.css`)                                                                                                                                 | Local preference. The table look from the upstream redesign branch `maria/redesign/6-workspace-panes` (`maria-redesign` locally), for web and desktop only. A chat markdown table is in a box with 8px corners (`rounded-lg`, the same as code blocks) and a 1px `--border` rim. The header row has a fill and weight 500. Thin lines separate the rows and the columns. The edge fade shows only when the table is wider than the chat lane. A `ResizeObserver` compares the table width with the scroll viewport width. The redesign uses its own surface tokens (`surface-well`, `--well-fill`, `--table-header-fill`, `--hairline`) and surface styles (flat, aqua). This branch does not have them, so the fills are tints of `--foreground`. Thus the table follows each theme and the user message bubble. The redesign also changes `ui/table.tsx`, `VirtualTablePreview.tsx`, and the mobile tables. These are not here, because they need the redesign tokens and components. When upstream merges the redesign, take upstream's version of both files, then delete this row. To remove the change, run `git revert 536850fa0d 8f244dfd29`, then delete this row. |
-| No `:root:has()` for the minimap audio wave (`apps/web/src/index.css`, `audiblePlaybackEvents` in `apps/web/src/lib/documentActivity.ts`, `AudioPreview.tsx`, `EpubMediaDialog.tsx`, `EpubNarration.tsx`, `MicrophoneTest.tsx`)                 | Performance fix for upstream code from `2a9d653505`. Upstream finds playing audio with `:root:is(..., :has(audio:playing:not(:muted, :buffering)))`. The web CSS also has Tailwind `group-has-*` rules. When both kinds are present, Chrome restyles the full page after each DOM change, such as a keypress in the composer or a streamed reply. Here each `<audio>` element sets `data-audible` on `<html>` from its playback events, and the CSS reads only `[data-audible]`. In headless Chrome 159, with 60,000 nodes, one DOM insert took 189 ms with the upstream rule and 0.1 ms without it. Electron does not support `:playing`, so before this change the wave did not show for EPUB audio in the desktop app. A new `<audio>` element must spread `audiblePlaybackEvents` and call `setMediaAudible(element, false)` when it unmounts. When upstream removes the `:has(audio:playing` rule, take upstream's version, then delete this row.                                                                                                                                                                                                                      |
+`scripts/local-fork.sh` is the source of truth for the update, build, and checks. This file tells what is local, why, and how to remove it.
 
-A new command needs a label in `KeybindingsSettings.logic.ts` and its key in each `apps/web/src/i18n/translations/*.json`, or `KeybindingsSettings.logic.test.ts` fails. Get the key from `vp run @t3tools/web#i18n:generate`. Upstream uses GT v12, so the key is not the old hash. Do not commit the full output. It also changes many keys that are not local. Add only the new key, then run `vp run i18n:check`. After a merge that changes the GT version, take upstream catalogs and add the local keys again.
+## Local changes
+
+| Change                                                                                                                                                   | Why, and how to remove                                                                                                                                                                                                                                |
+| -------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Composer block caret (`caret-shape: block` on `.composer-tiptap` in `local-fork/videorc-theme.css`)                                                      | Local preference. Applies only during IME input. Needs Chromium 144 or later.                                                                                                                                                                         |
+| Smooth block caret (`composer-smooth-caret.ts`, `composer-smooth-caret.css`, `ComposerPromptEditorTiptap.tsx`)                                           | Local preference. The caret glides like [Incipit](https://github.com/caelyreth/incipit) and blinks at 30 fps. Themes can set `--composer-caret-color` and `--composer-caret-text`. Remove: delete the two files, then the import and the array entry. |
+| Allo font features (`local-fork/videorc-theme.css`, `--font-*-features` in `apps/web/src/index.css`, `appearanceFonts.ts`)                               | Dotted zero and open figures for the [Allo](https://allo.joshpuckett.me/) font. Code and diffs reset to `normal`. Intel One Mono slots get its ligature features.                                                                                     |
+| No hover title on HTML documents (`aria-label` on the `<iframe>` in `BrowserDocumentFrame.tsx`)                                                          | Local preference. An `<iframe>` `title` shows as a tooltip.                                                                                                                                                                                           |
+| Thread details hidden by default (`rightPanelStore.ts`)                                                                                                  | Local preference.                                                                                                                                                                                                                                     |
+| Electron `45.2.3` (`apps/desktop/package.json`), `node-abi` `4.40.0` (`pnpm-workspace.yaml`)                                                             | Electron 44 draws a typed `->` as `>`. `sync` keeps the pins. `upstream-status` tells when to remove them.                                                                                                                                            |
+| Videorc look (`local-fork/`)                                                                                                                             | Published as environment themes. No app code. See [Videorc themes](#videorc-themes).                                                                                                                                                                  |
+| pstack-pi setup (`pstack-pi/`, ignored by `vp fmt` and `vp lint` in `vite.config.ts`)                                                                    | Local tooling. No app code. See `pstack-pi/README.md`.                                                                                                                                                                                                |
+| Glass composer (`GlassLayer.tsx`, `useGlassTheme.ts`, `ComposerSurface.tsx`, `ChatComposer.tsx`, `ComposerBanner.tsx`, `TimelineOverlays.tsx`, `glisse`) | The Drafting Glass themes bend the reply text under the composer. See [Glass theme](#glass-theme).                                                                                                                                                    |
+| Composer focus (`composer.focus` in contracts, `ChatView.tsx`, `KeybindingsSettings.logic.ts`)                                                           | Puts focus in the prompt box. No default key. Cmd+W puts focus in the prompt box when no right panel surface is left.                                                                                                                                 |
+| Thread cycle (`resolveAdjacentThreadId` in `Sidebar.logic.ts`)                                                                                           | `thread.previous` and `thread.next` go around the list.                                                                                                                                                                                               |
+| First working thread (`thread.firstWorking` in contracts, `packages/shared/src/keybindings.ts`, `Sidebar.tsx`)                                           | `mod+shift+w` goes to the first thread in the Working section.                                                                                                                                                                                        |
+| Latest turn diff (`diff.latestTurn` in contracts, `useRightPanelActions.ts`)                                                                             | Opens Changes on the latest turn. No default key, because `mod+shift+d` is dictation.                                                                                                                                                                 |
+| Pele diagram look (`.pele` in `apps/web/src/index.css`, `MermaidDiagram.tsx`, `apps/mobile/src/native/MermaidCodeBlock.tsx`)                             | Local preference. Do not set `--pele-font` on `.pele`: a font that differs from the container makes Pele lay out each diagram two times. Keep web and mobile colors the same. Remove: `git revert 309ad68ac4 e1d0ad67b8`.                             |
+| Selection toolbar at the end of the selection (`AssistantSelectionToolbar.tsx`, `resolveAssistantCitationEndRect` in `assistantTextSelection.ts`)        | Local preference. Remove: `git revert e92a8c3726`.                                                                                                                                                                                                    |
+| Boxed markdown tables (`MarkdownTable.tsx`, `.chat-markdown-table-container` in `apps/web/src/index.css`)                                                | From upstream branch `maria/redesign/6-workspace-panes`, web only. When upstream merges the redesign, take upstream's files. Remove: `git revert 536850fa0d 8f244dfd29`.                                                                              |
+| No `:root:has()` for the minimap audio wave (`apps/web/src/index.css`, `audiblePlaybackEvents` in `documentActivity.ts`, each `<audio>` component)       | Upstream's `:has(audio:playing ...)` rule makes Chrome restyle the full page after each DOM change. A new `<audio>` must spread `audiblePlaybackEvents` and call `setMediaAudible(element, false)` on unmount. `guards` checks this.                  |
+
+A new command needs a label in `KeybindingsSettings.logic.ts` and its key in each `apps/web/src/i18n/translations/*.json`. Get the key from `vp run @t3tools/web#i18n:generate`, add only the new key, then run `vp run i18n:check`.
 
 | Remote     | URL                                              |
 | ---------- | ------------------------------------------------ |
 | `origin`   | `git@github.com-personal:shebbar93/T3-Clone.git` |
 | `upstream` | `https://github.com/pingdotgg/t3code.git`        |
 
-The local app is installed at `~/Applications/T3 Code (Beta).app`.
-It has no update feed, so it does not auto-update to upstream code.
-Quit `T3 Code (Nightly)` before you open it. Both apps use the bundle id `com.t3tools.t3code`.
+The app is installed at `~/Applications/T3 Code (Beta).app`. It has no update feed. Quit `T3 Code (Nightly)` before you open it, because both use the bundle id `com.t3tools.t3code`.
 
 ## Prerequisites
 
-- Vite+ (`vp`). Install: `curl -fsSL https://vite.plus | bash`, then open a new terminal.
-- Code-signing certificate `T3 Local Signing` in the login keychain. Create it once in Keychain Access: menu bar **Keychain Access > Certificate Assistant > Create a Certificate…**, Identity Type **Self Signed Root**, Certificate Type **Code Signing**. The install step signs with it, so the app keeps the same identity after each rebuild and macOS does not ask again for the "t3code Safe Storage" keychain item. `security find-identity -p codesigning` shows it as `CSSMERR_TP_NOT_TRUSTED`. This is correct, and `codesign` still uses it.
+- Vite+ (`vp`): `curl -fsSL https://vite.plus | bash`.
+- `bun`, for `themes`.
+- Code-signing certificate `T3 Local Signing` in the login keychain. Create it once: **Keychain Access > Certificate Assistant > Create a Certificate…**, Identity Type **Self Signed Root**, Certificate Type **Code Signing**. With the same identity on each build, macOS does not ask again for the "t3code Safe Storage" item. `CSSMERR_TP_NOT_TRUSTED` in `security find-identity` is correct.
 
-## Script
+## Update
 
-`scripts/local-fork.sh` does the update, build, and checks. Run `scripts/local-fork.sh` with no command to see the commands. If a command fails and its error does not tell you the fix, use the [manual steps](#manual-steps) for that part.
-
-| Command                 | What it does                                                                                                                                                                                                                                                         |
-| ----------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `sync`                  | Merges `upstream/main`. It takes upstream's file for conflicts in `pnpm-lock.yaml`, `apps/desktop/package.json`, and `pnpm-workspace.yaml`. Then it puts back the Electron and `node-abi` minimum versions, runs `vp i`, commits, and runs `selectors` and `themes`. |
-| `sync --continue`       | Use this after you resolve other conflicts by hand and `git add` them.                                                                                                                                                                                               |
-| `check`                 | Typecheck and focused tests in `apps/web`, including the tests for each local change.                                                                                                                                                                                |
-| `push`                  | Pushes the branch, then fast-forwards `origin/main` to `upstream/main`, so [PR #1](https://github.com/shebbar93/T3-Clone/pull/1) shows only local changes. It stops if this is not a fast-forward.                                                                   |
-| `build [--allow-dirty]` | Stops if the tree is dirty, the dev Electron watcher runs from this repo, or the app is open. Builds the zip (the DMG target fails on this machine), installs the app to `~/Applications`, signs it, and runs `verify`.                                              |
-| `verify`                | Checks the installed app: Electron `45.2.3` or higher.                                                                                                                                                                                                               |
-| `selectors`             | Checks that each selector in the [Videorc look](#videorc-look) table still exists in `apps/web/src`.                                                                                                                                                                 |
-| `upstream-status`       | Prints `KEEP` or `REMOVE` for the Electron and `node-abi` pins and the `caret-shape` rule only. Check the other local changes by hand. See [When upstream has the local fixes](#when-upstream-has-the-local-fixes).                                                  |
-| `themes [--apply]`      | Without `--apply`, shows what would change in the published [Videorc themes](#videorc-themes) and changes nothing. With `--apply`, publishes them.                                                                                                                   |
-
-Usual update:
+Run `scripts/local-fork.sh` with no command to see all commands.
 
 1. `scripts/local-fork.sh sync`
 2. `scripts/local-fork.sh check`
 3. `scripts/local-fork.sh push`
 4. `scripts/local-fork.sh build`
 5. `scripts/local-fork.sh themes --apply`
-6. Open the app and check the [Videorc look](#videorc-look) table.
+6. Open the app and check the look tables below.
 
-If `build` stops on the dev watcher, stop it with the `kill <pid>` it prints. The watcher restarts the dev Electron app each time the build writes `apps/desktop/dist-electron`. The dev app then shows "This T3 home is unavailable".
+`push` also fast-forwards `origin/main` to `upstream/main`, so [PR #1](https://github.com/shebbar93/T3-Clone/pull/1) shows only local changes. Do not add commits to `origin/main`.
+
+`scripts/local-fork.sh upstream-status` prints `REMOVE` when upstream has a local change. For each `REMOVE`, remove that change.
 
 ## Videorc look
 
-`local-fork/videorc-theme.css` restyles existing components with CSS selectors. It is not in the app code. The script publishes it as theme CSS, so a merge cannot conflict on it. But if upstream renames a selector below, that style stops with no error. `scripts/local-fork.sh selectors` finds a selector that was removed. It cannot show that the look is correct, so after a merge also check these in the app:
+`local-fork/videorc-theme.css` restyles components with CSS selectors. If upstream renames a selector, the style stops with no error. `selectors` finds a removed selector, but not a wrong look. After a merge, check these in the app:
 
 | Look                                    | Depends on                                                                                                |
 | --------------------------------------- | --------------------------------------------------------------------------------------------------------- |
@@ -86,58 +77,31 @@ If `build` stops on the dev watcher, stop it with the `kill <pid>` it prints. Th
 
 ## Videorc themes
 
-Upstream keeps custom CSS inside each theme. There is no CSS that applies to all themes. So `scripts/local-fork.sh themes --apply` publishes one environment theme for each palette, each with the Videorc CSS. The local T3 server reads them from `~/.t3/userdata/themes/` and sends them to the desktop app and the local web client. The server watches the folder, so you do not restart it.
+Upstream has no CSS for all themes, so `themes --apply` publishes one environment theme for each palette with the Videorc CSS in `~/.t3/userdata/themes/`. The server watches the folder. `themes` without `--apply` changes nothing and exits with code 2 if a change is waiting. The publish code is `local-fork/videorc-themes.ts`. It validates each theme and refuses remote CSS, duplicate ids, and more than 32 files.
 
-| Input in git                                                                                        | Published as                                                                                                                |
-| --------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------- |
-| `local-fork/videorc-theme.css`                                                                      | The `css` of each theme below                                                                                               |
-| Built-in palettes from `apps/web/src/themePalette.ts` (T3 Code, T3 Chat, Grove, Ocean, Ember, Iris) | `<name>-videorc.json`, shown as "&lt;Name&gt; Videorc"                                                                      |
-| `local-fork/themes/custom/*.json` (your custom themes, exported from the app)                       | `<name>-videorc.json`, shown as "&lt;Name&gt; Videorc". The original custom theme in the app does not change.               |
-| `local-fork/themes/environment/*.json` (environment themes, such as Carbonfox Drafting)             | The same file name. The CSS is added in place.                                                                              |
-| `local-fork/themes/environment/<id>.css` (optional)                                                 | Added to the CSS of `<id>.json`, after the Videorc CSS.                                                                     |
-| `local-fork/drafting-flat.css`                                                                      | Added to each environment theme whose id ends with `-drafting`, after the Videorc CSS. It makes the Videorc gradients flat. |
-| `local-fork/rune-buttons.css`                                                                       | Added to each environment theme whose id ends with `-drafting`, after `drafting-flat.css` and before `<id>.css`.            |
-| `local-fork/drafting.css`                                                                           | Added to each environment theme whose id ends with `-drafting`, after `<id>.css`.                                           |
-| `local-fork/rune-elevation.css`                                                                     | Added to each Drafting and Drafting Glass theme, after `drafting.css`.                                                      |
+| Input in git                                              | Published as                                                               |
+| --------------------------------------------------------- | -------------------------------------------------------------------------- |
+| `local-fork/videorc-theme.css`                            | The `css` of each theme below                                              |
+| Built-in palettes from `apps/web/src/themePalette.ts`     | `<name>-videorc.json`, "&lt;Name&gt; Videorc"                              |
+| `local-fork/themes/custom/*.json` (exported from the app) | `<name>-videorc.json`, "&lt;Name&gt; Videorc"                              |
+| `local-fork/themes/environment/*.json`                    | The same file name, with the CSS added                                     |
+| `local-fork/themes/environment/<id>.css` (optional)       | Added after the Videorc CSS                                                |
+| `drafting-flat.css`, `rune-buttons.css`                   | Added to each Drafting and Glass theme, before `<id>.css`                  |
+| `drafting.css`, then `rune-elevation.css`                 | Added to each Drafting and Glass theme, after `<id>.css` (and `glass.css`) |
 
-The output depends only on the files in git, so the same commit always gives the same files. `themes` shows each file as `ADD`, `UPDATE`, `SAME`, or `REMOVE`, and exits with code 2 if a change is waiting. `~/.t3/userdata/themes/.videorc-manifest` lists the files that the script owns. If you remove an input, `--apply` removes its file. It shows other files in the folder as `OTHER` and does not change them.
+Change a theme:
 
-It stops with an error and writes nothing if:
-
-- A theme fails the server's `EnvironmentThemeFile` schema, or loses its CSS.
-- The CSS loads a remote file (`url()`, `@import`, `image-set()`).
-- Two inputs give the same id, or an id is reserved.
-- The folder would have more than 32 theme files. The server reads only 32.
-
-It writes each file to a temp file, then renames it, so the server never reads a partial file. It needs `bun`. The publish code is `local-fork/videorc-themes.ts`, which runs with `local-fork/bun-url-stub.ts` as a preload.
-
-### Change the Videorc CSS
-
-1. Edit `local-fork/videorc-theme.css`.
-2. Run `scripts/local-fork.sh themes`. Each theme must show `UPDATE`.
-3. Run `scripts/local-fork.sh themes --apply`.
-4. Commit `local-fork/videorc-theme.css`.
-
-### Add or change a custom theme
-
-1. In the app, go to **Settings > Appearance**. On the theme card, click the download button. The file name is `<id>.json`.
-2. Move the file to `local-fork/themes/custom/`. For a changed theme, replace the old file with the same name.
-3. Run `scripts/local-fork.sh themes`, then `scripts/local-fork.sh themes --apply`.
-4. Commit the file.
-
-To remove a custom theme from the Videorc set, delete its file from `local-fork/themes/custom/`, then run `themes --apply`.
-
-### Add or change an environment theme
-
-1. Copy the theme file without the Videorc CSS to `local-fork/themes/environment/<id>.json`. If the file has a `css` field, the script replaces it.
+1. Edit the input file in `local-fork/`. For a custom theme, download it from **Settings > Appearance** into `local-fork/themes/custom/`. For an environment theme, copy it into `local-fork/themes/environment/`.
 2. Run `scripts/local-fork.sh themes`, then `scripts/local-fork.sh themes --apply`.
 3. Commit the file.
 
-Optional: put CSS for only this theme in `local-fork/themes/environment/<id>.css`. The script adds it after the Videorc CSS. If both set the same property, this file is used.
+To remove a theme, delete its input file and run `themes --apply`. Do not edit files in `~/.t3/userdata/themes/` and do not **Duplicate** a Videorc theme: `--apply` writes over them, and a copy gets no updates.
 
-A theme id that ends with `-drafting` (Stillwater Drafting, Carbonfox Drafting) also gets `local-fork/drafting.css`: sharp corners, corner ticks, square icons, and the [Quicksilver](https://github.com/kristianbonnici/t3-quicksilver-theme) (MIT) composer edge. The edge shows only while the agent works. It is a metal rim with a wave on it. An idle composer has no rim. Reduce Motion stops the wave and keeps the metal rim.
+`drafting.css` gives sharp corners, corner ticks, and the [Quicksilver](https://github.com/kristianbonnici/t3-quicksilver-theme) (MIT) composer edge, which shows only while the agent works. `rune-elevation.css` and `rune-buttons.css` use the `v2-elevation-*` and `v2-overlay-*` values from [Rune](https://github.com/anomalyco/rune) (MIT) `themes/opencode/assets/theme.json`. To check for Rune changes, pull `../rune` and compare those values.
 
-`scripts/local-fork.sh selectors` checks only the `select-trigger` slot, `data-user-message-bubble`, and the `input-control` slot in `drafting.css` and `rune-elevation.css`. After a merge, also check these in a Drafting theme:
+Stillwater Drafting has no star and glow layers in the sidebar. The twinkle animation made Chromium blur the sidebar again on each frame. Remove them again when you paste a new upstream Stillwater CSS.
+
+After a merge, check these in a Drafting theme:
 
 | Look                                             | Depends on                                                                                                                       |
 | ------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------- |
@@ -146,72 +110,26 @@ A theme id that ends with `-drafting` (Stillwater Drafting, Carbonfox Drafting) 
 | Edge on the input area when a banner is attached | `[data-composer-banner-surface="attached"]` inside `composer-host`; `data-chat-composer-main-surface`                            |
 | Banner corners                                   | `[data-composer-banner-surface]::before`, `composer-banner-attachment` slot                                                      |
 | Corner ticks                                     | `[data-user-message-bubble]`, `[data-thread-item] [data-sidebar-row][aria-current="page"]`                                       |
-| Rune raised message bubble                       | `[data-user-message-bubble]` (`rune-elevation.css`)                                                                              |
-| Rune floating and overlay shadows                | The popup slots in the [Videorc look](#videorc-look) table; `.dialog-glass` and the thread details popover keep their own look   |
+| Rune raised message bubble                       | `[data-user-message-bubble]`                                                                                                     |
+| Rune floating and overlay shadows                | The popup slots in the [Videorc look](#videorc-look) table                                                                       |
 | Rune input shadow                                | `[data-slot="input-control"].border:not(.shadow-none)`, `[data-slot="select-trigger"].bg-background`                             |
-
-`local-fork/rune-elevation.css` has the [Rune](https://github.com/anomalyco/rune) (MIT) elevation layers: raised, floating, overlay, and input. The values come from `v2-elevation-*` in Rune's `themes/opencode/assets/theme.json`, in the same layer order. It loads last, so it replaces the shadow of the message bubble and the popups in each Drafting theme. It does not change the composer, because the Quicksilver edge and the Glass rim own the composer shadow. The input shadow applies only to an `input-control` with the `border` class and without `shadow-none`. An `unstyled` input (the sidebar search box) and a borderless input (`CommandInput`, the search in the command palette and the new project picker) also have the `input-control` slot, and the shadow drew a box in them. These search boxes stay the same as upstream.
-
-The Rune buttons (`rune-buttons.css`) use the `v2-elevation-button-*` and `v2-overlay-simple-overlay-*` values from the same file. There are no separate Rune themes. They were removed to make the theme list shorter. To check for Rune changes, update the clone at `../rune` (`git pull --ff-only`), then compare `v2-elevation-*` and `v2-overlay-*` in `themes/opencode/assets/theme.json` with the two CSS files.
-
-The Quicksilver edge runs in dark and light mode. Quicksilver has no light version, so light mode uses the same metal colors. Only the shadows change: `--qs-ring` and `--qs-drop` on `:root` and `.dark`. In light mode, an idle composer keeps its usual outline, because the edge rules apply only while the agent works.
-
-Stillwater Drafting has no stars and no glow at the top of the sidebar. `stillwater-drafting.css` has no `--ob-stars` or `--ob-twinkle` layer and no `[data-slot="sidebar-inner"]::before` or `::after` rule. The twinkle animation sat inside the sidebar `backdrop-filter`, so Chromium blurred the sidebar again on each frame. In a headless Chromium test, it used about 30% of the GPU process when the app was idle. Remove the star and glow layers again when you paste a new upstream Stillwater CSS. While the agent works, the wave costs about 13% of the renderer. A lower `--qs-pace` step count decreases only GPU work, because Chromium calculates the style again on each frame.
-
-To change the palette of an environment theme, change its file in `local-fork/themes/environment/`, not in `~/.t3/userdata/themes/`. The next `--apply` writes over the file in `~/.t3/userdata/themes/`.
-
-### Use a theme
-
-1. In the app, go to **Settings > Appearance**.
-2. Select a theme with "Videorc" in its name, or a Drafting or Drafting Glass theme.
-3. Do not click **Duplicate** on a Videorc theme. A copy does not get later changes from `--apply`.
-
-### Undo
-
-- One theme: remove its input file, then run `themes --apply`.
-- All themes: delete the files listed in `~/.t3/userdata/themes/.videorc-manifest`.
-
-### Backup
-
-| Copy                                 | Kept by                                                                                |
-| ------------------------------------ | -------------------------------------------------------------------------------------- |
-| `local-fork/`                        | Git, on this branch and `origin`                                                       |
-| `~/Documents/t3code-videorc-backup/` | Your disk, outside the repo. It has the CSS and the theme files from 16 November 2026. |
 
 ## Glass theme
 
-"Carbonfox Drafting Glass" and "Stillwater Drafting Glass" are the Drafting themes with a glass composer. The original Drafting themes do not change.
+"Carbonfox Drafting Glass" and "Stillwater Drafting Glass" are the only local themes with app code, because theme CSS cannot bend the page. `useGlassTheme.ts` mounts a Glisse `Glass` layer only when `<html data-theme-id>` is in `GLASS_THEME_IDS`. A new Glass theme needs its id there. `themes --apply` publishes `<id>-glass.json` for each `local-fork/themes/environment/<id>-glass.css`, with `local-fork/glass.css` added after `<id>.css`.
 
-These are the only local themes that need app code. Theme CSS cannot bend the page, so `GlassLayer.tsx` adds a Glisse `Glass` layer in four places: inside `composer-host` (`ComposerSurface.tsx`), inside each attached banner (`ComposerBanner.tsx`), inside the input area (`ChatComposer.tsx`), and behind the Scroll to end button (`TimelineOverlays.tsx`). `useGlassTheme.ts` adds the layer only when the theme id on `<html data-theme-id>` is in `GLASS_THEME_IDS`. Other themes do not load Glisse. A new Glass theme needs its id in `GLASS_THEME_IDS`.
+`patches/glisse@1.0.0.patch` is necessary. Without it, the composer shows only blur, with no error. `sync` puts the pin back and `build` stops if it is missing. The patch:
 
-For each `local-fork/themes/environment/<id>.json` that has a `<id>-glass.css` file, `themes --apply` publishes `<id>-glass.json`, shown as "&lt;Name&gt; Glass". It uses the same palette as `<id>.json`.
+- Raises the glass size limit from 80,000 px² to 400,000 px². The composer is about 82,000 px².
+- Draws one displacement ray when `--lg-glass-dispersion` is `0`. Three rays dropped 120 Hz to about 105 fps.
+- Removes unused backdrop filters and limits the map caches. Glisse leaked one filter for each composer size.
 
-| CSS of a Glass theme, in order                 | What it gives                                                                                                                                                         |
-| ---------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `local-fork/videorc-theme.css`                 | Videorc look                                                                                                                                                          |
-| `local-fork/drafting-flat.css`                 | Flat Videorc gradients                                                                                                                                                |
-| `local-fork/rune-buttons.css`                  | Rune buttons                                                                                                                                                          |
-| `local-fork/themes/environment/<id>.css`       | The CSS of the Drafting theme                                                                                                                                         |
-| `local-fork/glass.css`                         | Layers behind the composer off, host tint and blur (`--dg-*`) before the glass mounts, Glisse settings (`--lg-*`), Scroll to end motion, no rim while the agent works |
-| `local-fork/themes/environment/<id>-glass.css` | Glass tint (`--dg-glass`) for dark and light                                                                                                                          |
-| `local-fork/drafting.css`                      | Sharp corners, corner ticks, and the Quicksilver composer edge                                                                                                        |
-| `local-fork/rune-elevation.css`                | Rune raised message bubble and floating, overlay, and input shadows                                                                                                   |
+Two rules keep the Scroll to end motion on the compositor:
 
-Glisse does not bend glass that is larger than 80,000 px². The composer is about 736×112 px (82,000 px²), so `patches/glisse@1.0.0.patch` sets the limit to 400,000 px². The patch also makes the glass cheaper:
+- Put the entrance `scale` animation on `.chat-scroll-to-bottom`, not on the pill. A finished animation on an element blocks a later `scale` transition on it.
+- Fade with `opacity` only on the glass and the button. An ancestor with `opacity` below 1 stops the glass from bending the page.
 
-| Patch change                                             | Why                                                                                                                                                                                                                                                                                                                                                     |
-| -------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| One displacement ray when `--lg-glass-dispersion` is `0` | Glisse always draws 3 rays (red, green, blue), so 6 displacement maps over the full composer. With 3 rays, a Chromium test at 120 Hz dropped to about 105 fps, and the renderer and GPU process each used about 2× the CPU of the Drafting blur. With 1 ray it stays at 120 fps. The Glass theme sets dispersion to `0`, so the rim has no color split. |
-| Remove a backdrop filter when no glass uses it           | Glisse adds one SVG filter for each composer size and never removes it. Typing more lines or resizing the window added filters, and their memory, with no limit.                                                                                                                                                                                        |
-| Limit the map and rim caches, and clear each map canvas  | The caches kept one PNG data URL for each size. A map canvas holds up to 8 MB until a late garbage collection.                                                                                                                                                                                                                                          |
-
-`pnpm-workspace.yaml` pins `glisse` to `1.0.0` and applies the patch. On a conflict, `sync` takes upstream's `pnpm-workspace.yaml`, then puts the pin and the patch back. `build` stops if the patch is missing. Without the patch, the composer shows only blur, with no error.
-
-Glisse loads after the composer shows on app start. Until then, `glass.css` paints the host with the same `--dg-glass` tint and blur as the glass, and a `--dg-rim` shadow that matches the Glisse rim (and, in light, its outer drop), so the composer does not change tone or edge when the glass arrives. The rim rule repeats `:root` three times so that it wins over the dark `box-shadow` in `drafting.css`, which loads after it. The Quicksilver `box-shadow` while the agent works still wins.
-
-When a banner is attached to the composer, the theme hides the host glass. The banner and the input area then each have their own glass (`composer-banner-glass`, `composer-card-glass`), and their frosted layers are off. Until Glisse loads, they use the same tint and blur as the host. The input area glass is hidden when no banner is attached.
-
-`scripts/local-fork.sh selectors` does not check the Glass theme. After a merge, check these in a Glass theme:
+After a merge, check these in a Glass theme:
 
 | Look                                    | Depends on                                                                                   |
 | --------------------------------------- | -------------------------------------------------------------------------------------------- |
@@ -222,207 +140,16 @@ When a banner is attached to the composer, the theme hides the host glass. The b
 | No glass rim while the agent works      | Composer button labels `Stop generation`, `Stopping`, `Queue message`, `Steer message`       |
 | Glass on attached banner and input area | `[data-composer-banner-surface="attached"]`, `[data-chat-composer-main-surface]`             |
 
-The Scroll to end motion is CSS only, so the compositor runs it at the display rate. The pill grows 3% with a spring when pressed (Glisse mouse spring values, as `linear()` curves) and flashes. The button does not shrink, so the label and the glass move as one. The composer does not grow: it is a text surface, and a press there places the caret. Two rules keep the motion on the compositor:
-
-- The entrance `scale` animation is on `.chat-scroll-to-bottom`, not on the pill. Chromium keeps a finished CSS animation on its element, and that blocks a later `scale` transition on the same element from the compositor (`kTargetHasIncompatibleAnimations`).
-- Fade with `opacity` only on the glass and the button, not on an ancestor. An ancestor with `opacity` below 1 becomes the backdrop root, and the glass stops bending the page while it fades.
-
-To change the glass tint, edit `local-fork/themes/environment/<id>-glass.css`. To change the glass for all Glass themes, edit `local-fork/glass.css`. Then run `themes` and `themes --apply`. To remove one Glass theme, delete its `<id>-glass.css` and run `themes --apply`.
-
 ## Performance check
 
-Measure a local look or motion change in Electron on the hardware GPU. Do not use headless Chromium or `vp run report:client` for it. Headless Chromium draws with SwiftShader, a software GPU, so the CPU does the GPU work. In a headless test, the Glass theme showed 77% GPU process CPU at idle. In Electron on the hardware GPU, it showed 18%.
+Measure a look or motion change in Electron on the hardware GPU. Headless Chromium uses SwiftShader, so the CPU does the GPU work and the numbers are too high. Headless Chrome is correct only for style recalculation, such as a slow `:has()` selector.
 
-1. Start the dev server from the main checkout: `vp run dev`. It uses `~/.t3/dev`. Copy the themes that you test from `~/.t3/userdata/themes/` to `~/.t3/dev/themes/`. Do not start a server against `~/.t3/userdata`.
-2. Make a small Electron app in a folder outside the repo: a `package.json` with `"main": "main.cjs"`, and a `main.cjs` that calls `app.commandLine.appendSwitch("remote-debugging-port", "9333")` and opens one `BrowserWindow` with `backgroundThrottling: false`. Put the window on the display with the highest `screen.getAllDisplays()[i].displayFrequency`.
-3. Start it with the repo Electron binary: `env -u ELECTRON_RUN_AS_NODE node_modules/.pnpm/electron@*/node_modules/electron/dist/Electron.app/Contents/MacOS/Electron <folder>`. Pi and T3 set `ELECTRON_RUN_AS_NODE=1`. With that variable, Electron runs as Node and cannot load `electron`.
-4. Connect from a Node script with `chromium.connectOverCDP("http://127.0.0.1:9333")` from `scripts/node_modules/playwright-core`. Use `browser.contexts()[0]`. Add the session cookies from a paired browser state with `context.addCookies`.
-5. Before you measure, make sure that `SystemInfo.getInfo` shows a hardware GPU (for example `ANGLE Metal Renderer: Apple M3 Pro`) and `gpu_compositing: enabled`. Count `requestAnimationFrame` calls for 120 frames to get the display rate. For 120 Hz, open the window on the built-in display. If you have only a 60 Hz display, also measure with `Emulation.setCPUThrottlingRate` at 4 to get a minimum.
-6. Compare the two themes in the same build, in the order A B B A. To select a theme, set `t3code:theme` and `t3code:theme-halves:v1` (`{"light":id,"dark":id}`) in `localStorage` and load the page again.
-
-| Measure                     | How                                                                                                                           |
-| --------------------------- | ----------------------------------------------------------------------------------------------------------------------------- |
-| Idle CPU of each process    | `SystemInfo.getProcessInfo` `cpuTime` for `renderer` and `GPU`, 10 s, once with the composer focused and once with it blurred |
-| Repaint at idle             | `Tracing` with `devtools.timeline` for 3 s: count `Paint`, `Layout`, `UpdateLayoutTree`                                       |
-| Running animations at idle  | `document.getAnimations()` with `playState === "running"`                                                                     |
-| Frame time and long tasks   | `requestAnimationFrame` deltas and a `longtask` `PerformanceObserver` while you scroll and type                               |
-| Re-renders for one keypress | A `__REACT_DEVTOOLS_GLOBAL_HOOK__` stub in `addInitScript` that counts commits and rendered `Glass` fibers                    |
-| Heap                        | `HeapProfiler.collectGarbage` two times, then `Performance.getMetrics` `JSHeapUsedSize`                                       |
-| Glass filter leak           | Count `filter[id^="glisse-backdrop-"]` after 12 window resizes                                                                |
-
-The last check (Carbonfox Drafting against Carbonfox Drafting Glass, Apple M3 Pro, 60 Hz display, dev build) found:
-
-| Measure                                       | Drafting          | Drafting Glass    |
-| --------------------------------------------- | ----------------- | ----------------- |
-| Idle, composer blurred: renderer / GPU        | 0.1–0.3% / 0–0.2% | 0.1–0.3% / 0–0.2% |
-| Idle, composer focused: renderer / GPU        | 2.8–7.9% / 11%    | 9.1–14.3% / 17%   |
-| Paints in 3 s of idle                         | 0                 | 0                 |
-| Glass renders and `--lg-*` writes for 38 keys | 0 / 0             | 0 / 0             |
-| Heap after the flow                           | 146.0 MB          | 146.6 MB          |
-| Glass filters after 12 resizes                | 0                 | 2                 |
-
-The focused row above was measured before the caret change below.
-
-To measure style recalculation, such as a slow `:has()` selector, you can use headless Chrome. This work runs on the CPU, so SwiftShader does not change the result. Load the built CSS from `vp build --outDir <folder outside the repo>` in Playwright with `channel: "chrome"`. Add enough nodes to the page to match the elements in the selector. Then time `el.append(document.createElement("span"))` followed by `document.body.offsetHeight`. Compare the CSS with the rule and the CSS without the rule.
-
-Each change to the caret opacity draws the composer blur or Glisse filter under the caret again. Incipit samples its caret fade at 30 fps (`CaretInterval` in Incipit `internal/ui/motion/caret.go`). The caret fade (`BLINK_KEYFRAMES` in `apps/web/src/composer-smooth-caret.ts`) uses the same curve and the same 30 fps steps. The fade before this change drew a new frame at each display refresh.
-
-The last caret check (Apple M3 Pro, 120 Hz built-in display, composer focused, order new, old, old, new):
-
-| Measure                         | Drafting, old fade | Drafting, 30 fps fade | Drafting Glass, old fade | Drafting Glass, 30 fps fade |
-| ------------------------------- | ------------------ | --------------------- | ------------------------ | --------------------------- |
-| Frames drawn in 3 s             | 360                | 90–97                 | 359–361                  | 90–96                       |
-| Renderer CPU                    | 13.3–21.1%         | 11.6–17.2%            | 37.2–48.4%               | 15.7–22%                    |
-| GPU process CPU                 | 31.4–41.9%         | 13–14.7%              | 40.6–46.7%               | 13.1–15.4%                  |
-| Composer blurred: renderer, GPU | Not measured       | 0.1%, 0.1%            | Not measured             | 0.2%, 0%                    |
+1. Start `vp run dev`. Copy the themes to test from `~/.t3/userdata/themes/` to `~/.t3/dev/themes/`. Do not start a server against `~/.t3/userdata`.
+2. Outside the repo, make a small Electron app that sets `remote-debugging-port` `9333` and opens one `BrowserWindow` with `backgroundThrottling: false` on the display with the highest refresh rate.
+3. Start it with the repo Electron binary and `env -u ELECTRON_RUN_AS_NODE`. Pi and T3 set that variable, and Electron then runs as Node.
+4. Connect with `chromium.connectOverCDP` from `scripts/node_modules/playwright-core`. Make sure `SystemInfo.getInfo` shows a hardware GPU and `gpu_compositing: enabled`.
+5. Compare the two themes in the same build, in the order A B B A. Measure `SystemInfo.getProcessInfo` CPU for the renderer and GPU, idle paints with `Tracing`, and running animations.
 
 ## Keybinding SchemaError from another build
 
-All T3 Code builds on this machine use the same file, `~/.t3/userdata/keybindings.json`. This includes T3 Code (Beta), T3 Code (Nightly), and builds from other branches or repos, such as `local/redesign` or `maria-redesign`. At startup, each build adds its default keys to this file. If a build adds a command that T3 Code (Beta) does not know, Beta shows this error when it opens:
-
-```
-SchemaError: Expected "workspace.focusNext" | ... at ["command"] Expected a string matching template literal parts at ["command"]
-```
-
-Beta still opens. It ignores each bad entry, so those keys do not work. A `vp run dev` server uses `~/.t3/dev/keybindings.json`, and the same error can occur there.
-
-On 2026-12-14, a `local/redesign` build added 49 entries for `layout.*`, `tab.*`, and `pullRequests.toggle`. Upstream `main` and this branch do not have these commands. The backup from before the fix is `~/.t3/userdata/keybindings.json.bak-redesign-20261214230844`.
-
-The error also occurs if upstream removes or renames a command that is in the file. It also occurs if a `sync` removes a local command (`composer.focus`, `thread.firstWorking`, `diff.latestTurn`).
-
-To fix the error:
-
-1. Make a backup:
-
-   ```bash
-   cp ~/.t3/userdata/keybindings.json ~/.t3/userdata/keybindings.json.bak-$(date +%Y%m%d%H%M%S)
-   ```
-
-2. Find the commands that this branch does not know. Run this from the repo root:
-
-   ```bash
-   node -e 'for(const e of JSON.parse(require("fs").readFileSync(process.env.HOME+"/.t3/userdata/keybindings.json","utf8")))console.log(e.command)' | sort -u | while read c; do rg -q "\"$c\"" packages/contracts/src/keybindings.ts || echo "$c"; done
-   ```
-
-   A `script.<id>.run` command is valid, but this check shows it. Keep these commands.
-
-3. Remove the entries for these commands from the file. Keep all the other entries. Then quit Beta and open it again.
-
-To prevent the error, do not open a build from another branch with your real data in `~/.t3/userdata`. If you open one, it adds its entries again.
-
-## When upstream has the local fixes
-
-The quit error fix is in upstream `main` as [#33620](https://github.com/pingdotgg/t3code/pull/33620). This branch uses upstream's version.
-
-The focus fix from [#28191](https://github.com/pingdotgg/t3code/pull/28191) is in upstream `main` as [#33525](https://github.com/pingdotgg/t3code/pull/33525). This branch uses upstream's version.
-
-The composer ligature fix is in upstream `main` (`.composer-tiptap.ProseMirror` in `apps/web/src/index.css`). This branch uses upstream's version.
-
-The Pi idle stop after 30 minutes is in upstream `main` as [#50837](https://github.com/pingdotgg/t3code/pull/50837) (`idleTimeoutMs: PI_IDLE_CACHE_WARMING_MS` in `packages/provider-pi/src/server/adapter.ts`). This branch uses upstream's version, so Pi has `canResumeAfterRestart: true` again.
-
-Run `scripts/local-fork.sh upstream-status`. For each `REMOVE` line, remove that local change. If no local fix is left, build from `upstream/main` with the same steps.
-
-## Manual steps
-
-These are the steps that the script does. Use them when the script fails, or to see what it does.
-
-### Get upstream updates
-
-1. Merge upstream:
-   ```sh
-   cd ~/Documents/Github/personal/t3code
-   git switch local/pr-28191
-   git fetch upstream
-   git merge upstream/main
-   ```
-2. If there is a conflict, fix the files, then `git add <file>` and `git commit`.
-   If `apps/desktop/package.json` conflicts on `electron`, keep the higher version. Do not go below `45.2.3`. Keep `node-abi` new enough to know that Electron version, or the build fails with `Could not detect abi`.
-   If `pnpm-lock.yaml` conflicts, take upstream's file (`git checkout --theirs pnpm-lock.yaml`), run `vp i` to put the local Electron and `node-abi` versions back, then `git add pnpm-lock.yaml`.
-3. Install dependencies: `vp i`
-4. Optional check:
-   ```sh
-   cd apps/web
-   vp run typecheck
-   vp test run src/lib/workspaceFocus.browser.test.ts src/components/ChatView.logic.browser.test.ts \
-     src/components/ChatView.composerFocus.browser.test.tsx src/components/Sidebar.logic.test.ts \
-     src/components/settings/KeybindingsSettings.logic.test.ts src/rightPanelStore.test.ts
-   cd ../..
-   ```
-5. Push the branch, then move `origin/main` to `upstream/main`:
-   ```sh
-   git push
-   git push origin upstream/main:main
-   ```
-   The second push keeps upstream changes out of [PR #1](https://github.com/shebbar93/T3-Clone/pull/1), so the PR shows only local changes. It must be a fast-forward. Do not add commits to `origin/main`.
-
-### Build and install the app
-
-The DMG target fails on this machine (`hdiutil: couldn't unmount ... Resource busy`). Use the zip target.
-
-The build uses the working tree, so uncommitted files go into the app. Run `git status` first.
-
-Stop `vp run dev:desktop` before you build. Its watcher (`scripts/dev-electron.mjs`) restarts the dev Electron app each time the build writes `apps/desktop/dist-electron`. The dev app then shows "This T3 home is unavailable", because the `vp run dev` server already owns the repo's `.t3`. The watcher can stay after its terminal closes. To find it:
-
-```sh
-ps -axo pid,ppid,command | grep '[d]ev-electron.mjs'
-lsof -a -p <pid> -d cwd
-```
-
-If the cwd is `apps/desktop` in this repo, stop it with `kill <pid>`.
-
-1. Build:
-   ```sh
-   rm -f release/T3-Code-*-arm64.zip release/T3-Code-*-arm64.zip.blockmap
-   node scripts/build-desktop-artifact.ts --platform mac --target zip --arch arm64
-   ```
-   The first line removes old zips. Upstream changes the version in the file name, and the install step accepts only one zip.
-2. Quit the app, then install:
-   ```sh
-   rm -rf /tmp/t3zip
-   ditto -x -k release/T3-Code-*-arm64.zip /tmp/t3zip
-   rm -rf "$HOME/Applications/T3 Code (Beta).app"
-   ditto "/tmp/t3zip/T3 Code (Beta).app" "$HOME/Applications/T3 Code (Beta).app"
-   codesign --force --deep -s "T3 Local Signing" "$HOME/Applications/T3 Code (Beta).app"
-   rm -rf /tmp/t3zip
-   ```
-3. Check the installed app:
-   ```sh
-   APP="$HOME/Applications/T3 Code (Beta).app"
-   /usr/libexec/PlistBuddy -c "Print :CFBundleShortVersionString" "$APP/Contents/Info.plist"
-   /usr/libexec/PlistBuddy -c "Print :CFBundleVersion" "$APP/Contents/Frameworks/Electron Framework.framework/Resources/Info.plist"
-   ```
-   The first line is the app version from `apps/desktop/package.json`. The second line must be `45.2.3` or higher.
-4. Run `scripts/local-fork.sh themes --apply`.
-5. Open the app and check the [Videorc look](#videorc-look) table.
-
-`/Applications` needs admin rights, so the app goes to `~/Applications`.
-
-### Check upstream for the local fixes
-
-To check the other fixes:
-
-```sh
-git show upstream/main:apps/desktop/package.json | grep '"electron"'
-git show upstream/main:apps/web/src/index.css | grep -n 'caret-shape'
-```
-
-If upstream has Electron 45 or later, remove the local Electron and `node-abi` change.
-
-After each merge, make sure that no `:root:has()` rule came back:
-
-```sh
-rg -n ':root:(is\(|has\()[^{]*:has\(' apps/web/src/index.css
-```
-
-The command must show nothing. If it shows the `audio:playing` rule, remove the `:has()` part again. See the minimap audio wave row.
-
-After each merge, make sure that the Pele diagram look is still there:
-
-```sh
-rg -c 'pele-radius' apps/web/src/index.css apps/web/src/components/chat/MermaidDiagram.tsx apps/mobile/src/native/MermaidCodeBlock.tsx
-```
-
-The command must show each of the three files. If a file is missing, put back its part of the [Pele diagram look](#local-fork-notes) row.
-
-If upstream sets `caret-shape` on `.composer-tiptap`, remove the `caret-shape` rule from `local-fork/videorc-theme.css`, then run `scripts/local-fork.sh themes --apply`.
-If no local fix is left, build from `upstream/main` with the same steps.
+All T3 Code builds on this machine share `~/.t3/userdata/keybindings.json`. A build from another branch adds commands that Beta does not know, and Beta shows `SchemaError: Expected "..." at ["command"]` at startup. Run `scripts/local-fork.sh keybindings` to list the unknown commands. Back up the file, remove those entries, then open Beta again. To prevent it, do not open a build from another branch with `~/.t3/userdata`.

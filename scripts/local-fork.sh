@@ -10,7 +10,7 @@ MIN_NODE_ABI="4.40.0"
 CERT="T3 Local Signing"
 APP="$HOME/Applications/T3 Code (Beta).app"
 
-die() { echo "error: $*" >&2; echo "Manual steps: LOCAL_FORK.md, section \"Manual steps\"" >&2; exit 1; }
+die() { echo "error: $*" >&2; exit 1; }
 ok() { echo "ok: $*"; }
 step() { echo "==> $*"; }
 
@@ -134,11 +134,13 @@ cmd_sync() {
 
   need_clean_tree
   cmd_selectors
+  cmd_guards
   cmd_themes
   ok "sync done. Next: $0 check, then $0 push"
 }
 
 cmd_check() {
+  cmd_guards
   step "typecheck and focused tests in apps/web"
   vp run check apps/web
   (
@@ -273,6 +275,39 @@ cmd_selectors() {
   [ "$failed" = 0 ] || die "Selectors are missing. Update local-fork/videorc-theme.css, local-fork/drafting.css, or local-fork/rune-elevation.css, then run: $0 themes --apply"
 }
 
+cmd_guards() {
+  local failed=0 file
+  if rg -n ':root:(is\(|has\()[^{]*:has\(' apps/web/src/index.css >&2; then
+    echo "BACK: :root:has() rule in apps/web/src/index.css. Remove the :has() part. See the minimap audio wave row in LOCAL_FORK.md" >&2
+    failed=1
+  else
+    ok "no :root:has() rule"
+  fi
+  for file in apps/web/src/index.css apps/web/src/components/chat/MermaidDiagram.tsx apps/mobile/src/native/MermaidCodeBlock.tsx; do
+    if rg -q 'pele-radius' "$file"; then
+      ok "Pele look in $file"
+    else
+      echo "MISSING: Pele look in $file. Put back its part from commits 309ad68ac4 and e1d0ad67b8" >&2
+      failed=1
+    fi
+  done
+  [ "$failed" = 0 ] || die "local changes are missing after the merge"
+}
+
+cmd_keybindings() {
+  local file="${1:-$HOME/.t3/userdata/keybindings.json}" unknown
+  [ -f "$file" ] || die "$file not found"
+  unknown="$(node -e 'for (const e of JSON.parse(require("fs").readFileSync(process.argv[1], "utf8"))) console.log(e.command)' "$file" \
+    | sort -u | grep -v '^script\..*\.run$' \
+    | while read -r c; do rg -qF "\"$c\"" packages/contracts/src/keybindings.ts || echo "$c"; done)"
+  if [ -z "$unknown" ]; then
+    ok "all commands in $file are known"
+  else
+    printf 'UNKNOWN: %s\n' $unknown
+    die "back up $file, remove the entries for these commands, then open the app again"
+  fi
+}
+
 cmd_themes() {
   command -v bun >/dev/null || die "bun not found. Install: curl -fsSL https://bun.sh/install | bash"
   local mode=plan rc=0
@@ -307,11 +342,13 @@ usage() {
 Usage: $0 <command>
 
   sync [--continue]       Merge upstream/main, keep local pins, run vp i, check Videorc selectors and themes
-  check                   Typecheck and focused tests in apps/web
+  check                   Local change guards, typecheck, and focused tests in apps/web
   push                    Push $BRANCH, fast-forward origin/main to upstream/main
   build [--allow-dirty]   Build the zip, install to $APP, sign, verify
   verify                  Verify the installed app
   selectors               Check that Videorc selectors still exist in apps/web/src
+  guards                  Check that merged upstream code did not undo local fixes
+  keybindings [file]      List commands in keybindings.json that this branch does not know (read only)
   upstream-status         Show which local changes upstream now has
   themes [--apply]        Show, or publish, the Videorc environment themes in ~/.t3/userdata/themes
 EOF
@@ -324,6 +361,8 @@ case "${1:-}" in
   build) shift; cmd_build "$@" ;;
   verify) cmd_verify ;;
   selectors) cmd_selectors ;;
+  guards) cmd_guards ;;
+  keybindings) shift; cmd_keybindings "$@" ;;
   upstream-status) cmd_upstream_status ;;
   themes) shift; cmd_themes "$@" ;;
   *) usage; exit 1 ;;
