@@ -1,10 +1,5 @@
 import { useGT } from "gt-react";
 import { Dialog, DialogHeader, DialogPopup, DialogTitle } from "~/components/ui/dialog";
-import { audiblePlaybackEvents, setMediaAudible } from "~/lib/documentActivity";
-
-const releaseAudible = (audio: HTMLAudioElement | null) => {
-  if (audio) return () => setMediaAudible(audio, false);
-};
 
 const localBlob = (src: string | null) => (src?.startsWith("blob:") ? src : undefined);
 
@@ -66,8 +61,6 @@ export function EpubMediaDialog(props: {
             </video>
           ) : (
             <audio
-              {...audiblePlaybackEvents}
-              ref={releaseAudible}
               aria-label={title}
               className="w-full"
               controls

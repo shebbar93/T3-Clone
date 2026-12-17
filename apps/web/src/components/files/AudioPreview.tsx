@@ -4,7 +4,6 @@ import { createContext, useContext, useRef, useState } from "react";
 import { audioMimeTypeFromExtension } from "@t3tools/shared/mediaPreview";
 
 import { useStableCallback } from "~/hooks/useStableCallback";
-import { audiblePlaybackEvents, setMediaAudible } from "~/lib/documentActivity";
 import { ContextChip, ContextChipAction, ContextChipLabel } from "../ContextChip";
 import { middleTruncateAttachmentName } from "../composerInlineChip";
 import { cn } from "~/lib/utils";
@@ -73,7 +72,6 @@ function StandardAudioPreview(props: AudioPreviewProps) {
   return (
     <div className="flex min-h-0 flex-1 items-center justify-center p-6">
       <audio
-        {...audiblePlaybackEvents}
         ref={audioRef}
         controls
         preload="metadata"
@@ -101,7 +99,6 @@ function StandardAudioPreview(props: AudioPreviewProps) {
 function cancelDetachedAudio(audio: HTMLAudioElement) {
   queueMicrotask(() => {
     if (audio.isConnected) return;
-    setMediaAudible(audio, false);
     audio.removeAttribute("src");
     audio.load();
   });
@@ -149,7 +146,6 @@ function AudioChip(props: AudioPreviewProps) {
   const player =
     props.src && !props.failed ? (
       <audio
-        {...audiblePlaybackEvents}
         ref={audioRef}
         hidden
         preload="metadata"

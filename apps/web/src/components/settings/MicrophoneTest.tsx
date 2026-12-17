@@ -6,7 +6,6 @@ import { T, useGT, useMessages } from "gt-react";
 import { useEffect, useRef, useState } from "react";
 
 import { useStableCallback } from "~/hooks/useStableCallback";
-import { audiblePlaybackEvents, setMediaAudible } from "~/lib/documentActivity";
 import { requestMicrophone } from "../../speech/requestMicrophone";
 import workletUrl from "../../speech/pcmWorklet.ts?worker&url";
 import { VoiceWaveform } from "../chat/VoiceInputPill";
@@ -284,10 +283,6 @@ export function MicrophoneTest({
 function MicrophonePlayback({ src, duration }: { src: string; duration: number }) {
   const gt = useGT();
   const audio = useRef<HTMLAudioElement>(null);
-  const audioRef = useStableCallback((player: HTMLAudioElement | null) => {
-    audio.current = player;
-    if (player) return () => setMediaAudible(player, false);
-  });
   const [playing, setPlaying] = useState(false);
   const [position, setPosition] = useState(0);
   const [failed, setFailed] = useState(false);
@@ -312,8 +307,7 @@ function MicrophonePlayback({ src, duration }: { src: string; duration: number }
   return (
     <>
       <audio
-        {...audiblePlaybackEvents}
-        ref={audioRef}
+        ref={audio}
         src={src}
         preload="metadata"
         onPlay={() => setPlaying(true)}

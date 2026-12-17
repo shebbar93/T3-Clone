@@ -2,7 +2,6 @@ import { useGT } from "gt-react";
 import { HeadphonesIcon, PauseIcon } from "lucide-react";
 import { useEffect, useEffectEvent, useRef, useState, type RefObject } from "react";
 import { Button } from "~/components/ui/button";
-import { audiblePlaybackEvents, setMediaAudible } from "~/lib/documentActivity";
 import type { EpubNarrationCue } from "./officePreviewProtocol";
 
 export function EpubNarration(props: {
@@ -114,7 +113,6 @@ export function EpubNarration(props: {
       player.removeEventListener("playing", start);
       player.removeEventListener("pause", stop);
       player.pause();
-      setMediaAudible(player, false);
       highlight.current?.classList.remove("t3-epub-narration-active");
     };
   }, []);
@@ -141,7 +139,6 @@ export function EpubNarration(props: {
         </span>
       ) : null}
       <audio
-        {...audiblePlaybackEvents}
         ref={audio}
         preload="none"
         onTimeUpdate={synchronize}

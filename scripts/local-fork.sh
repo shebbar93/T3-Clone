@@ -309,7 +309,7 @@ cmd_selectors() {
 cmd_guards() {
   local failed=0 file
   if rg -n ':root:(is\(|has\()[^{]*:has\(' apps/web/src/index.css >&2; then
-    echo "BACK: :root:has() rule in apps/web/src/index.css. Remove the :has() part. See the minimap audio wave row in LOCAL_FORK.md" >&2
+    echo "BACK: :root:has() rule in apps/web/src/index.css. Remove the :has() part. See the :has() row in LOCAL_FORK.md" >&2
     failed=1
   else
     ok "no :root:has() rule"
