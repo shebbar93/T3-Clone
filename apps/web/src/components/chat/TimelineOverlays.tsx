@@ -2,6 +2,8 @@ import { T } from "gt-react";
 import { ChevronDownIcon, PaperclipIcon } from "lucide-react";
 
 import { Button } from "../ui/button";
+import { GlassLayer } from "./GlassLayer";
+import { useGlassTheme } from "./useGlassTheme";
 
 export function WorkspaceFileDropOverlay() {
   return (
@@ -29,28 +31,32 @@ export function ScrollToEndButton(props: {
   readonly summary: string | null;
   readonly onScrollToEnd: () => void;
 }) {
+  const glass = useGlassTheme();
   return (
     <div
       className="chat-scroll-to-bottom pointer-events-none absolute z-30 flex justify-center py-1.5"
       style={{ bottom: props.bottom }}
     >
-      <Button
-        data-scroll-to-end="true"
-        onPointerDown={(event) => event.preventDefault()}
-        onClick={props.onScrollToEnd}
-        className="pointer-events-auto"
-        size="xs"
-        variant="glass"
-      >
-        <ChevronDownIcon className="size-3.5" />
-        <T>Scroll to end</T>
-        {props.summary === null ? null : (
-          <span className="text-muted-foreground">
-            <span aria-hidden>· </span>
-            {props.summary}
-          </span>
-        )}
-      </Button>
+      <div className="relative isolate flex rounded-full">
+        {glass ? <GlassLayer slot="scroll-to-end-glass" /> : null}
+        <Button
+          data-scroll-to-end="true"
+          onPointerDown={(event) => event.preventDefault()}
+          onClick={props.onScrollToEnd}
+          className="pointer-events-auto"
+          size="xs"
+          variant="glass"
+        >
+          <ChevronDownIcon className="size-3.5" />
+          <T>Scroll to end</T>
+          {props.summary === null ? null : (
+            <span className="text-muted-foreground">
+              <span aria-hidden>· </span>
+              {props.summary}
+            </span>
+          )}
+        </Button>
+      </div>
     </div>
   );
 }

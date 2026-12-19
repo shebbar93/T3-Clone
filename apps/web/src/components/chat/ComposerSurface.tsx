@@ -1,6 +1,8 @@
 import type { ComponentProps } from "react";
 
 import { cn } from "~/lib/utils";
+import { GlassLayer } from "./GlassLayer";
+import { useGlassTheme } from "./useGlassTheme";
 
 function Shell({
   contextRow = false,
@@ -33,7 +35,8 @@ function Shell({
 const outlineClasses =
   "after:pointer-events-none after:absolute after:inset-0 after:rounded-[inherit] after:border after:border-(--chat-composer-contrast-outline) dark:after:inset-shadow-2xs dark:after:inset-shadow-(color:--chat-composer-highlight)";
 
-function Host({ className, ...props }: ComponentProps<"div">) {
+function Host({ className, children, ...props }: ComponentProps<"div">) {
+  const glass = useGlassTheme();
   return (
     <div
       data-slot="composer-host"
@@ -45,7 +48,10 @@ function Host({ className, ...props }: ComponentProps<"div">) {
         className,
       )}
       {...props}
-    />
+    >
+      {glass ? <GlassLayer slot="composer-glass" /> : null}
+      {children}
+    </div>
   );
 }
 
@@ -57,7 +63,7 @@ export function composerMainSurfaceClassName(className?: string) {
     "group-has-data-[composer-banner-surface=attached]/composer-surface:bg-(--chat-composer-glass-surface)/(--glass-opacity) group-has-data-[composer-banner-surface=attached]/composer-surface:glass-backdrop",
     "group-has-data-[composer-banner-surface=attached]/composer-surface:shadow-composer dark:group-has-data-[composer-banner-surface=attached]/composer-surface:shadow-none",
     "not-supports-[((backdrop-filter:blur(1px))_or_(-webkit-backdrop-filter:blur(1px)))]:group-has-data-[composer-banner-surface=attached]/composer-surface:bg-(--chat-composer-glass-surface)",
-    "group-has-data-[composer-banner-surface=attached]/composer-surface:**:data-[chat-composer-mobile-collapsed=true]:min-h-[calc(1rem+1px)]",
+    "[:where([class~='group/composer-surface']):has([data-composer-banner-surface=attached])_&_[data-chat-composer-mobile-collapsed=true]]:min-h-[calc(1rem+1px)]",
     className,
   );
 }

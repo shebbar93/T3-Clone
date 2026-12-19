@@ -1,0 +1,6 @@
+.dark {
+  --dg-glass: color-mix(in srgb, var(--stillwater-canvas-raised) 72%, transparent);
+}
+:root:not(.dark) {
+  --dg-glass: rgb(235 228 216 / 0.72);
+}
