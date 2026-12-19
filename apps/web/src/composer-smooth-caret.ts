@@ -3,7 +3,7 @@ import type { Node as ProseMirrorNode } from "@tiptap/pm/model";
 import { Plugin, PluginKey, TextSelection } from "@tiptap/pm/state";
 import type { EditorView } from "@tiptap/pm/view";
 
-import { caretLineDirection } from "~/composer-text-direction";
+import { caretLineDirection } from "@t3tools/client-runtime/composer-editor/text-direction";
 import { observeResize } from "~/lib/observeResize";
 import "./composer-smooth-caret.css";
 
