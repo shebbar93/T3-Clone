@@ -70,6 +70,12 @@ describe("GhosttyTerminalSurface visibility", () => {
     const frames = new Map<number, FrameRequestCallback>();
     const resizeTargets = new Map<(entries: { target: Element }[]) => void, Set<Element>>();
     const paint = vi.fn((_operation: string, _args: ReadonlyArray<unknown>) => {});
+    const layout = { dirty: false, forced: 0 };
+    const readLayout = <T>(value: T) => {
+      if (layout.dirty) layout.forced += 1;
+      layout.dirty = false;
+      return value;
+    };
     let frameId = 0;
     const requestFrame = vi.fn((callback: FrameRequestCallback) => {
       frames.set(++frameId, callback);
@@ -77,17 +83,58 @@ describe("GhosttyTerminalSurface visibility", () => {
     });
 
     class TerminalTestElement extends EventTarget {
-      style: Record<string, string> = {};
+      style = new Proxy<Record<string, string>>(
+        {},
+        {
+          set(target, property: string, value: string) {
+            layout.dirty = true;
+            target[property] = value;
+            return true;
+          },
+        },
+      );
       parentElement: TerminalTestElement | null = null;
-      clientWidth = 168;
-      clientHeight = 104;
       width = 300;
       height = 150;
       value = "";
+      selectionStart = 0;
+      selectionEnd = 0;
+      className = "";
+      id = "";
       children: TerminalTestElement[] = [];
+      readonly attributes = new Map<string, string>();
       private readonly captures = new Set<number>();
+      private text = "";
+      private isHidden = false;
 
-      setAttribute() {}
+      get clientWidth() {
+        return readLayout(168);
+      }
+      get clientHeight() {
+        return readLayout(104);
+      }
+      get textContent() {
+        return this.text;
+      }
+      set textContent(text: string) {
+        layout.dirty = true;
+        this.text = text;
+      }
+      get hidden() {
+        return this.isHidden;
+      }
+      set hidden(hidden: boolean) {
+        layout.dirty = true;
+        this.isHidden = hidden;
+      }
+      setAttribute(name: string, value: string) {
+        layout.dirty = true;
+        this.attributes.set(name, value);
+      }
+      setSelectionRange(start: number, end: number) {
+        this.selectionStart = start;
+        this.selectionEnd = end;
+      }
       append(...children: TerminalTestElement[]) {
         for (const child of children) child.parentElement = this;
       }
@@ -118,10 +165,11 @@ describe("GhosttyTerminalSurface visibility", () => {
         this.captures.delete(pointerId);
       }
       getBoundingClientRect() {
-        return { left: 0, top: 0, right: 168, bottom: 104, width: 168, height: 104 };
+        return readLayout({ left: 0, top: 0, right: 168, bottom: 104, width: 168, height: 104 });
       }
     }
 
+    const elements: TerminalTestElement[] = [];
     const canvas = new TerminalTestElement();
     const mount = new TerminalTestElement();
     const context = {
@@ -145,7 +193,12 @@ describe("GhosttyTerminalSurface visibility", () => {
     };
     const fakeDocument = {
       activeElement: null as TerminalTestElement | null,
-      createElement: (tag: string) => (tag === "canvas" ? canvas : new TerminalTestElement()),
+      createElement: (tag: string) => {
+        if (tag === "canvas") return canvas;
+        const element = new TerminalTestElement();
+        elements.push(element);
+        return element;
+      },
       fonts: Object.assign(new EventTarget(), { load: async () => [], add() {} }),
       get defaultView() {
         return window;
@@ -199,6 +252,8 @@ describe("GhosttyTerminalSurface visibility", () => {
       requestFrame,
       snapshot,
       onData,
+      layout,
+      elements,
       get renderedSnapshot() {
         const result = snapshot.mock.results.at(-1);
         if (result?.type !== "return") throw new Error("No terminal snapshot was rendered");
@@ -207,6 +262,8 @@ describe("GhosttyTerminalSurface visibility", () => {
       flushFrame() {
         const queued = [...frames.values()];
         frames.clear();
+        // The browser lays out between frames, so a frame starts clean.
+        layout.dirty = false;
         for (const callback of queued) callback(0);
       },
       resize() {
@@ -529,6 +586,25 @@ describe("GhosttyTerminalSurface visibility", () => {
     surface.write("\r\nrow 10\r\nrow 11");
     harness.pointer("pointermove", 53, 1, {}, 0, 50);
     expect(surface.getSelection()).toBe("row 6\nrow 7\nrow 8");
+  });
+
+  // The harness grid is 20 columns of 8px by 6 rows of 16px inside 4px of padding.
+  const hoverCell = (harness: ReturnType<typeof createHarness>, column: number, row = 0) =>
+    harness.pointer("pointermove", 9 + column * 8, 0, {}, 0, 9 + row * 16);
+
+  it("paints streamed output under a hovered pointer without forcing layout", async () => {
+    const harness = createHarness();
+    const surface = await harness.create();
+    surface.write("build output\r\n".repeat(30));
+    harness.flushFrame();
+    hoverCell(harness, 3, 2);
+    harness.flushFrame();
+    harness.layout.forced = 0;
+    for (let frame = 1; frame <= 10; frame += 1) {
+      surface.write(`test ${frame} passed\r\n`);
+      harness.flushFrame();
+    }
+    expect(harness.layout.forced, "forced layouts across 10 streamed frames").toBe(0);
   });
 
   it("scrolls when the wheel turns over the scrollbar", async () => {
