@@ -117,7 +117,13 @@ After a merge, check these in a Drafting theme:
 
 "Carbonfox Drafting Glass" and "Stillwater Drafting Glass" are CSS only. `themes --apply` publishes `<id>-glass.json` for each `local-fork/themes/environment/<id>-glass.css`, with `local-fork/glass.css` added after `<id>.css`. `glass.css` turns off the stock blur layer on the composer (`::before`) and blurs the composer host, the attached banners, and the input area itself, with `--dg-glass` as the tint.
 
-The themes once bent the reply text at the composer rim with the [Glisse](https://github.com/0kzh/glisse) library, a patch to it, and four mount points in app code. That was removed because the look was close to the blur alone. To bring it back, revert the commit that removed it (`git log --grep "remove Glisse"`).
+The themes once bent the reply text at the composer rim with the [Glisse](https://github.com/0kzh/glisse) library (`glisse@1.0.0`), a patch to it, and four mount points in app code. That was removed because the look was close to the blur alone. The patch raised the glass size limit, drew one displacement ray, and fixed a filter leak. The Glisse glass layers were `GlassLayer.tsx` and `useGlassTheme.ts`, mounted in `ComposerSurface.tsx`, `ChatComposer.tsx`, `ComposerBanner.tsx`, and `TimelineOverlays.tsx`.
+
+To bring it back:
+
+1. Run `git revert $(git log --format=%h --grep "remove Glisse")`. This restores the code, the patch, the `glisse` pins in `pnpm-workspace.yaml` and `scripts/local-fork.sh`, the lockfile, and the old `glass.css`. If it conflicts after a `sync`, take the old files from that commit with `git show <hash>^:<path>`.
+2. Run `vp i`, then `scripts/local-fork.sh build`.
+3. Run `scripts/local-fork.sh themes --apply`.
 
 After a merge, check these in a Glass theme:
 
