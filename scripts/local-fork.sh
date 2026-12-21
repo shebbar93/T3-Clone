@@ -287,19 +287,39 @@ cmd_selectors() {
   [ "$failed" = 0 ] || die "Selectors are missing. Update local-fork/videorc-theme.css, local-fork/drafting.css, or local-fork/rune-elevation.css, then run: $0 themes --apply"
 }
 
+slow_has_css() {
+  perl -0777 -ne '
+    s{/\*.*?\*/}{ (my $c = $&) =~ tr/\n//cd; $c }gse;
+    while (/:has(\((?:[^()]++|(?1))*\))[^{};,(]*?\*(?!=)/g) {
+      my $line = 1 + (substr($_, 0, $-[0]) =~ tr/\n//);
+      (my $hit = $&) =~ s/\s+/ /g;
+      print "$ARGV:$line: $hit\n";
+      $found = 1;
+    }
+    END { exit($found ? 0 : 1) }
+  ' "$@"
+}
+
 cmd_guards() {
-  local failed=0 file
-  if rg -n ':root:(is\(|has\()[^{]*:has\(' apps/web/src/index.css >&2; then
-    echo "BACK: :root:has() rule in apps/web/src/index.css. Remove the :has() part. See the :has() row in LOCAL_FORK.md" >&2
+  local failed=0 file css_files
+  css_files="$(rg --files -g '*.css' -g '*.generated.ts' apps/web/src apps/desktop/src local-fork)"
+  if rg -n -U ':root:(is\(|has\()[^{]*:has\(' $css_files >&2; then
+    echo "BACK: :root:has() rule. Remove the :has() part. See the :has() row in LOCAL_FORK.md" >&2
     failed=1
   else
-    ok "no :root:has() rule"
+    ok "no :root:has() rule in web, desktop, or local-fork CSS"
   fi
-  if rg -n -P -g '!*.test.*' "$SLOW_HAS_VARIANT" apps/web/src >&2; then
+  if slow_has_css $css_files >&2; then
+    echo "BACK: * on the right of a :has() in CSS. Use a class or attribute in place of *. See the :has() row in LOCAL_FORK.md" >&2
+    failed=1
+  else
+    ok "no * on the right of a :has() in web, desktop, or local-fork CSS"
+  fi
+  if rg -n -P -g '!*.test.*' -g '!*.generated.ts' "$SLOW_HAS_VARIANT" apps/web/src apps/desktop/src >&2; then
     echo "BACK: slow :has() Tailwind variant. Use [&:has(b)_.c]: or [:where(.g):has(b)_&_.c]:. See the :has() row in LOCAL_FORK.md" >&2
     failed=1
   else
-    ok "no slow :has() Tailwind variant"
+    ok "no slow :has() Tailwind variant in web or desktop"
   fi
   for file in apps/web/src/index.css apps/web/src/components/chat/MermaidDiagram.tsx apps/mobile/src/native/MermaidCodeBlock.tsx; do
     if rg -q 'pele-radius' "$file"; then
