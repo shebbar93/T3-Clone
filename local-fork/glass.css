@@ -16,12 +16,12 @@
   -webkit-backdrop-filter: none !important;
   backdrop-filter: none !important;
 }
-[data-slot="composer-host"]:not(:has(> [data-composer-banner-surface="attached"])) {
+[data-slot="composer-host"]:not(:has([data-composer-banner-surface="attached"])) {
   background: var(--dg-glass) !important;
   -webkit-backdrop-filter: blur(var(--dg-blur)) saturate(1.5) !important;
   backdrop-filter: blur(var(--dg-blur)) saturate(1.5) !important;
 }
-:root:root:root [data-slot="composer-host"]:not(:has(> [data-composer-banner-surface="attached"])) {
+:root:root:root [data-slot="composer-host"]:not(:has([data-composer-banner-surface="attached"])) {
   box-shadow: var(--dg-rim), var(--qs-drop) !important;
 }
 [data-composer-banner-surface="attached"]::before {
