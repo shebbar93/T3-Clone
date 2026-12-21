@@ -208,7 +208,7 @@ export function ThreadDetailsBlocks(props: {
                 key={`tray-${trays.length}`}
                 aria-label={gt`Workspace`}
                 data-workspace-tray
-                className="flex flex-col not-has-[[data-thread-details-block]:not(:empty)]:hidden"
+                className="flex flex-col not-has-[[data-thread-details-block]>*]:hidden"
               >
                 {parts.map((part, partIndex) => {
                   const surface = BLOCK_SURFACES[part[0]!.id];
@@ -222,7 +222,7 @@ export function ThreadDetailsBlocks(props: {
                       data-workspace-rows={!meters || undefined}
                       data-workspace-meters={meters || undefined}
                       className={cn(
-                        "not-has-[[data-thread-details-block]:not(:empty)]:hidden",
+                        "not-has-[[data-thread-details-block]>*]:hidden",
                         meters && "flex flex-col gap-0.5",
                       )}
                     >
