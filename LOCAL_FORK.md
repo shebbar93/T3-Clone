@@ -18,7 +18,7 @@ Branch `local/pr-28191` is upstream `main` plus the local changes below. The gen
 | Electron `45.2.3` (`apps/desktop/package.json`), `node-abi` `4.40.0` (`pnpm-workspace.yaml`)                                                                | Electron 44 draws a typed `->` as `>`. `sync` keeps the pins. `upstream-status` tells when to remove them.                                                                                                                                                                                                                                                                               |
 | Videorc look (`local-fork/`)                                                                                                                                | Published as environment themes. No app code. See [Videorc themes](#videorc-themes).                                                                                                                                                                                                                                                                                                     |
 | pstack-pi setup (`pstack-pi/`, ignored by `vp fmt` and `vp lint` in `vite.config.ts`)                                                                       | Local tooling. No app code. See `pstack-pi/README.md`.                                                                                                                                                                                                                                                                                                                                   |
-| Glass composer (`GlassLayer.tsx`, `useGlassTheme.ts`, `ComposerSurface.tsx`, `ChatComposer.tsx`, `ComposerBanner.tsx`, `TimelineOverlays.tsx`, `glisse`)    | The Drafting Glass themes bend the reply text under the composer. See [Glass theme](#glass-theme).                                                                                                                                                                                                                                                                                       |
+| Glass themes (`local-fork/glass.css`, `local-fork/themes/environment/<id>-glass.css`)                                                                       | The Drafting Glass themes blur the composer and its banners. No app code. See [Glass theme](#glass-theme).                                                                                                                                                                                                                                                                               |
 | Composer focus (`composer.focus` in contracts, `ChatView.tsx`, `KeybindingsSettings.logic.ts`)                                                              | Puts focus in the prompt box. No default key. Cmd+W puts focus in the prompt box when no right panel surface is left.                                                                                                                                                                                                                                                                    |
 | First working thread (`thread.firstWorking` in contracts, `packages/shared/src/keybindings.ts`, `Sidebar.tsx`)                                              | `mod+shift+w` goes to the first thread in the Working section.                                                                                                                                                                                                                                                                                                                           |
 | Latest turn diff (`diff.latestTurn` in contracts, `useRightPanelActions.ts`)                                                                                | Opens Changes on the latest turn. No default key, because `mod+shift+d` is dictation.                                                                                                                                                                                                                                                                                                    |
@@ -115,29 +115,16 @@ After a merge, check these in a Drafting theme:
 
 ## Glass theme
 
-"Carbonfox Drafting Glass" and "Stillwater Drafting Glass" are the only local themes with app code, because theme CSS cannot bend the page. `useGlassTheme.ts` mounts a Glisse `Glass` layer only when `<html data-theme-id>` is in `GLASS_THEME_IDS`. A new Glass theme needs its id there. `themes --apply` publishes `<id>-glass.json` for each `local-fork/themes/environment/<id>-glass.css`, with `local-fork/glass.css` added after `<id>.css`.
+"Carbonfox Drafting Glass" and "Stillwater Drafting Glass" are CSS only. `themes --apply` publishes `<id>-glass.json` for each `local-fork/themes/environment/<id>-glass.css`, with `local-fork/glass.css` added after `<id>.css`. `glass.css` turns off the stock blur layer on the composer (`::before`) and blurs the composer host, the attached banners, and the input area itself, with `--dg-glass` as the tint.
 
-`patches/glisse@1.0.0.patch` is necessary. Without it, the composer shows only blur, with no error. `sync` puts the pin back and `build` stops if it is missing. The patch:
-
-- Raises the glass size limit from 80,000 px² to 400,000 px². The composer is about 82,000 px².
-- Draws one displacement ray when `--lg-glass-dispersion` is `0`. Three rays dropped 120 Hz to about 105 fps.
-- Removes unused backdrop filters and limits the map caches. Glisse leaked one filter for each composer size.
-
-Two rules keep the Scroll to end motion on the compositor:
-
-- Put the entrance `scale` animation on `.chat-scroll-to-bottom`, not on the pill. A finished animation on an element blocks a later `scale` transition on it.
-- Fade with `opacity` only on the glass and the button. An ancestor with `opacity` below 1 stops the glass from bending the page.
+The themes once bent the reply text at the composer rim with the [Glisse](https://github.com/0kzh/glisse) library, a patch to it, and four mount points in app code. That was removed because the look was close to the blur alone. To bring it back, revert the commit that removed it (`git log --grep "remove Glisse"`).
 
 After a merge, check these in a Glass theme:
 
-| Look                                    | Depends on                                                                                   |
-| --------------------------------------- | -------------------------------------------------------------------------------------------- |
-| Reply text bends at the composer rim    | `Host` in `ComposerSurface.tsx`, the `data-theme-id` attribute on `<html>`, the Glisse patch |
-| Scroll to end button is glass, no blur  | `ScrollToEndButton` in `TimelineOverlays.tsx`, `[data-scroll-to-end="true"]`                 |
-| Scroll to end grows when pressed        | `.chat-scroll-to-bottom` > wrapper > glass + button in `TimelineOverlays.tsx`                |
-| No blur layer above the glass           | `[data-slot="composer-host"]`, `[data-slot="composer-shell"]` `::before`                     |
-| No glass rim while the agent works      | Composer button labels `Stop generation`, `Stopping`, `Queue message`, `Steer message`       |
-| Glass on attached banner and input area | `[data-composer-banner-surface="attached"]`, `[data-chat-composer-main-surface]`             |
+| Look                                   | Depends on                                                                       |
+| -------------------------------------- | -------------------------------------------------------------------------------- |
+| Blurred composer, no stock blur layer  | `[data-slot="composer-host"]`, `[data-slot="composer-shell"]` `::before`         |
+| Blur on attached banner and input area | `[data-composer-banner-surface="attached"]`, `[data-chat-composer-main-surface]` |
 
 ## Performance check
 
