@@ -283,6 +283,8 @@ cmd_selectors() {
   selector_check "composer font features reset" 'composer-tiptap.ProseMirror' || failed=1
   selector_check "Drafting select trigger" 'data-slot="select-trigger"' || failed=1
   selector_check "Drafting message bubble" 'data-user-message-bubble' || failed=1
+  selector_check "Drafting wave strips" 'data-slot="composer-wave"' || failed=1
+  selector_check "Drafting wave in the composer" '{composerWave}' || failed=1
   selector_check "Rune input" 'data-slot="input-control"' || failed=1
   [ "$failed" = 0 ] || die "Selectors are missing. Update local-fork/videorc-theme.css, local-fork/drafting.css, or local-fork/rune-elevation.css, then run: $0 themes --apply"
 }
