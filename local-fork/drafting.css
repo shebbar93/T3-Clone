@@ -1,0 +1,374 @@
+:root {
+  --radius: 3px !important;
+  --radius-xl: 3px;
+  --radius-2xl: 3px;
+  --radius-3xl: 3px;
+  --control-radius: 3px;
+  --ob-card-radius: 3px;
+  --ob-sheet-radius: 3px;
+}
+.rounded-xl,
+.rounded-2xl,
+.rounded-3xl {
+  border-radius: 3px;
+}
+[data-slot="button"],
+[data-slot="input"],
+[data-slot="select-trigger"],
+[data-slot="dialog-popup"],
+[data-slot="popover-popup"],
+[data-slot="menu-popup"] {
+  border-radius: 3px !important;
+}
+[data-slot="tooltip-popup"],
+.chat-markdown code[data-inline-code],
+.chat-markdown-codeblock {
+  border-radius: 2px !important;
+}
+[data-thread-item],
+[data-thread-item] [data-sidebar-row] {
+  border-radius: 0 !important;
+}
+::-webkit-scrollbar-thumb,
+[data-slot="scroll-area-thumb"] {
+  border-radius: 0 !important;
+}
+svg.lucide {
+  stroke-linecap: square;
+  stroke-linejoin: miter;
+}
+[data-slot="composer-shell"]::before,
+[data-slot="composer-host"],
+[data-slot="composer-host"]::before {
+  border-radius: var(--ob-card-radius) !important;
+}
+[data-slot="composer-host"]::after,
+[data-chat-composer-main-surface],
+[data-chat-composer-main-surface]::after {
+  border-radius: calc(var(--ob-card-radius) - 1px) !important;
+}
+[data-chat-composer-surface] {
+  border-radius: calc(var(--ob-card-radius) - 2px) !important;
+}
+[data-slot="composer-host"]:has([data-composer-banner-surface="attached"]) {
+  background: transparent !important;
+  border-color: transparent !important;
+  backdrop-filter: none !important;
+  box-shadow: none !important;
+}
+[data-composer-banner-surface="attached"]::before {
+  border-radius: var(--ob-card-radius) var(--ob-card-radius) 0 0 !important;
+}
+[data-slot="composer-banner-attachment"]
+  + [data-slot="composer-banner-attachment"]
+  [data-composer-banner-surface="attached"]::before {
+  border-radius: 0 !important;
+}
+[data-composer-banner-surface="detached"]::before {
+  border-radius: var(--ob-card-radius) !important;
+}
+[data-user-message-bubble],
+[data-thread-item] [data-sidebar-row][aria-current="page"] {
+  --ob-tick-color: var(--ob-tick, var(--muted-foreground));
+  background-image:
+    linear-gradient(var(--ob-tick-color), var(--ob-tick-color)),
+    linear-gradient(var(--ob-tick-color), var(--ob-tick-color)),
+    linear-gradient(var(--ob-tick-color), var(--ob-tick-color)),
+    linear-gradient(var(--ob-tick-color), var(--ob-tick-color)) !important;
+  background-size:
+    7px 1px,
+    1px 7px,
+    7px 1px,
+    1px 7px !important;
+  background-position:
+    left top,
+    left top,
+    right bottom,
+    right bottom !important;
+  background-repeat: no-repeat !important;
+}
+[data-user-message-bubble] {
+  border-radius: 2px !important;
+}
+[data-thread-item] [data-sidebar-row][aria-current="page"] {
+  --ob-tick-color: var(--ob-tick-active, var(--primary));
+  box-shadow: none !important;
+}
+:root {
+  --qs-line: 2.5px;
+  --qs-cycle: 5s;
+  --qs-pace: steps(300);
+  --qs-box-still: linear-gradient(
+    105deg,
+    #f5f5ff 0%,
+    #d3d7e4 7%,
+    #808399 13%,
+    #34374f 19%,
+    #191a33 27%,
+    #34374f 42%,
+    #808399 56%,
+    #d3d7e4 68%,
+    #f5f5ff 76%,
+    #bfc3d2 82%,
+    #5c5e77 89%,
+    #222138 100%
+  );
+  --qs-ring: rgb(7 7 7 / 0.35);
+  --qs-drop: var(--ob-shadow);
+}
+.dark {
+  --qs-ring: #000;
+  --qs-drop: 0 0 0 0.5px #000, 0 14px 34px -14px #000, 0 10px 30px rgb(0 0 0 / 0.25);
+}
+.dark
+  :is(
+    [data-slot="composer-host"]:not(:has([data-composer-banner-surface="attached"])),
+    [data-slot="composer-host"]:has([data-composer-banner-surface="attached"])
+      [data-chat-composer-main-surface]
+  ) {
+  border: 0 !important;
+  border-radius: var(--ob-card-radius) !important;
+  box-shadow: var(--qs-drop) !important;
+}
+:is(
+  [data-slot="composer-host"]:not(:has([data-composer-banner-surface="attached"])),
+  [data-slot="composer-host"]:has([data-composer-banner-surface="attached"])
+    [data-chat-composer-main-surface]
+):is(
+  :where(.dark) *,
+  :has(
+    button[aria-label^="Stop"],
+    button[aria-label="Queue message"],
+    button[aria-label="Steer message"]
+  )
+) {
+  &::after {
+    opacity: 0;
+    transition: none;
+    border: var(--qs-line) solid #0000 !important;
+    border-radius: var(--ob-card-radius) !important;
+    box-shadow: none !important;
+  }
+  &:has(
+    button[aria-label^="Stop"],
+    button[aria-label="Queue message"],
+    button[aria-label="Steer message"]
+  ) {
+    border-color: #0000 !important;
+    box-shadow:
+      inset 0 0 0 calc(var(--qs-line) + 1px) var(--qs-ring),
+      var(--qs-drop) !important;
+    &::before {
+      content: "" !important;
+      display: block !important;
+      position: absolute !important;
+      inset: 0 !important;
+      z-index: auto !important;
+      pointer-events: none;
+      border: var(--qs-line) solid #0000 !important;
+      border-radius: var(--ob-card-radius) !important;
+      background: var(--qs-box-still) border-box !important;
+      backdrop-filter: none !important;
+      -webkit-backdrop-filter: none !important;
+      mask-image: linear-gradient(#000 0 0), linear-gradient(#000 0 0);
+      mask-clip: padding-box, border-box;
+      mask-composite: exclude;
+    }
+  }
+}
+[data-slot="composer-wave"] {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  border-radius: var(--ob-card-radius);
+  pointer-events: none;
+  > span {
+    position: absolute;
+    overflow: hidden;
+  }
+  > [data-strip^="bottom"],
+  > [data-strip="top"] {
+    --qs-dir: to right;
+    left: calc((100% - var(--qs-size)) * var(--qs-at, 0));
+    width: var(--qs-size);
+    height: var(--qs-line);
+    > i {
+      width: var(--qs-run);
+      height: 100%;
+      animation-name: qs-wave-x;
+    }
+  }
+  > [data-strip="left"],
+  > [data-strip^="right"] {
+    --qs-dir: to bottom;
+    top: calc((100% - var(--qs-size)) * var(--qs-at, 0));
+    width: var(--qs-line);
+    height: var(--qs-size);
+    > i {
+      width: 100%;
+      height: var(--qs-run);
+      animation-name: qs-wave-y;
+    }
+  }
+  > [data-strip^="bottom"] {
+    bottom: 0;
+  }
+  > [data-strip="top"] {
+    top: 0;
+  }
+  > [data-strip="left"] {
+    left: 0;
+  }
+  > [data-strip^="right"] {
+    right: 0;
+  }
+  > [data-strip="bottom-1"] {
+    --qs-size: calc(9% + 1px);
+    --qs-run: 2222.223%;
+    --qs-from: -27.333%;
+    --qs-to: -60.667%;
+  }
+  > [data-strip="bottom-2"] {
+    --qs-size: calc(16% + 1px);
+    --qs-at: 0.10714;
+    --qs-run: 6666.666%;
+    --qs-from: -31.833%;
+    --qs-to: -65.167%;
+  }
+  > [data-strip="bottom-3"] {
+    --qs-dir: to left;
+    --qs-size: calc(25% + 1px);
+    --qs-at: 0.33333;
+    --qs-run: 2499.999%;
+    --qs-from: -66.667%;
+    --qs-to: -33.333%;
+  }
+  > [data-strip="bottom-4"] {
+    --qs-dir: to left;
+    --qs-size: calc(38% + 1px);
+    --qs-at: 0.80645;
+    --qs-run: 566.037%;
+    --qs-from: -70.667%;
+    --qs-to: -37.333%;
+  }
+  > [data-strip="bottom-5"] {
+    --qs-dir: to left;
+    --qs-size: calc(12% + 1px);
+    --qs-at: 1;
+    --qs-run: 3333.333%;
+    --qs-from: -88.333%;
+    --qs-to: -55%;
+  }
+  > [data-strip="right-1"] {
+    --qs-dir: to top;
+    --qs-size: calc(22% + 1px);
+    --qs-run: 1578.948%;
+    --qs-from: -63%;
+    --qs-to: -29.667%;
+  }
+  > [data-strip="right-2"] {
+    --qs-size: calc(78% + 1px);
+    --qs-at: 1;
+    --qs-run: 882.354%;
+    --qs-from: -30.667%;
+    --qs-to: -64%;
+  }
+  > [data-strip="top"] {
+    --qs-dir: to left;
+    --qs-size: calc(100% + 1px);
+    --qs-run: 1111.11%;
+    --qs-from: -87.333%;
+    --qs-to: -54%;
+  }
+  > [data-strip="left"] {
+    --qs-size: calc(100% + 1px);
+    --qs-run: 681.819%;
+    --qs-from: -12.667%;
+    --qs-to: -46%;
+  }
+  > span > i {
+    --qs-u: calc(1% / 3);
+    display: block;
+    background: repeating-linear-gradient(
+      var(--qs-dir),
+      #f7fbb1 calc(var(--qs-u) * 0),
+      #f7c14c calc(var(--qs-u) * 0.97),
+      #c91470 calc(var(--qs-u) * 1.94),
+      #3b605b calc(var(--qs-u) * 2.91),
+      #574c4f calc(var(--qs-u) * 3.88),
+      #552f9e calc(var(--qs-u) * 4.85),
+      #4180e4 calc(var(--qs-u) * 5.83),
+      #75dff9 calc(var(--qs-u) * 6.8),
+      #c7fcfa calc(var(--qs-u) * 7.77),
+      #f5f8fe calc(var(--qs-u) * 8.74),
+      #f8f8fc calc(var(--qs-u) * 11.65),
+      #f7f9e5 calc(var(--qs-u) * 12.62),
+      #f8eea6 calc(var(--qs-u) * 13.59),
+      #f8bb6e calc(var(--qs-u) * 14.56),
+      #da7341 calc(var(--qs-u) * 15.53),
+      #a53630 calc(var(--qs-u) * 16.5),
+      #6f1930 calc(var(--qs-u) * 17.48),
+      #441330 calc(var(--qs-u) * 18.45),
+      #271731 calc(var(--qs-u) * 19.42),
+      #191a33 calc(var(--qs-u) * 20.39),
+      #222138 calc(var(--qs-u) * 30.1),
+      #34374f calc(var(--qs-u) * 39.8),
+      #5c5e77 calc(var(--qs-u) * 49.5),
+      #808399 calc(var(--qs-u) * 59.2),
+      #989baf calc(var(--qs-u) * 68.9),
+      #adb1c2 calc(var(--qs-u) * 78.6),
+      #bfc3d2 calc(var(--qs-u) * 83.5),
+      #d3d7e4 calc(var(--qs-u) * 88.3),
+      #e7eaf4 calc(var(--qs-u) * 93.2),
+      #f2f6fc calc(var(--qs-u) * 98.1),
+      #f5f5ff calc(var(--qs-u) * 100)
+    );
+    will-change: transform;
+    animation-duration: var(--qs-cycle);
+    animation-timing-function: var(--qs-pace);
+    animation-iteration-count: infinite;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  [data-slot="composer-host"]:not(:has([data-composer-banner-surface="attached"])):has(
+      button[aria-label^="Stop"],
+      button[aria-label="Queue message"],
+      button[aria-label="Steer message"]
+    )
+    > [data-slot="composer-wave"],
+  [data-slot="composer-host"]:has([data-composer-banner-surface="attached"])
+    [data-chat-composer-main-surface]:has(
+      button[aria-label^="Stop"],
+      button[aria-label="Queue message"],
+      button[aria-label="Steer message"]
+    )
+    > [data-slot="composer-wave"] {
+    display: block;
+    z-index: 1;
+    transition: opacity 0.6s ease-out;
+  }
+  [data-chat-composer-main-surface] > [data-slot="composer-wave"] {
+    z-index: 20 !important;
+  }
+  @starting-style {
+    .dark [data-slot="composer-wave"] {
+      opacity: 0;
+    }
+  }
+}
+@keyframes qs-wave-x {
+  from {
+    transform: translateX(var(--qs-from));
+  }
+  to {
+    transform: translateX(var(--qs-to));
+  }
+}
+@keyframes qs-wave-y {
+  from {
+    transform: translateY(var(--qs-from));
+  }
+  to {
+    transform: translateY(var(--qs-to));
+  }
+}

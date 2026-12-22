@@ -75,6 +75,7 @@ import {
 } from "~/composer-logic";
 import { useStableCallback } from "~/hooks/useStableCallback";
 import { preserveReadingPosition } from "~/lib/preserveReadingPosition";
+import { ComposerSmoothCaretExtension } from "~/composer-smooth-caret";
 import {
   caretLineDirection,
   ComposerTextDirectionExtension,
@@ -1261,6 +1262,7 @@ function createComposerExtensions(richText: boolean) {
     Paragraph.extend({ selectable: false }),
     ComposerUndoGroupingExtension,
     ComposerTextDirectionExtension,
+    ComposerSmoothCaretExtension,
     ComposerMentionExtension,
     ComposerSecretExtension,
     ComposerSkillExtension,

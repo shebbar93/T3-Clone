@@ -17,6 +17,7 @@ import {
 } from "react";
 import {
   findAssistantCitationSourceAnchor,
+  resolveAssistantCitationEndRect,
   type AssistantCitationSourceAnchor,
 } from "~/lib/assistantTextSelection";
 import {
@@ -70,18 +71,12 @@ function saveOffset(popup: HTMLElement | null) {
 
 /** Where the comment popup attaches; its in-view check must use the same rect. */
 function resolveCommentAnchorRect({ source, range, clickedAt }: AssistantCitationSourceAnchor) {
-  const bounds = source.getBoundingClientRect();
   if (clickedAt) {
+    const bounds = source.getBoundingClientRect();
     return new DOMRect(bounds.left + clickedAt.x, bounds.top + clickedAt.y, 0, 0);
   }
-  const rects = range.getClientRects();
-  const rect = rects.item(rects.length - 1) ?? range.getBoundingClientRect();
-  // Code blocks and tables scroll sideways inside the message, so the cited
-  // text can end in their hidden overflow. Base UI only shifts the popup while
-  // it still touches the anchor, so clamp the anchor to the message's width.
-  const left = Math.min(Math.max(rect.left, bounds.left), bounds.right);
-  const right = Math.max(Math.min(rect.right, bounds.right), left);
-  return new DOMRect(left, rect.top, right - left, rect.height);
+  // Base UI only shifts the popup while it still touches the anchor.
+  return resolveAssistantCitationEndRect({ source, range });
 }
 
 const flat = (text: string) => text.replace(/\s+/g, " ");

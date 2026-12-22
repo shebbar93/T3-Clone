@@ -200,6 +200,7 @@
   "apps/web/src/components/ChatMarkdown.permissions.browser.test.tsx",
   "apps/web/src/components/ChatView.bootstrapThreadModel.browser.test.tsx",
   "apps/web/src/components/ChatView.browser.test.tsx",
+  "apps/web/src/components/ChatView.composerFocus.browser.test.tsx",
   "apps/web/src/components/ChatView.handoffCompaction.browser.test.tsx",
   "apps/web/src/components/ChatView.modelPick.browser.test.tsx",
   "apps/web/src/components/ChatView.previewAttach.browser.test.tsx",
