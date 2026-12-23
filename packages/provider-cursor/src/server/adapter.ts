@@ -3076,6 +3076,7 @@ export const makeCursorAdapter = Effect.fn("makeCursorAdapter")(function* (
                 ...mcpServers,
               };
               for (const name of blocked) delete turnMcpServers[name];
+              yield* turnInput.onPromptOffer ?? Effect.void;
               const sdkRun = yield* agent.session
                 .send({
                   message,
