@@ -51,6 +51,7 @@ import { SharedTooltipTrigger } from "../ui/shared-tooltip";
 import { Spinner } from "../ui/spinner";
 import { approvalTitle, PendingApprovalCard } from "./TimelinePendingApprovalRow";
 import { ThreadNow, type ThreadNowItem } from "./ThreadNow";
+import { ActivityShimmerOverlay } from "./TimelineRowParts";
 import { AgentElapsed } from "./AgentElapsed";
 import type { ComposerBannerStackItem } from "./ComposerBannerStack";
 import { ComposerPendingUserInputPanel } from "./ComposerPendingUserInputPanel";
@@ -88,8 +89,12 @@ export interface ComposerActivity {
 
 function LiveLabel({ children }: { children: ReactNode }) {
   return (
-    <span ref={observeVisibleAnimation} className="live-tool-shine -mx-0.5 px-0.5">
+    <span
+      ref={observeVisibleAnimation}
+      className="relative -mx-0.5 block truncate px-0.5 motion-safe:text-secondary-label"
+    >
       {children}
+      <ActivityShimmerOverlay className="truncate px-0.5">{children}</ActivityShimmerOverlay>
     </span>
   );
 }
