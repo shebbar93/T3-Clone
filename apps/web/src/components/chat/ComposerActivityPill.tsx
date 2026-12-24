@@ -42,6 +42,7 @@ import {
   useState,
 } from "react";
 import { tickTextContent } from "~/lib/tickTextContent";
+import { observeVisibleAnimation } from "~/lib/visibleAnimation";
 import { projectedWorkEntry } from "~/session-logic";
 import { useHiddenThreadKeys } from "~/state/entities";
 import { textDirection } from "~/textDirection";
@@ -85,15 +86,29 @@ export interface ComposerActivity {
   scroll: { summary: string | null; onClick: () => void } | null;
 }
 
+function LiveLabel({ children }: { children: ReactNode }) {
+  return (
+    <span ref={observeVisibleAnimation} className="live-tool-shine">
+      {children}
+    </span>
+  );
+}
+
 // Keyed by turn and label so a new tool burst always starts quietly.
-function SustainedStep({ step, fallback }: { step: string; fallback: React.ReactNode }) {
+function SustainedStep({ step, fallback }: { step: string; fallback: string }) {
   const [ready, setReady] = useState(false);
   // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- publish only steps that outlast the dwell time
   useEffect(() => {
     const timer = window.setTimeout(() => setReady(true), 1500);
     return () => window.clearTimeout(timer);
   }, []);
-  return ready ? <span data-activity="step">{step}</span> : fallback;
+  return ready ? (
+    <span data-activity="step">
+      <LiveLabel>{step}</LiveLabel>
+    </span>
+  ) : (
+    <LiveLabel>{fallback}</LiveLabel>
+  );
 }
 
 function ActivityTime({ start, environmentId }: { start: number; environmentId: EnvironmentId }) {
@@ -573,6 +588,8 @@ export function ComposerActivityPill({
     !cardShown
       ? (task ?? (current ? null : activity.startup))
       : null;
+  const phase =
+    current?.item.type === "reasoning" || current?.item.type === "assistant_message" ? step : null;
   // A task list updates in an instant, so its progress stays in the panel between updates.
   const taskList = activity?.working
     ? activity.items.findLast(({ item }) => item.runId === runId && item.type === "todo_list")
@@ -693,6 +710,14 @@ export function ComposerActivityPill({
         ? gt`Question from ${{ title: asker.title }}`
         : gt`Question waiting`
       : ((approval ? m(approvalTitle(approval.approval)) : null) ?? activityLabel);
+  const live =
+    !done &&
+    !attention &&
+    !question &&
+    !approval &&
+    !cardShown &&
+    !backgroundOnly &&
+    (!!foreground || runningAgents > 0);
   const elapsed =
     working && !approval && activity && started !== null && Number.isFinite(started) ? (
       <ActivityTime start={started} environmentId={activity.environmentId} />
@@ -1048,8 +1073,12 @@ export function ComposerActivityPill({
                     aria-live={attention || approval || cardShown || asker ? "polite" : undefined}
                     className="max-w-72 truncate"
                   >
-                    {step && !open && label === fallback ? (
+                    {phase && !open && label === fallback ? (
+                      <LiveLabel>{phase}</LiveLabel>
+                    ) : step && !open && label === fallback ? (
                       <SustainedStep key={runId + ":" + step} step={step} fallback={fallback} />
+                    ) : live ? (
+                      <LiveLabel>{label}</LiveLabel>
                     ) : (
                       label
                     )}
