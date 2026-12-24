@@ -148,6 +148,7 @@ import {
 } from "./composerContextUndo";
 import { useReadAloudStatusItem } from "./ReadAloudBar";
 import { composerMainSurfaceClassName } from "./ComposerSurface";
+import { composerWave } from "./ComposerWave";
 import { CollapsedComposerPromptPreview } from "./CollapsedComposerPromptPreview";
 import type { ComposerBannerStackItem } from "./ComposerBannerStack";
 import {
@@ -5329,6 +5330,7 @@ export const ChatComposer = memo(function ChatComposer(props: ChatComposerProps)
               </div>
             ) : null}
           </div>
+          {composerWave}
         </div>
       </div>
       <ComposerNoticeAnnouncements notices={composerStatusItems} />
