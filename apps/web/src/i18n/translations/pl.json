@@ -14315,5 +14315,8 @@
   "b6a3887f9f88accc": ["Różnie · połączono na ", ["count"], " z ", ["total"]],
   "48f84d1e9a268072": ["Różnie · zalogowano na ", ["count"], " z ", ["total"]],
   "e093287cf174e3bb": "Brak uprawnień do zmiany",
-  "1782dacf498be3dc": "Konwencje repozytorium"
+  "1782dacf498be3dc": "Konwencje repozytorium",
+  "324c214091bac7b6": "Otwórz zmiany z ostatniej tury",
+  "9c2ebd059283d4b6": "Ustaw fokus na kompozytorze",
+  "5bd913283761cfc0": "Przejdź do pierwszego pracującego wątku"
 }

@@ -49,6 +49,7 @@ const SIDE_CHAT_PANE_COMMANDS: ReadonlySet<KeybindingCommand> = new Set([
 /** A side chat's own commands, run from anywhere in its pane. */
 const SIDE_CHAT_OWN_COMMANDS: ReadonlySet<KeybindingCommand> = new Set([
   "chat.find",
+  "composer.focus",
   "thread.copyReference",
   "thread.toggleRead",
   "thread.steerQueuedMessage",
@@ -288,7 +289,9 @@ export function useChatShortcuts(input: ChatShortcutsInput) {
     if (!command || (inSideChatPane && !SIDE_CHAT_PANE_COMMANDS.has(command))) return;
     if (isRightPanelShortcutBlockedByContextMenu(command)) return;
     if (
-      (COMPOSER_SHORTCUT_COMMANDS.has(command) || command === "composer.cycleHost") &&
+      (COMPOSER_SHORTCUT_COMMANDS.has(command) ||
+        command === "composer.cycleHost" ||
+        command === "composer.focus") &&
       isComposerBehindModal(doc, { embedded: false })
     )
       return;
@@ -298,6 +301,7 @@ export function useChatShortcuts(input: ChatShortcutsInput) {
       command === "rightPanel.toggleMaximized" ||
       command === "terminal.toggle" ||
       command === "diff.toggle" ||
+      command === "diff.latestTurn" ||
       command === "threadPanel.toggle";
     if (isBlockedByOpenLayer) {
       const selector =

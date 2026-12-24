@@ -12880,5 +12880,8 @@
   "b6a3887f9f88accc": ["Mixed · connected on ", ["count"], " of ", ["total"]],
   "48f84d1e9a268072": ["Mixed · signed in on ", ["count"], " of ", ["total"]],
   "e093287cf174e3bb": "No permission to change it",
-  "1782dacf498be3dc": "Repository conventions"
+  "1782dacf498be3dc": "Repository conventions",
+  "324c214091bac7b6": "Open changes from latest turn",
+  "9c2ebd059283d4b6": "Focus composer",
+  "5bd913283761cfc0": "Go to first working thread"
 }

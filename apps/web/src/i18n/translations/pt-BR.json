@@ -13374,5 +13374,8 @@
   "b6a3887f9f88accc": ["Misto · conectado em ", ["count"], " de ", ["total"]],
   "48f84d1e9a268072": ["Misto · conectado em ", ["count"], " de ", ["total"]],
   "e093287cf174e3bb": "Sem permissão para alterar",
-  "1782dacf498be3dc": "Convenções do repositório"
+  "1782dacf498be3dc": "Convenções do repositório",
+  "324c214091bac7b6": "Abrir alterações do último turno",
+  "9c2ebd059283d4b6": "Focar no editor de mensagens",
+  "5bd913283761cfc0": "Ir para a primeira thread em execução"
 }

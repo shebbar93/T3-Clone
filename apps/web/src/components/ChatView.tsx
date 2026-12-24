@@ -239,6 +239,7 @@ import { FileMetadataThreadProvider } from "../hooks/FileMetadataThreadProvider"
 import { useRightPanelSheetLayout } from "../hooks/useRightPanelSheetLayout";
 import { PopoverCreateHandle } from "./ui/popover";
 import {
+  selectActiveRightPanelSurface,
   selectThreadPanelOpen,
   selectThreadRightPanelState,
   withoutConversationSurfaces,
@@ -3396,8 +3397,14 @@ export default function ChatView(props: ChatViewProps) {
   const rightPanelTabsRef = useRef<RightPanelTabsHandle>(null);
   const turnNavigationRef = useRef<TimelineTurnNavigation>(null);
   const closeActiveRightPanelSurfaceStable = useStableCallback(() => {
-    if (rightPanelTabsRef.current?.closeSelectedTabs()) return;
-    if (activeRightPanelSurface) closeRightPanelSurface(activeRightPanelSurface);
+    if (!activeRightPanelSurface) return;
+    if (!rightPanelTabsRef.current?.closeSelectedTabs()) {
+      closeRightPanelSurface(activeRightPanelSurface);
+    }
+    view.requestAnimationFrame(() => {
+      const byThreadKey = useRightPanelStore.getState().byThreadKey;
+      if (!selectActiveRightPanelSurface(byThreadKey, activeThreadRef)) focusComposerStable();
+    });
   });
 
   const findStepRef = useChatShortcuts({
@@ -3423,6 +3430,7 @@ export default function ChatView(props: ChatViewProps) {
         if (!activeRightPanelSurface) return false;
         if (!event.repeat) closeActiveRightPanelSurfaceStable();
       },
+      "composer.focus": () => focusComposerStable(),
       "thread.copyReference": ({ event }) => {
         if (!event.repeat) copyActiveThreadReference();
       },

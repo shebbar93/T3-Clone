@@ -13421,5 +13421,8 @@
   "b6a3887f9f88accc": ["Mixto · conectado en ", ["count"], " de ", ["total"]],
   "48f84d1e9a268072": ["Mixto · sesión iniciada en ", ["count"], " de ", ["total"]],
   "e093287cf174e3bb": "Sin permiso para cambiarlo",
-  "1782dacf498be3dc": "Convenciones del repositorio"
+  "1782dacf498be3dc": "Convenciones del repositorio",
+  "324c214091bac7b6": "Abrir cambios del último turno",
+  "9c2ebd059283d4b6": "Enfocar el cuadro de mensaje",
+  "5bd913283761cfc0": "Ir al primer hilo en curso"
 }

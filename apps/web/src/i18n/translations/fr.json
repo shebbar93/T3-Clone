@@ -13469,5 +13469,8 @@
   "b6a3887f9f88accc": ["Mixte · connecté sur ", ["count"], " sur ", ["total"]],
   "48f84d1e9a268072": ["Mixte · connecté sur ", ["count"], " sur ", ["total"]],
   "e093287cf174e3bb": "Pas d'autorisation de le modifier",
-  "1782dacf498be3dc": "Conventions du dépôt"
+  "1782dacf498be3dc": "Conventions du dépôt",
+  "324c214091bac7b6": "Ouvrir les modifications du dernier tour",
+  "9c2ebd059283d4b6": "Activer la zone de saisie",
+  "5bd913283761cfc0": "Aller au premier fil en cours"
 }

@@ -762,6 +762,10 @@ function useSidebarThreads(input: {
     ...partition,
     activeThreads,
     needsThreads,
+    firstWorkingThread:
+      workingThreads[0] ??
+      orderedThreads.find(isThreadWorking) ??
+      partition.activeThreads.find(isThreadWorking),
     workingShelfEnabled,
     // With status sections above them, folders rest at the bottom, right over Snoozed and Settled.
     foldersAtBottom: folderStatusSections && projectFolders !== null && projectFolders.length > 0,
@@ -1620,6 +1624,7 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
     needsThreads,
     activeThreads,
     workingThreads,
+    firstWorkingThread,
     snoozedThreads,
     settledThreads,
     visibleThreads,
@@ -4500,7 +4505,8 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
         platform: navigator.platform,
         matchCommand: (candidate) =>
           capture
-            ? threadTraversalDirectionFromCommand(candidate) !== null
+            ? candidate === "thread.firstWorking" ||
+              threadTraversalDirectionFromCommand(candidate) !== null
             : threadJumpIndexFromCommand(candidate) !== null,
         readContext: () => threadShortcutContext(shortcutPanelRef),
       });
@@ -4516,6 +4522,13 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
           navigateToThread(scopeThreadRef(targetThread.environmentId, targetThread.id));
         return true;
       };
+      if (capture && command === "thread.firstWorking") {
+        if (!firstWorkingThread || blockConfirmationShortcut(event)) return;
+        event.preventDefault();
+        event.stopPropagation();
+        navigateToThread(scopeThreadRef(firstWorkingThread.environmentId, firstWorkingThread.id));
+        return;
+      }
       // Traversal runs before a focused editor can consume the key. Jumps wait for the
       // bubble phase, because focused widgets (the SSH host suggestions) claim them.
       const traversalDirection = capture ? threadTraversalDirectionFromCommand(command) : null;
@@ -4552,6 +4565,7 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
     routeRowKey,
     shortcutPanelRef,
     threadByKey,
+    firstWorkingThread,
   ]);
 
   const showJumpHints = useThreadJumpHintsVisible(keybindings, shortcutPanelRef);

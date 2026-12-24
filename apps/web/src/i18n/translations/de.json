@@ -13662,5 +13662,8 @@
   "b6a3887f9f88accc": ["Gemischt · verbunden auf ", ["count"], " von ", ["total"]],
   "48f84d1e9a268072": ["Gemischt · angemeldet auf ", ["count"], " von ", ["total"]],
   "e093287cf174e3bb": "Keine Berechtigung zum Ändern",
-  "1782dacf498be3dc": "Repository-Konventionen"
+  "1782dacf498be3dc": "Repository-Konventionen",
+  "324c214091bac7b6": "Änderungen der letzten Runde öffnen",
+  "9c2ebd059283d4b6": "Eingabefeld fokussieren",
+  "5bd913283761cfc0": "Zum ersten arbeitenden Thread"
 }
