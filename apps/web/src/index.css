@@ -767,7 +767,7 @@ html[data-mobile-composer-route-transition="true"]::view-transition-old(t3-mobil
   }
 
   /* Without an audio stream, a single striped layer follows playback state. */
-  :root:is([data-music-playing], [data-audible], :has(audio:playing:not(:muted, :buffering)))
+  :root:is([data-music-playing], [data-audible])
     [data-persistent-gutter="true"]:not(:hover, :focus-within)
     button:not([data-system-audio])
     > .minimap-wave[data-in-view] {
