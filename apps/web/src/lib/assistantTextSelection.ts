@@ -20,6 +20,20 @@ export type AssistantCitationSourceAnchor = {
   viewport: HTMLElement;
 };
 
+export function resolveAssistantCitationEndRect({
+  source,
+  range,
+}: Pick<AssistantCitationSourceAnchor, "source" | "range">) {
+  const rects = range.getClientRects();
+  const rect = rects.item(rects.length - 1) ?? range.getBoundingClientRect();
+  // Code blocks and tables scroll sideways inside the message, so the cited
+  // text can end in their hidden overflow. Clamp it to the message's width.
+  const bounds = source.getBoundingClientRect();
+  const left = Math.min(Math.max(rect.left, bounds.left), bounds.right);
+  const right = Math.max(Math.min(rect.right, bounds.right), left);
+  return new DOMRect(left, rect.top, right - left, rect.height);
+}
+
 export function findAssistantCitationSourceAnchor(
   document: Document,
   citation: AssistantCitation,
