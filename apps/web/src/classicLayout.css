@@ -315,10 +315,8 @@
     align-content: end;
     row-gap: 6px;
     padding-bottom: 8px !important;
-    & > * {
-      grid-column: 1 / -1;
-    }
     & > [data-composer-prompt] {
+      grid-column: 1 / -1;
       grid-row: 1 !important;
     }
     & > [data-composer-attachments] {
