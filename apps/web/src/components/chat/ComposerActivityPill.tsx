@@ -88,7 +88,7 @@ export interface ComposerActivity {
 
 function LiveLabel({ children }: { children: ReactNode }) {
   return (
-    <span ref={observeVisibleAnimation} className="live-tool-shine">
+    <span ref={observeVisibleAnimation} className="live-tool-shine -mx-0.5 px-0.5">
       {children}
     </span>
   );
@@ -1071,7 +1071,7 @@ export function ComposerActivityPill({
                   <span
                     key={typeof label === "string" ? label : status?.id}
                     aria-live={attention || approval || cardShown || asker ? "polite" : undefined}
-                    className="max-w-72 truncate"
+                    className="-mx-0.5 max-w-72 truncate px-0.5"
                   >
                     {phase && !open && label === fallback ? (
                       <LiveLabel>{phase}</LiveLabel>
