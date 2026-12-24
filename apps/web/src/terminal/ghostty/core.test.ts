@@ -14,7 +14,6 @@ import {
   writeTerminalOutputUpdate,
 } from "../../components/ThreadTerminalDrawer";
 import { GHOSTTY_CELL_WIDE, GhosttyTerminalCore } from "./core";
-import { loadGhosttyRuntime } from "./runtime";
 import { terminalNavigationShortcutData } from "../../keybindings";
 import { trackKeyboardLayout } from "../../keyboardLayout";
 
@@ -242,9 +241,9 @@ describe("GhosttyTerminalCore snapshots", () => {
     expect(core.encodeKey(optionZ)).toBe("\x1b[122;3u");
   });
 
-  it("preserves styles, wide cells, and selection after shared memory grows", async () => {
+  it("preserves styles, wide cells, and selection after WebAssembly memory grows", async () => {
     const core = await createCore();
-    const runtime = await loadGhosttyRuntime();
+    const runtime = core["runtime"];
     const grapheme = `e${"\u0301".repeat(64)}`;
     core.write(`\x1b[1;3;4;8;9;53;38;2;123;45;67;48;2;9;8;7m${grapheme}\x1b[0m界🙂`);
     const cells = core.snapshot().rowData[0]!.cells;
