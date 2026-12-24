@@ -104,7 +104,9 @@
   }
   &::before,
   [data-slot="composer-host"]::before,
-  [data-slot="composer-host"]::after {
+  [data-slot="composer-host"]::after,
+  [data-chat-composer-main-surface]::before,
+  [data-slot="composer-wave"] {
     bottom: var(--tray-space) !important;
   }
   [data-slot="composer-host"] {

@@ -1,6 +1,7 @@
 import type { ComponentProps } from "react";
 
 import { cn } from "~/lib/utils";
+import { composerWave } from "./ComposerWave";
 
 function Shell({
   contextRow = false,
@@ -33,7 +34,7 @@ function Shell({
 const outlineClasses =
   "after:pointer-events-none after:absolute after:inset-0 after:rounded-[inherit] after:border after:border-(--chat-composer-contrast-outline) dark:after:inset-shadow-2xs dark:after:inset-shadow-(color:--chat-composer-highlight)";
 
-function Host({ className, ...props }: ComponentProps<"div">) {
+function Host({ className, children, ...props }: ComponentProps<"div">) {
   return (
     <div
       data-slot="composer-host"
@@ -45,7 +46,10 @@ function Host({ className, ...props }: ComponentProps<"div">) {
         className,
       )}
       {...props}
-    />
+    >
+      {children}
+      {composerWave}
+    </div>
   );
 }
 
