@@ -14,7 +14,12 @@
 /* Empty blocks stay mounted for reordering. Only visible groups count as neighbors. */
 :is([data-details-stack], [data-workspace-tray])
   > :has([data-thread-details-block]:not(:empty))
-  ~ * {
+  ~ :where(
+    [data-thread-details-block-id],
+    [data-workspace-tray],
+    [data-workspace-rows],
+    [data-workspace-meters]
+  ) {
   border-top: var(--details-divider);
 }
 
