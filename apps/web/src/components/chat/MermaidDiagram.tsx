@@ -184,7 +184,7 @@ function sanitizeMathDiagramSvg(svg: string): Node {
   });
 }
 
-// Pele colors diagrams through these, which a standalone image cannot inherit.
+// Pele styles diagrams through these, which a standalone image cannot inherit.
 const PELE_COLOR_VARIABLES = [
   "--pele-bg",
   "--pele-fg",
@@ -195,6 +195,9 @@ const PELE_COLOR_VARIABLES = [
   "--pele-border",
   "--pele-accent",
   "--pele-critical",
+  "--pele-radius",
+  "--pele-heading-weight",
+  "--pele-font-mono",
   ...Array.from({ length: 8 }, (_, index) => `--pele-series-${index + 1}`),
 ];
 
