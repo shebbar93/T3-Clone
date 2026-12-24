@@ -2601,52 +2601,60 @@ code {
   }
 }
 
-/* Diagnostics-style tables: row separators only, and a scroll-fade container
-   for horizontal overflow. Cells wrap and the table fits its lane. The root
-   chat-markdown wrapping rules (overflow-wrap: anywhere) would let columns
-   shrink to single characters, so restore word-boundary wrapping: the min
-   column width is the longest word, and only wider content scrolls. */
+/* The root chat-markdown wrapping rules (overflow-wrap: anywhere) would let
+   columns shrink to single characters, so restore word-boundary wrapping: the
+   min column width is the longest word, and only wider content scrolls. */
 .chat-markdown table {
   width: 100%;
   border-collapse: collapse;
   overflow-wrap: normal;
   word-break: normal;
-  /* One step under 15px prose. */
-  font-size: 0.875rem;
 }
 
-/* Top-aligned so wrapped rows share a first line, and the outer columns sit
-   flush with the surrounding prose. */
-.chat-markdown th,
-.chat-markdown td {
-  padding: 0.45rem 0.75rem;
-  text-wrap: pretty;
+.chat-markdown-table-container {
+  --table-hairline: color-mix(in srgb, var(--foreground) 7%, transparent);
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+}
+
+/* Foreground tints instead of fixed fills so the well blends into any theme
+   and into user message bubbles. */
+.chat-markdown-table-container [data-markdown-table] {
+  border: 1px solid var(--border);
+  background: color-mix(in srgb, var(--foreground) 2%, transparent);
+}
+
+.chat-markdown-table-container table {
+  border-collapse: separate;
+  border-spacing: 0;
+}
+
+/* Caps a long path, URL, or chip at 24rem; text past the cap wraps at word
+   boundaries. */
+.chat-markdown-table-container :is(th, td) {
+  padding: 0.5rem 0.75rem;
+  font-size: 0.875rem;
+  line-height: 1.38;
   text-align: start;
   vertical-align: top;
-}
-
-.chat-markdown :is(th, td):first-child {
-  padding-inline-start: 0;
-}
-
-.chat-markdown :is(th, td):last-child {
-  padding-inline-end: 0;
-}
-
-.chat-markdown thead th {
-  border-bottom: 1px solid color-mix(in srgb, var(--contrast-border) 60%, transparent);
-  padding-block: 0.55rem;
-  font-weight: 600;
-}
-
-.chat-markdown tbody td {
-  border-bottom: 1px solid color-mix(in srgb, var(--contrast-border) 60%, transparent);
-}
-
-/* Caps a long path, URL, or chip at 24rem; text past the cap wraps. */
-.chat-markdown :is(th, td) {
   max-width: 24rem;
-  overflow-wrap: break-word;
+  overflow-wrap: normal;
+  font-variant-numeric: tabular-nums;
+}
+
+.chat-markdown-table-container thead th {
+  border-bottom: 1px solid var(--border);
+  background: color-mix(in srgb, var(--foreground) 3%, transparent);
+  font-weight: 500;
+}
+
+.chat-markdown-table-container tbody tr:not(:last-child) td {
+  border-bottom: 1px solid var(--table-hairline);
+}
+
+.chat-markdown-table-container :is(th, td):not(:last-child) {
+  border-inline-end: 1px solid var(--table-hairline);
 }
 
 .chat-markdown [data-markdown-math] {
