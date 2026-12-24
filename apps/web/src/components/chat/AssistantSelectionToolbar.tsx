@@ -12,6 +12,7 @@ import { createPortal } from "react-dom";
 import { resolveShortcutCommand, type ShortcutMatchContext } from "~/keybindings";
 import {
   captureAssistantTextSelection,
+  resolveAssistantCitationEndRect,
   type AssistantCitationSourceAnchor,
 } from "~/lib/assistantTextSelection";
 import { isEditableFocused } from "~/lib/editableFocus";
@@ -54,8 +55,10 @@ export function AssistantSelectionToolbar({
     citation: AssistantCitation;
     placement: Pick<
       Parameters<typeof resolveSelectionToolbarPosition>[0],
-      "bounds" | "selection" | "anchorLeft"
-    >;
+      "bounds" | "selection"
+    > & {
+      anchorRight: number;
+    };
     sourceAnchor: AssistantCitationSourceAnchor;
   } | null>(null);
   const toolbarRef = useRef<HTMLDivElement>(null);
@@ -114,8 +117,10 @@ export function AssistantSelectionToolbar({
     // an earlier position near the right edge would wrap them sooner.
     toolbar.style.left = "0px";
     toolbar.style.maxWidth = `${resolveSelectionToolbarMaxWidth({ bounds: selection.placement.bounds, viewport })}px`;
+    const { anchorRight, ...placement } = selection.placement;
     const position = resolveSelectionToolbarPosition({
-      ...selection.placement,
+      ...placement,
+      anchorLeft: anchorRight - toolbar.offsetWidth,
       size: { width: toolbar.offsetWidth, height: toolbar.offsetHeight },
       viewport,
     });
@@ -203,8 +208,7 @@ export function AssistantSelectionToolbar({
         placement: {
           bounds: viewportRect,
           selection: rect,
-          // The message's own edge, so every selection in it shows the actions in one column.
-          anchorLeft: captured.source.getBoundingClientRect().left,
+          anchorRight: resolveAssistantCitationEndRect(captured).right,
         },
       });
     };
