@@ -4,7 +4,7 @@ import { createContext, useContext, useRef, useState } from "react";
 import { audioMimeTypeFromExtension } from "@t3tools/shared/mediaPreview";
 
 import { useStableCallback } from "~/hooks/useStableCallback";
-import { setMediaAudible } from "~/lib/documentActivity";
+import { audiblePlaybackEvents, setMediaAudible } from "~/lib/documentActivity";
 import { ContextChip, ContextChipAction, ContextChipLabel } from "../ContextChip";
 import { middleTruncateAttachmentName } from "../composerInlineChip";
 import { cn } from "~/lib/utils";
@@ -53,26 +53,6 @@ export function AudioPreview(props: AudioPreviewProps) {
   );
 }
 
-// Electron does not support the :playing media selector.
-function reflectPlayback({ currentTarget: audio }: { currentTarget: HTMLAudioElement }) {
-  const { paused, ended, error, muted, volume, readyState } = audio;
-  setMediaAudible(
-    audio,
-    !paused && !ended && !error && !muted && volume > 0 && readyState >= audio.HAVE_FUTURE_DATA,
-  );
-}
-
-const playbackEvents = {
-  onPlaying: reflectPlayback,
-  onVolumeChange: reflectPlayback,
-  onWaiting: reflectPlayback,
-  onStalled: reflectPlayback,
-  onEmptied: reflectPlayback,
-  onPauseCapture: reflectPlayback,
-  onEndedCapture: reflectPlayback,
-  onErrorCapture: reflectPlayback,
-};
-
 function StandardAudioPreview(props: AudioPreviewProps) {
   const onUnmount = useContext(AudioPreviewUnmountContext);
   const audioRef = useStableCallback((audio: HTMLAudioElement | null) => {
@@ -93,7 +73,7 @@ function StandardAudioPreview(props: AudioPreviewProps) {
   return (
     <div className="flex min-h-0 flex-1 items-center justify-center p-6">
       <audio
-        {...playbackEvents}
+        {...audiblePlaybackEvents}
         ref={audioRef}
         controls
         preload="metadata"
@@ -169,7 +149,7 @@ function AudioChip(props: AudioPreviewProps) {
   const player =
     props.src && !props.failed ? (
       <audio
-        {...playbackEvents}
+        {...audiblePlaybackEvents}
         ref={audioRef}
         hidden
         preload="metadata"
