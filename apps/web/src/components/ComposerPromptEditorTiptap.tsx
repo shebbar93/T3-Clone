@@ -79,6 +79,7 @@ import {
 } from "~/composer-logic";
 import { useStableCallback } from "~/hooks/useStableCallback";
 import { preserveReadingPosition } from "~/lib/preserveReadingPosition";
+import { ComposerSmoothCaretExtension } from "~/composer-smooth-caret";
 import {
   caretLineDirection,
   ComposerTextDirectionExtension,
@@ -1145,9 +1146,8 @@ function chipSelectionDecorations({ doc, selection }: EditorState): DecorationSe
 
 type TiptapEditor = NonNullable<ReturnType<typeof useEditor>>;
 
-// Pausing native caret blink after 15s of rest keeps Chromium's compositor idle when nothing changes.
+// Pausing caret blink after 15s of rest keeps the compositor idle when nothing changes.
 function installSteadyIdleCaret(editor: TiptapEditor) {
-  if (typeof CSS === "undefined" || !CSS.supports?.("caret-animation", "manual")) return;
   const { view } = editor;
   const controller = new AbortController();
   const idleDelayMs = 15_000;
@@ -1310,6 +1310,7 @@ function createComposerExtensions(richText: boolean) {
     Paragraph.extend({ selectable: false }),
     ComposerUndoGroupingExtension,
     ComposerTextDirectionExtension,
+    ComposerSmoothCaretExtension,
     ComposerMentionExtension,
     ComposerSecretExtension,
     ComposerSkillExtension,

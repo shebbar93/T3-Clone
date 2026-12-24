@@ -1,0 +1,38 @@
+.composer-tiptap[data-smooth-caret="active"] {
+  caret-color: transparent;
+}
+
+.composer-smooth-caret {
+  position: absolute;
+  top: 0;
+  left: 0;
+  overflow: hidden;
+  contain: layout paint style;
+  will-change: transform;
+  pointer-events: none;
+  user-select: none;
+  white-space: pre;
+  background-color: var(--composer-caret-color, #c4a489);
+  color: var(--composer-caret-text, #1d2021);
+  /* The easing samples a spring with a 105 ms natural period over 120 ms. */
+  transition: transform 120ms
+    linear(
+      0,
+      0.013 2.4%,
+      0.087 6.8%,
+      0.227 12.5%,
+      0.402 19.2%,
+      0.575 26.9%,
+      0.721 35.4%,
+      0.829 44.6%,
+      0.902 54.4%,
+      0.947 65%,
+      0.973 76.1%,
+      0.987 87.8%,
+      1
+    );
+}
+
+.composer-smooth-caret[data-motion="snap"] {
+  transition: none;
+}
