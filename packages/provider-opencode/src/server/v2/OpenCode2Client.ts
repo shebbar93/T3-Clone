@@ -22,7 +22,6 @@ import {
   OpenCode2Client,
   OpenCode2ImageError,
   OpenCode2SilentStreamError,
-  ScriptJobs,
   ShellJobs,
   type OpenCode2Api,
   type OpenCode2StreamEvent,
@@ -228,23 +227,6 @@ export const make: Effect.Effect<OpenCode2Client["Service"], never, HttpClient.H
                   Effect.flatMap(HttpClientResponse.filterStatusOk),
                   Effect.flatMap(HttpClientResponse.schemaBodyJson(ShellJobs)),
                 );
-            }),
-            runningScripts: Effect.fn("OpenCode2Client.runningScripts")(function (
-              sessionID: string,
-            ) {
-              return authenticated
-                .get(`${baseUrl}/api/experimental/job`, {
-                  urlParams: { sessionID, kind: "codemode", status: "running" },
-                })
-                .pipe(
-                  Effect.flatMap(HttpClientResponse.filterStatusOk),
-                  Effect.flatMap(HttpClientResponse.schemaBodyJson(ScriptJobs)),
-                );
-            }),
-            cancelScript: Effect.fn("OpenCode2Client.cancelScript")(function (id: string) {
-              return authenticated
-                .post(`${baseUrl}/api/experimental/job/${encodeURIComponent(id)}/cancel`)
-                .pipe(Effect.flatMap(HttpClientResponse.filterStatusOk), Effect.asVoid);
             }),
             imageJobs: (sessionID: string) =>
               authenticated
