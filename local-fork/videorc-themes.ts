@@ -1,13 +1,11 @@
 import * as NodeFS from "node:fs";
 import * as NodeOS from "node:os";
 import * as NodePath from "node:path";
-import * as P from "../apps/web/src/themePalette.ts";
 import { EnvironmentThemeFile, EnvironmentThemeId } from "../packages/contracts/src/server.ts";
 import { themeCssLoadsRemoteFiles } from "../packages/shared/src/themeCss.ts";
 import { UNPUBLISHABLE_THEME_IDS } from "../packages/shared/src/themePalettes.ts";
 
 const MAX_SERVER_THEME_FILES = 32;
-const SUFFIX = " Videorc";
 const MANIFEST = ".videorc-manifest";
 
 const here = import.meta.dir;
@@ -30,12 +28,6 @@ const fail = (message: string): never => {
   process.exit(1);
 };
 
-const slug = (name: string) =>
-  name
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, "-")
-    .replace(/^-|-$/g, "");
-
 const jsonFiles = (dir: string) =>
   NodeFS.existsSync(dir)
     ? NodeFS.readdirSync(dir)
@@ -48,41 +40,6 @@ const readJson = (path: string): Record<string, unknown> =>
 
 type Output = { id: string; name: string; source: string; text: string; css: string };
 const outputs: Output[] = [];
-
-const addCopy = (source: string, theme: Record<string, unknown>) => {
-  const { id: _id, collection: _collection, managed: _managed, ...rest } = theme;
-  const name = `${String(rest.name)}${SUFFIX}`;
-  outputs.push({
-    id: `${slug(String(rest.name))}-videorc`,
-    name,
-    source,
-    css,
-    text: `${JSON.stringify({ ...rest, name, css }, null, 2)}\n`,
-  });
-};
-
-const builtIns = [
-  {
-    id: "t3-code",
-    label: "T3 Code",
-    appearance: "light" as const,
-    colors: P.T3_CHAT_THEME.colors,
-    variants: { dark: P.T3_CHAT_THEME.variants!.dark! },
-  },
-  P.T3_CHAT_THEME,
-  P.GROVE_THEME,
-  P.OCEAN_THEME,
-  P.EMBER_THEME,
-  P.IRIS_THEME,
-];
-for (const theme of builtIns) {
-  addCopy(`built-in ${theme.id}`, JSON.parse(P.serializeThemeFile(theme)));
-}
-
-for (const file of jsonFiles(NodePath.join(here, "themes", "custom"))) {
-  const theme = P.parseThemeFile(readJson(NodePath.join(here, "themes", "custom", file)));
-  addCopy(`custom ${file}`, JSON.parse(P.serializeThemeFile(theme)));
-}
 
 const environmentDir = NodePath.join(here, "themes", "environment");
 const addEnvironment = (

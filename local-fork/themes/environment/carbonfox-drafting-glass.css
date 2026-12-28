@@ -1,6 +1,9 @@
 .dark {
   --dg-glass: color-mix(in srgb, #333333 72%, transparent);
 }
+:root.dark {
+  --qs-drop: var(--vrc-elevation-raised);
+}
 :root:not(.dark) {
   --dg-glass: rgb(228 228 228 / 0.72);
 }

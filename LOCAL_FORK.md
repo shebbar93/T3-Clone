@@ -58,6 +58,20 @@ Run `scripts/local-fork.sh` with no command to see all commands.
 
 `scripts/local-fork.sh upstream-status` prints `REMOVE` when upstream has a local change. For each `REMOVE`, remove that change.
 
+## Refurnish frontend
+
+[refurnish](https://github.com/maria-rcks/refurnish) is an optional custom frontend for the installed app. It is a separate clone, and no code from it is in this repo. `../refurnish/LOCAL_FORK.md` has the steps to update, build, go back a version, reinstall, and remove it.
+
+- **Turn on:** **View > Use Custom Frontend…**, paste `/Users/srinidhi.hebbar/Documents/Github/personal/refurnish/apps/web/dist`, then **Trust and Use**.
+- **Turn off:** **View > Restore Bundled Frontend**.
+
+While it is on, the app does not show the web changes in this repo. Branch `local/custom` in the refurnish clone has copies of the smooth caret, the selection toolbar position, the HTML document title change, the `composer.focus`, `thread.firstWorking`, and `diff.latestTurn` keys, the Pele look, the boxed tables, the Allo font features, and the composer wave. `drafting.css` also has the refurnish button label `Send up next`, which starts the wave there. The Drafting and Glass themes can look wrong.
+
+`scripts/local-fork.sh build` does not build or change refurnish, and the app keeps the choice after a reinstall. After each update of this fork:
+
+1. Turn refurnish off, then check the look tables below.
+2. Turn refurnish on, then open a thread and send a short message. If this fails, the server is too new for it: turn it off, and update refurnish.
+
 ## Videorc look
 
 `local-fork/videorc-theme.css` restyles components with CSS selectors. If upstream renames a selector, the style stops with no error. `selectors` finds a removed selector, but not a wrong look. After a merge, check these in the app:
@@ -77,21 +91,19 @@ Run `scripts/local-fork.sh` with no command to see all commands.
 
 ## Videorc themes
 
-Upstream has no CSS for all themes, so `themes --apply` publishes one environment theme for each palette with the Videorc CSS in `~/.t3/userdata/themes/`. The server watches the folder. `themes` without `--apply` changes nothing and exits with code 2 if a change is waiting. The publish code is `local-fork/videorc-themes.ts`. It validates each theme and refuses remote CSS, duplicate ids, and more than 32 files.
+Upstream has no CSS for all themes, so `themes --apply` publishes the Drafting and Glass environment themes with the Videorc CSS in `~/.t3/userdata/themes/`. The server watches the folder. `themes` without `--apply` changes nothing and exits with code 2 if a change is waiting. The publish code is `local-fork/videorc-themes.ts`. It validates each theme and refuses remote CSS, duplicate ids, and more than 32 files.
 
-| Input in git                                              | Published as                                                               |
-| --------------------------------------------------------- | -------------------------------------------------------------------------- |
-| `local-fork/videorc-theme.css`                            | The `css` of each theme below                                              |
-| Built-in palettes from `apps/web/src/themePalette.ts`     | `<name>-videorc.json`, "&lt;Name&gt; Videorc"                              |
-| `local-fork/themes/custom/*.json` (exported from the app) | `<name>-videorc.json`, "&lt;Name&gt; Videorc"                              |
-| `local-fork/themes/environment/*.json`                    | The same file name, with the CSS added                                     |
-| `local-fork/themes/environment/<id>.css` (optional)       | Added after the Videorc CSS                                                |
-| `drafting-flat.css`, `rune-buttons.css`                   | Added to each Drafting and Glass theme, before `<id>.css`                  |
-| `drafting.css`, then `rune-elevation.css`                 | Added to each Drafting and Glass theme, after `<id>.css` (and `glass.css`) |
+| Input in git                                        | Published as                                                               |
+| --------------------------------------------------- | -------------------------------------------------------------------------- |
+| `local-fork/videorc-theme.css`                      | The base `css` of each theme below                                         |
+| `local-fork/themes/environment/*.json`              | The same file name, with the CSS added                                     |
+| `local-fork/themes/environment/<id>.css` (optional) | Added after the Videorc CSS                                                |
+| `drafting-flat.css`, `rune-buttons.css`             | Added to each Drafting and Glass theme, before `<id>.css`                  |
+| `drafting.css`, then `rune-elevation.css`           | Added to each Drafting and Glass theme, after `<id>.css` (and `glass.css`) |
 
 Change a theme:
 
-1. Edit the input file in `local-fork/`. For a custom theme, download it from **Settings > Appearance** into `local-fork/themes/custom/`. For an environment theme, copy it into `local-fork/themes/environment/`.
+1. Edit the input file in `local-fork/`. For an environment theme, copy it into `local-fork/themes/environment/`.
 2. Run `scripts/local-fork.sh themes`, then `scripts/local-fork.sh themes --apply`.
 3. Commit the file.
 
@@ -116,7 +128,7 @@ After a merge, check these in a Drafting theme:
 
 ## Glass theme
 
-"Carbonfox Drafting Glass" and "Stillwater Drafting Glass" are CSS only. `themes --apply` publishes `<id>-glass.json` for each `local-fork/themes/environment/<id>-glass.css`, with `local-fork/glass.css` added after `<id>.css`. `glass.css` turns off the stock blur layer on the composer (`::before`) and blurs the composer host, the attached banners, and the input area itself, with `--dg-glass` as the tint.
+"Carbonfox Drafting Glass", "Stillwater Drafting Glass", and "T3 Code Drafting Glass" are CSS only. `themes --apply` publishes `<id>-glass.json` for each `local-fork/themes/environment/<id>-glass.css`, with `local-fork/glass.css` added after `<id>.css`. `glass.css` turns off the stock blur layer on the composer (`::before`) and blurs the composer host, the attached banners, and the input area itself, with `--dg-glass` as the tint.
 
 The themes once bent the reply text at the composer rim with the [Glisse](https://github.com/0kzh/glisse) library (`glisse@1.0.0`), a patch to it, and four mount points in app code. That was removed because the look was close to the blur alone. The patch raised the glass size limit, drew one displacement ray, and fixed a filter leak. The Glisse glass layers were `GlassLayer.tsx` and `useGlassTheme.ts`, mounted in `ComposerSurface.tsx`, `ChatComposer.tsx`, `ComposerBanner.tsx`, and `TimelineOverlays.tsx`.
 

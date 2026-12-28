@@ -139,6 +139,7 @@ svg.lucide {
   :has(
     button[aria-label^="Stop"],
     button[aria-label="Queue message"],
+    button[aria-label="Send up next"],
     button[aria-label="Steer message"]
   )
 ) {
@@ -152,6 +153,7 @@ svg.lucide {
   &:has(
     button[aria-label^="Stop"],
     button[aria-label="Queue message"],
+    button[aria-label="Send up next"],
     button[aria-label="Steer message"]
   ) {
     border-color: #0000 !important;
@@ -333,6 +335,7 @@ svg.lucide {
   [data-slot="composer-host"]:not(:has([data-composer-banner-surface="attached"])):has(
       button[aria-label^="Stop"],
       button[aria-label="Queue message"],
+      button[aria-label="Send up next"],
       button[aria-label="Steer message"]
     )
     > [data-slot="composer-wave"],
@@ -340,6 +343,7 @@ svg.lucide {
     [data-chat-composer-main-surface]:has(
       button[aria-label^="Stop"],
       button[aria-label="Queue message"],
+      button[aria-label="Send up next"],
       button[aria-label="Steer message"]
     )
     > [data-slot="composer-wave"] {
