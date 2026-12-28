@@ -220,7 +220,7 @@ export const make = Effect.gen(function* () {
       readonly runAttemptId: RunAttemptId;
       readonly providerThreadId: ProviderThreadId;
       readonly usedTokens: number;
-      readonly unsupported: Map<ProviderThreadId, ProviderSessionId>;
+      readonly unsupported: Set<ProviderThreadId>;
       readonly skipped: Map<ProviderThreadId, Skipped>;
       readonly inputTokens: number;
     }) {
@@ -260,7 +260,7 @@ export const make = Effect.gen(function* () {
         ? session.value.prepareCompaction
         : undefined;
       if (Option.isNone(session) || prepareCompaction === undefined) {
-        input.unsupported.set(input.providerThreadId, providerThread.providerSessionId);
+        input.unsupported.add(input.providerThreadId);
         return;
       }
       const source: BackgroundCompactionSource = {
@@ -361,7 +361,7 @@ export const make = Effect.gen(function* () {
     const preparing = yield* FiberMap.make<ProviderThreadId>();
     // Provider threads whose session cannot prepare one, by that session: a change to that
     // session or a rebind to another may add the ability.
-    const unsupported = new Map<ProviderThreadId, ProviderSessionId>();
+    const unsupported = new Set<ProviderThreadId>();
     // Retry a missing cut when the input changes, never on each streaming output delta.
     const skipped = new Map<ProviderThreadId, Skipped>();
     // Native compaction invalidates the copy. Late usage from that turn can still
@@ -393,7 +393,7 @@ export const make = Effect.gen(function* () {
       }
       const session = yield* providerSessions.get(target.providerSessionId);
       if (Option.isNone(session) || session.value.prepareCompaction === undefined) {
-        unsupported.set(providerThreadId, target.providerSessionId);
+        unsupported.add(providerThreadId);
         return undefined;
       }
       return yield* session.value.compactionThreshold?.(target.nativeThreadId) ?? Effect.undefined;
@@ -437,16 +437,8 @@ export const make = Effect.gen(function* () {
         event.type === "provider-session.updated" ||
         event.type === "provider-session.detached"
       ) {
-        const sessionId =
-          event.type === "provider-session.detached"
-            ? event.payload.providerSessionId
-            : event.payload.id;
-        for (const [id, candidate] of unsupported) {
-          if (candidate === sessionId) unsupported.delete(id);
-        }
-        for (const [id, target] of sessions) {
-          if (target.providerSessionId === sessionId) sessions.delete(id);
-        }
+        unsupported.clear();
+        sessions.clear();
         return;
       }
       if (event.type === "turn-item.updated" && event.payload.type === "compaction") {
@@ -458,9 +450,6 @@ export const make = Effect.gen(function* () {
       }
       if (event.type === "provider-thread.updated") {
         sessions.delete(event.payload.id);
-        if (unsupported.get(event.payload.id) !== event.payload.providerSessionId) {
-          unsupported.delete(event.payload.id);
-        }
         if (
           event.payload.nativeConversationHeadRef === null &&
           skipped.get(event.payload.id)?.reason === "pinned-head"
