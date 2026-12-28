@@ -359,8 +359,7 @@ export const make = Effect.gen(function* () {
       ),
     );
     const preparing = yield* FiberMap.make<ProviderThreadId>();
-    // Provider threads whose session cannot prepare one, by that session: a change to that
-    // session or a rebind to another may add the ability.
+    // Provider threads whose session cannot prepare one; a session change may add the ability.
     const unsupported = new Set<ProviderThreadId>();
     // Retry a missing cut when the input changes, never on each streaming output delta.
     const skipped = new Map<ProviderThreadId, Skipped>();
