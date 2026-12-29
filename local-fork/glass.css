@@ -35,3 +35,7 @@
   -webkit-backdrop-filter: blur(var(--dg-blur)) saturate(1.5) !important;
   backdrop-filter: blur(var(--dg-blur)) saturate(1.5) !important;
 }
+[data-slot="composer-shell"]::after {
+  background: transparent !important;
+  box-shadow: none !important;
+}
