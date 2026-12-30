@@ -39,7 +39,7 @@ import {
   type TimelineWorkEntry,
   type TimelineRow,
 } from "./timelineRowContext";
-import { TimelineRowTimestamp } from "./TimelineRowParts";
+import { LiveLabel, TimelineRowTimestamp } from "./TimelineRowParts";
 import { ReasoningTraceContent, SimpleWorkEntryRow } from "./TimelineWorkEntryRow";
 import { liveThoughtTail, thoughtPreviewMarkdown } from "./TimelineWorkEntryRow.logic";
 import { formatWorkingTimerNow } from "./TimelineWorkGroupRows.logic";
@@ -566,7 +566,11 @@ export function LiveWorkEntryTimelineRow({
           }
           label={
             <span className="flex min-w-0 items-center gap-1">
-              <span className={cn("truncate", row.summary === null && "px-0.5")}>{label}</span>
+              {row.active && row.summary !== null ? (
+                <LiveLabel>{label}</LiveLabel>
+              ) : (
+                <span className={cn("truncate", row.summary === null && "px-0.5")}>{label}</span>
+              )}
               <DisclosureChevron expanded={row.expanded} />
             </span>
           }

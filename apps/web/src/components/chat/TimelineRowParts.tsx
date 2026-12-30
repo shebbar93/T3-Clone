@@ -1,6 +1,7 @@
 import { useMessages } from "gt-react";
 import { createContext, type ReactNode } from "react";
 import { cn } from "~/lib/utils";
+import { observeVisibleAnimation } from "~/lib/visibleAnimation";
 import { type TimestampFormat } from "@t3tools/contracts/settings";
 import { formatChatTimestampTooltip, formatDayAwareTimestamp } from "../../timestampFormat";
 import { SharedTooltipTrigger } from "../ui/shared-tooltip";
@@ -62,6 +63,18 @@ export function ActivityShimmerOverlay({
           {children}
         </span>
       </span>
+    </span>
+  );
+}
+
+export function LiveLabel({ children }: { children: ReactNode }) {
+  return (
+    <span
+      ref={observeVisibleAnimation}
+      className="relative -mx-0.5 block truncate px-0.5 motion-safe:text-secondary-label"
+    >
+      {children}
+      <ActivityShimmerOverlay className="truncate px-0.5">{children}</ActivityShimmerOverlay>
     </span>
   );
 }
