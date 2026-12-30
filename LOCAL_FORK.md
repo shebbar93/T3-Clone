@@ -57,19 +57,29 @@ Run `scripts/local-fork.sh` with no command to see all commands.
 
 `scripts/local-fork.sh upstream-status` prints `REMOVE` when upstream has a local change. For each `REMOVE`, remove that change.
 
-## Refurnish frontend
+## Better T3 frontend
 
-[refurnish](https://github.com/maria-rcks/refurnish) is an optional custom frontend for the installed app. It is a separate clone, and no code from it is in this repo. `../refurnish/LOCAL_FORK.md` has the steps to update, build, go back a version, reinstall, and remove it.
+[Better T3](https://github.com/paolo-auletta/better-t3) is an optional custom frontend for the installed app. It is a separate clone at `../better-t3`, and no code from it is in this branch. It replaces only the web build. The server and the desktop app still come from this repo.
 
-- **Turn on:** **View > Use Custom Frontend…**, paste `/Users/srinidhi.hebbar/Documents/Github/personal/refurnish/apps/web/dist`, then **Trust and Use**.
+- **Turn on:** **View > Use Custom Frontend…**, paste `/Users/srinidhi.hebbar/Documents/Github/personal/better-t3/apps/web/dist`, then **Trust and Use**.
 - **Turn off:** **View > Restore Bundled Frontend**.
 
-While it is on, the app does not show the web changes in this repo. Branch `local/custom` in the refurnish clone has copies of the smooth caret, the selection toolbar position, the HTML document title change, the `composer.focus`, `thread.firstWorking`, and `diff.latestTurn` keys, the Pele look, the boxed tables, the Allo font features, and the composer wave. `drafting.css` also has the refurnish button label `Send up next`, which starts the wave there. The Drafting and Glass themes can look wrong.
+| Remote in `../better-t3` | Use                                                                                   |
+| ------------------------ | ------------------------------------------------------------------------------------- |
+| `origin`                 | `paolo-auletta/better-t3`. Read only for this account                                 |
+| `fork`                   | `shebbar93/T3-Clone`. Local branch `local/custom` pushes to branch `better-t3/custom` |
 
-`scripts/local-fork.sh build` does not build or change refurnish, and the app keeps the choice after a reinstall. After each update of this fork:
+While it is on, the app does not show the web changes in this repo. Branch `local/custom` has copies of the smooth caret, the font features, the HTML document title change, thread details hidden by default, the composer wave, the `composer.focus`, `thread.firstWorking`, and `diff.latestTurn` keys, the Pele look, the boxed tables, and the `:has()` changes with the Tailwind pin. When you change one of these here, change it there too.
 
-1. Turn refurnish off, then check the look tables below.
-2. Turn refurnish on, then open a thread and send a short message. If this fails, the server is too new for it: turn it off, and update refurnish.
+`scripts/local-fork.sh build` does not build or change Better T3. To update it:
+
+1. In `../better-t3`, on `local/custom`: `git fetch origin`, `git merge origin/main`, then `vp i`.
+2. In this repo: `scripts/local-fork.sh guards ../better-t3`.
+3. In `../better-t3/apps/web`: `vp build --outDir /tmp/better-t3-dist --emptyOutDir`. Do not build into `dist` while the app uses it.
+4. In the same folder: `rm -rf /tmp/better-t3-dist-prev && mv dist /tmp/better-t3-dist-prev && mv /tmp/better-t3-dist dist`. The app watches `dist` and reloads. To go back, move the previous build into place again.
+5. In `../better-t3`: `git push fork local/custom:better-t3/custom`.
+
+After each update of this fork, turn Better T3 off and check the look tables below. Then turn it on, open a thread, and send a short message. If this fails, the server is too new for it: turn it off, and update Better T3.
 
 ## Videorc look
 
