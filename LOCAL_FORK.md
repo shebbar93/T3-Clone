@@ -1,6 +1,6 @@
 # Local notes for refurnish
 
-This is a clone of [maria-rcks/refurnish](https://github.com/maria-rcks/refurnish), a custom frontend for the T3 Code desktop app. The local changes are commits on branch `local/custom`, on top of `main`. This file is only on this machine: `.git/info/exclude` hides it from Git.
+This is a clone of [maria-rcks/refurnish](https://github.com/maria-rcks/refurnish), a custom frontend for the T3 Code desktop app. The local changes are commits on branch `local/custom`, on top of `main`. This file and `slow-has.pl` are in Git on that branch.
 
 ## Paths
 
@@ -145,10 +145,8 @@ Do this after an update, on the built CSS. It prints each `:has()` rule that has
 
 ```sh
 cd ~/Documents/Github/personal/refurnish
-perl .git/slow-has.pl apps/web/dist/assets/*.css
+perl slow-has.pl apps/web/dist/assets/*.css
 ```
-
-The script is in `.git`, so Git does not track it. Copy it also before you delete the repo folder.
 
 ## Go back to the last version
 
@@ -162,7 +160,7 @@ Then [build](#build). `local/custom` stays on the newer version. The next update
 ## Reinstall
 
 1. [Turn off](#turn-off) refurnish.
-2. Copy this file and `.git/slow-has.pl` to a different folder. Git does not have them. Push the local commits also: `git push`.
+2. Push the local commits: `git push`.
 3. Delete the repo folder, then clone it:
 
    ```sh
@@ -170,7 +168,7 @@ Then [build](#build). `local/custom` stays on the newer version. The next update
    git clone https://github.com/maria-rcks/refurnish.git
    ```
 
-4. In the new clone, do the setup in [Remotes and push](#remotes-and-push). Then run `git fetch personal` and `git switch -c local/custom --track personal/refurnish/custom`. Copy this file back, copy `slow-has.pl` to `.git`, and add `/LOCAL_FORK.md` to `.git/info/exclude`.
+4. In the new clone, do the setup in [Remotes and push](#remotes-and-push). Then run `git fetch personal` and `git switch -c local/custom --track personal/refurnish/custom`.
 5. [Build](#build), then [turn on](#turn-on).
 
 ## Remove
