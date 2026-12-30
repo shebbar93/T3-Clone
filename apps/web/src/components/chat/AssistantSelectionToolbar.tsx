@@ -18,7 +18,6 @@ import { createPortal } from "react-dom";
 import { resolveShortcutCommand, type ShortcutMatchContext } from "~/keybindings";
 import {
   captureAssistantTextSelection,
-  resolveAssistantCitationEndRect,
   withCiteClick,
   type AssistantCitationSourceAnchor,
 } from "~/lib/assistantTextSelection";
@@ -63,10 +62,8 @@ export function AssistantSelectionToolbar({
     citation: AssistantCitation;
     placement: Pick<
       Parameters<typeof resolveSelectionToolbarPosition>[0],
-      "bounds" | "selection" | "releaseX"
-    > & {
-      anchorRight: number;
-    };
+      "bounds" | "selection" | "anchorLeft" | "releaseX"
+    >;
     sourceAnchor: AssistantCitationSourceAnchor & { range: Range };
   } | null>(null);
   const toolbarRef = useRef<HTMLDivElement>(null);
@@ -124,10 +121,8 @@ export function AssistantSelectionToolbar({
     // an earlier position near the right edge would wrap them sooner.
     toolbar.style.left = "0px";
     toolbar.style.maxWidth = `${resolveSelectionToolbarMaxWidth({ bounds: selection.placement.bounds, viewport })}px`;
-    const { anchorRight, ...placement } = selection.placement;
     const position = resolveSelectionToolbarPosition({
-      ...placement,
-      anchorLeft: anchorRight - toolbar.offsetWidth,
+      ...selection.placement,
       size: { width: toolbar.offsetWidth, height: toolbar.offsetHeight },
       viewport,
     });
@@ -209,7 +204,8 @@ export function AssistantSelectionToolbar({
               viewport,
             ),
           ]),
-          anchorRight: resolveAssistantCitationEndRect(captured).right,
+          // The message's own edge, so selections without a release point share one column.
+          anchorLeft: captured.source.getBoundingClientRect().left,
           releaseX,
         },
       });
