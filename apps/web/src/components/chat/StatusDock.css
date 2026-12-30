@@ -240,14 +240,13 @@
     flex: none;
     width: var(--arrow-half);
   }
-  & > * {
-    translate: calc(-1 * var(--arrow-half));
-  }
-  &:dir(rtl) > * {
-    translate: var(--arrow-half);
+  --arrow-shift: calc(-1 * var(--arrow-half));
+  &:dir(rtl) {
+    --arrow-shift: var(--arrow-half);
   }
 }
 [data-activity="summary"] > * {
+  translate: var(--arrow-shift, none);
   transition: translate 260ms cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 [data-activity="main"] {
