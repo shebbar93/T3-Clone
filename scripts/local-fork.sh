@@ -292,30 +292,50 @@ cmd_selectors() {
 slow_has_css() {
   perl -0777 -ne '
     s{/\*.*?\*/}{ (my $c = $&) =~ tr/\n//cd; $c }gse;
-    while (/:has(\((?:[^()]++|(?1))*\))[^{};,(]*?\*(?!=)/g) {
-      my $line = 1 + (substr($_, 0, $-[0]) =~ tr/\n//);
-      (my $hit = $&) =~ s/\s+/ /g;
-      print "$ARGV:$line: $hit\n";
+    my ($css, @scopes) = ($_, 0);
+    while ($css =~ /([^{};]*)([{};])/g) {
+      my ($text, $end, $start) = ($1, $2, $-[1]);
+      if ($end eq "}") { pop @scopes if @scopes > 1; next }
+      next if $end eq ";";
+      my $parent = $scopes[-1];
+      if ($text =~ /^\s*@/) { push @scopes, $parent; next }
+      (my $sel = $text) =~ s/\\+.//gs;
+      $sel =~ s/\[[^\[\]]*\]/[]/g;
+      $sel =~ s/:has(\((?:[^()]++|(?1))*\))/\x01/g;
+      1 while $sel =~ s/\(([^()]*)\)/join "\x02", grep { \/\x01\/ } split \/,\/, $1/ge;
+      my ($has, $slow) = (0, 0);
+      for my $one (split /,/, $sel) {
+        if ($parent) { $one =~ s/&/\x01/g or $one = "\x01 $one" }
+        $has = 1 if $one =~ /\x01/;
+        $slow = 1 if $one =~ /\x01[^\x02]*\*/;
+      }
+      push @scopes, $has;
+      next unless $slow;
+      $start += length($1) if $text =~ /^(\s+)/;
+      my $line = 1 + (substr($css, 0, $start) =~ tr/\n//);
+      $text =~ s/\s+/ /g;
+      print "$ARGV:$line: ", substr($text, 0, 300), "\n";
       $found = 1;
     }
     END { exit($found ? 0 : 1) }
   ' "$@"
 }
 
-cmd_guards() {
-  local failed=0 file css_files
-  css_files="$(rg --files -g '*.css' -g '*.generated.ts' apps/web/src apps/desktop/src local-fork)"
+has_guards() {
+  local failed=0 css_files dirs=(apps/web/src apps/desktop/src)
+  [ ! -d local-fork ] || dirs+=(local-fork)
+  css_files="$(rg --files -g '*.css' -g '*.generated.ts' "${dirs[@]}")"
   if rg -n -U ':root:(is\(|has\()[^{]*:has\(' $css_files >&2; then
     echo "BACK: :root:has() rule. Remove the :has() part. See the :has() row in LOCAL_FORK.md" >&2
     failed=1
   else
-    ok "no :root:has() rule in web, desktop, or local-fork CSS"
+    ok "no :root:has() rule in CSS"
   fi
   if slow_has_css $css_files >&2; then
     echo "BACK: * on the right of a :has() in CSS. Use a class or attribute in place of *. See the :has() row in LOCAL_FORK.md" >&2
     failed=1
   else
-    ok "no * on the right of a :has() in web, desktop, or local-fork CSS"
+    ok "no * on the right of a :has() in CSS, nested rules included"
   fi
   if rg -n -P -g '!*.test.*' -g '!*.generated.ts' "$SLOW_HAS_VARIANT" apps/web/src apps/desktop/src >&2; then
     echo "BACK: slow :has() Tailwind variant. Use [&:has(b)_.c]: or [:where(.g):has(b)_&_.c]:. See the :has() row in LOCAL_FORK.md" >&2
@@ -323,6 +343,18 @@ cmd_guards() {
   else
     ok "no slow :has() Tailwind variant in web or desktop"
   fi
+  return "$failed"
+}
+
+cmd_guards() {
+  local failed=0 file
+  if [ -n "${1:-}" ]; then
+    [ -d "$1/apps/web/src" ] || die "$1 is not a T3 Code checkout"
+    cd "$1"
+    has_guards || die "slow :has() rules in $1"
+    return
+  fi
+  has_guards || failed=1
   for file in apps/web/src/index.css apps/web/src/components/chat/MermaidDiagram.tsx apps/mobile/src/native/MermaidCodeBlock.tsx; do
     if rg -q 'pele-radius' "$file"; then
       ok "Pele look in $file"
@@ -395,7 +427,7 @@ Usage: $0 <command>
   build [--allow-dirty]   Build the zip, install to $APP, sign, verify
   verify                  Verify the installed app
   selectors               Check that Videorc selectors still exist in apps/web/src
-  guards                  Check that merged upstream code did not undo local fixes
+  guards [dir]            Check that merged upstream code did not undo local fixes. With dir, only the :has() checks there
   keybindings [file]      List commands in keybindings.json that this branch does not know (read only)
   upstream-status         Show which local changes upstream now has
   themes [--apply]        Show, or publish, the Videorc environment themes in ~/.t3/userdata/themes
@@ -409,7 +441,7 @@ case "${1:-}" in
   build) shift; cmd_build "$@" ;;
   verify) cmd_verify ;;
   selectors) cmd_selectors ;;
-  guards) cmd_guards ;;
+  guards) shift; cmd_guards "$@" ;;
   keybindings) shift; cmd_keybindings "$@" ;;
   upstream-status) cmd_upstream_status ;;
   themes) shift; cmd_themes "$@" ;;
