@@ -199,6 +199,12 @@ function getInitialWindowBackgroundColor(shouldUseDarkColors: boolean): string {
   return shouldUseDarkColors ? "#000000" : "#ffffff";
 }
 
+const MACOS_GLASS_OPTIONS = {
+  vibrancy: "under-window",
+  visualEffectState: "active",
+  backgroundColor: "#00000000",
+} as const satisfies Electron.BrowserWindowConstructorOptions;
+
 type DisplayBounds = Pick<Electron.Rectangle, "x" | "y" | "width" | "height">;
 
 // A window snapped to a display edge can be reported 1px past that edge.
@@ -599,6 +605,7 @@ export const make = Effect.gen(function* () {
   // process and state. One IPC call from the app's top frame buys one window with that name.
   const allowedThreadPopoutNames = new Set<string>();
   const threadPopouts = new Map<string, Electron.BrowserWindow>();
+  const glassWindows = new WeakSet<Electron.BrowserWindow>();
   // The same rule as `workingKey` in the page's threadPopoutStore, which picks a capture's thread.
   let workingPopout: Electron.BrowserWindow | null = null;
   const workingThreadPopout = Effect.sync(() =>
@@ -683,8 +690,9 @@ export const make = Effect.gen(function* () {
       minHeight: DesktopAppSettings.MIN_MAIN_WINDOW_SIZE.height,
       show: false,
       autoHideMenuBar: true,
-      ...(environment.platform === "darwin" ? { disableAutoHideCursor: true } : {}),
-      backgroundColor: getInitialWindowBackgroundColor(shouldUseDarkColors),
+      ...(environment.platform === "darwin"
+        ? { disableAutoHideCursor: true, ...MACOS_GLASS_OPTIONS }
+        : { backgroundColor: getInitialWindowBackgroundColor(shouldUseDarkColors) }),
       ...iconOption,
       title: environment.displayName,
       ...getWindowTitleBarOptions(shouldUseDarkColors, environment.platform),
@@ -711,6 +719,7 @@ export const make = Effect.gen(function* () {
     pendingMainReveals.set(window, Effect.void);
     yield* rendererHistory.register(window.webContents, { surface: "main" });
     if (environment.platform === "darwin") {
+      glassWindows.add(window);
       window.setAutoHideCursor(false);
     }
     let boundsPersistFiber: Fiber.Fiber<void, never> | undefined;
@@ -983,7 +992,9 @@ export const make = Effect.gen(function* () {
           minWidth: DesktopAppSettings.MIN_MAIN_WINDOW_SIZE.width,
           minHeight: DesktopAppSettings.MIN_MAIN_WINDOW_SIZE.height,
           autoHideMenuBar: true,
-          backgroundColor: window.getBackgroundColor(),
+          ...(environment.platform === "darwin"
+            ? MACOS_GLASS_OPTIONS
+            : { backgroundColor: window.getBackgroundColor() }),
           ...iconOption,
           // The chat draws its own header, like the main window.
           ...getWindowTitleBarOptions(shouldUseDarkColors, environment.platform),
@@ -1077,6 +1088,7 @@ export const make = Effect.gen(function* () {
         runFork(zoomWindow(window, direction));
       });
       if (environment.platform === "darwin") {
+        glassWindows.add(popout);
         syncMacosWindowButtons(popout);
         // The page that draws the pop-out runs in this window, so it hears the pop-out's state here.
         // A pop-out opened from a full screen window starts full screen without an enter event.
@@ -1756,10 +1768,18 @@ export const make = Effect.gen(function* () {
     syncAppearance: Effect.gen(function* () {
       shouldUseDarkColors = yield* electronTheme.shouldUseDarkColors;
       yield* electronWindow.syncAllAppearance((window, { titleBarOverlay }) =>
-        syncWindowAppearance(window, titleBarOverlay, shouldUseDarkColors, environment.platform),
+        glassWindows.has(window)
+          ? Effect.void
+          : syncWindowAppearance(
+              window,
+              titleBarOverlay,
+              shouldUseDarkColors,
+              environment.platform,
+            ),
       );
       // Chromium makes a pop-out's window, so ElectronWindow does not know it has an overlay.
       for (const popout of threadPopouts.values()) {
+        if (glassWindows.has(popout)) continue;
         yield* syncWindowAppearance(popout, true, shouldUseDarkColors, environment.platform);
       }
     }).pipe(Effect.withSpan("desktop.window.syncAppearance")),
