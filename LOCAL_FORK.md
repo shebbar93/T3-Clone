@@ -70,7 +70,7 @@ Run `scripts/local-fork.sh` with no command to see all commands.
 | `origin`                 | `paolo-auletta/better-t3`. Read only for this account                                 |
 | `fork`                   | `shebbar93/T3-Clone`. Local branch `local/custom` pushes to branch `better-t3/custom` |
 
-While it is on, the app does not show the web changes in this repo. Branch `local/custom` has copies of the smooth caret, the font features, the HTML document title change, thread details hidden by default, the composer wave, the `composer.focus`, `thread.firstWorking`, and `diff.latestTurn` keys, the Pele look, the boxed tables, and the `:has()` changes with the Tailwind pin. When you change one of these here, change it there too.
+While it is on, the app does not show the web changes in this repo. Branch `local/custom` has copies of the smooth caret, the font features, the HTML document title change, thread details hidden by default, the composer wave, the `composer.focus`, `thread.firstWorking`, and `diff.latestTurn` keys, the Pele look, the boxed tables, and the `:has()` changes with the Tailwind pin. When you change one of these here, change it there too, and in `../j3-code` (see [J3 frontend](#j3-frontend)).
 
 `scripts/local-fork.sh build` does not build or change Better T3. To update it:
 
@@ -81,6 +81,37 @@ While it is on, the app does not show the web changes in this repo. Branch `loca
 5. In `../better-t3`: `git push fork local/custom:better-t3/custom`.
 
 After each update of this fork, turn Better T3 off and check the look tables below. Then turn it on, open a thread, and send a short message. If this fails, the server is too new for it: turn it off, and update Better T3.
+
+## J3 frontend
+
+[J3 Code](https://github.com/jeremy-prt/j3-code) is a second optional custom frontend. It is a separate clone at `../j3-code`, and no code from the clone is in this branch. It replaces only the web build, as Better T3 does. It was examined at commit `a50427060`, which is based on T3 `v0.1.18`.
+
+- **Turn on:** **View > Use Custom Frontend…**, paste `/Users/srinidhi.hebbar/Documents/Github/personal/j3-code/apps/web/dist`, then **Trust and Use**.
+- **Turn off:** **View > Restore Bundled Frontend**.
+- **Compare with J3 without the local changes:** paste `/Users/srinidhi.hebbar/Documents/Github/personal/j3-code-dist-baseline`.
+
+| Remote in `../j3-code` | Use                                                             |
+| ---------------------- | --------------------------------------------------------------- |
+| `origin`               | `jeremy-prt/j3-code`, branch `j3`. Read only for this account   |
+| `better-t3`            | The local clone `../better-t3`, the source of the local changes |
+
+Local branch `local/custom` is not pushed anywhere, so this Mac has the only copy. It has the same local changes as Better T3. The composer wave shows only with the Drafting themes. The activity pill labels and shimmer are not there: J3 has no pill and has its own shimmer.
+
+These do not work here:
+
+- The subchat tree and the update notice. They need the J3 desktop app.
+- J3 Glass transparency in thread pop-outs. J3 has the same limit.
+
+Do not run `j3/installer.sh` or `j3/theme.sh` in `../j3-code`. They write to `~/.j3-code`.
+
+`scripts/local-fork.sh build` does not build or change J3. To update it:
+
+1. In `../j3-code`, on `local/custom`: `git fetch origin`, `git merge origin/j3`, then `vp i`.
+2. In this repo: `scripts/local-fork.sh guards ../j3-code`.
+3. In `../j3-code/apps/web`: `vp build --outDir /tmp/j3-dist --emptyOutDir`. Do not build into `dist` while the app uses it.
+4. In the same folder: `rm -rf /tmp/j3-dist-prev && mv dist /tmp/j3-dist-prev && mv /tmp/j3-dist dist`. The app watches `dist` and reloads. To go back, move the previous build into place again.
+
+After each update of this fork, do the same check as for Better T3. If it fails, turn J3 off, and update J3.
 
 ## Videorc look
 
