@@ -587,7 +587,7 @@ function AutomationMessageRow({
       <UserMessageDeliveryMarker row={row} />
       <div
         className={cn(
-          "min-w-0 max-w-[80%] rounded-2xl bg-message text-message-foreground",
+          "min-w-0 max-w-[80%] rounded-2xl bg-message text-message-foreground [--code-block-backdrop:var(--message-surface)]",
           BUBBLE_CHIP_CLASS_NAME,
           expanded && "w-full",
         )}
@@ -1318,7 +1318,9 @@ function UserTimelineRow({
             : !mediaOnly &&
                 !fileCardsOnly &&
                 !audioOnly &&
-                (delivery?.state === "unread" ? "message-pending" : "bg-message"),
+                (delivery?.state === "unread"
+                  ? "message-pending"
+                  : "bg-message [--code-block-backdrop:var(--message-surface)]"),
           !folded && !mediaOnly && !fileCardsOnly && !audioOnly && "p-3",
           tabOnBubble && blockAboveBubble && !tabFitsBesideBlock && "mt-7.5",
           // Room for the tab on a one-word message.

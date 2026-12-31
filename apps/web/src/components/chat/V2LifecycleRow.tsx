@@ -892,11 +892,10 @@ export function PendingMergeBackRow() {
   );
 }
 
-export function HandoffRow(props: {
+function HandoffRow(props: {
   readonly environmentId: EnvironmentId;
   readonly endpoints: HandoffEndpoints;
   readonly providers: ReadonlyArray<ServerProvider>;
-  readonly pending?: boolean;
   readonly failed?: boolean;
   readonly showDivider?: boolean;
 }) {
@@ -907,9 +906,9 @@ export function HandoffRow(props: {
   const namesSource = fromEndpoints.length === 1;
   return (
     <TimelineContextRow
-      state={props.failed ? "failed" : props.pending ? "live" : "done"}
+      state={props.failed ? "failed" : "done"}
       showDivider={props.showDivider ?? true}
-      label={props.pending ? gt`Context handoff pending` : gt`Context handoff`}
+      label={gt`Context handoff`}
       detail={
         <span className="inline-flex min-w-0 flex-wrap items-center gap-x-2.5">
           {fromEndpoints.map((endpoint) => (

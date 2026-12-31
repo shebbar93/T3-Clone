@@ -36,6 +36,8 @@ On web and desktop, charts, usage meters, loading images, and the Planet version
 
 On web and desktop, choose **Add theme** in **Settings → Appearance** to create or import a theme. Open a theme’s menu to edit or export it as JSON. An imported VS Code theme also colors code with its syntax colors.
 
+On mobile, choose **Add theme** in **Settings → Appearance** to create a theme, or to add a T3 Code or VS Code theme from a file or copied JSON. It stays on that device. Custom CSS and syntax colors do not apply on mobile.
+
 ### Custom CSS
 
 Open **Custom CSS** in the theme editor for styling beyond palette colors. Custom CSS is saved with the theme and included in exports.

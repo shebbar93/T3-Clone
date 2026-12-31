@@ -3,6 +3,7 @@ import { isElectron } from "~/env";
 import { isMacPlatform, isWindowsPlatform, normalizeSearchText } from "~/lib/utils";
 import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
 import { STATIC_KEYBINDING_COMMANDS, type KeybindingCommand } from "@t3tools/contracts/keybindings";
+import { hiddenSettingsTitle } from "@t3tools/client-runtime/hidden-settings";
 import { languageSearchTerms } from "@t3tools/client-runtime/locales";
 import type { EnvironmentConnectionPhase } from "@t3tools/client-runtime/connection";
 import {
@@ -80,6 +81,8 @@ export interface SettingsSearchItem {
   readonly peerLinksOnly?: boolean;
   readonly fastWorktreeCheckoutOnly?: boolean;
   readonly deleteOldToolCallsOnly?: boolean;
+  /** Listed only while the hidden Labs section shows. */
+  readonly hiddenOnly?: boolean;
   readonly agentFeedbackOnly?: boolean;
   readonly textGeneratorsOnly?: boolean;
   readonly secondary?: boolean;
@@ -98,6 +101,7 @@ export interface SettingsSearchAvailability {
   readonly hasPeerLinkHost?: boolean;
   readonly hasFastWorktreeCheckoutEnvironment?: boolean;
   readonly hasDeleteOldToolCallsEnvironment?: boolean;
+  readonly hiddenSettingsVisible?: boolean;
   readonly hasAgentFeedbackEnvironment?: boolean;
   /** An environment without a provider allow-list, which hides text generators. */
   readonly hasTextGeneratorsEnvironment?: boolean;
@@ -650,7 +654,7 @@ const SETTINGS_ROWS = [
     id: "boring-sidebar",
     title: msg("Boring sidebar (group by project)"),
     to: "/settings/sidebar",
-    searchTerms: [msg("beta folders project tree classic sidebar")],
+    searchTerms: [msg("folders project tree classic sidebar")],
   },
   {
     id: "thread-groups",
@@ -682,7 +686,7 @@ const SETTINGS_ROWS = [
     to: "/settings/sidebar",
     // Shown inside the boring sidebar row only while it is on, so search lands on the parent.
     targetId: "boring-sidebar",
-    searchTerms: [msg("beta boring sidebar folder rows multiline branch pull request details")],
+    searchTerms: [msg("boring sidebar folder rows multiline branch pull request details")],
   },
   {
     id: "broadcast-mode",
@@ -701,6 +705,7 @@ const SETTINGS_ROWS = [
     id: "fold-background-updates",
     title: msg("Fold background updates"),
     to: "/settings/labs",
+    hiddenOnly: true,
     searchTerms: [msg("beta collapse hide subagent review pull request watch status replies chat")],
   },
 
@@ -763,15 +768,6 @@ const SETTINGS_ROWS = [
     searchTerms: [msg("beta workflow durable runs automation steps schedule webhook folder")],
   },
   {
-    id: "workflow-skipped-runs",
-    title: msg("Skipped runs kept"),
-    to: "/settings/labs",
-    // Shown only while workflows are on, so search lands on the switch that turns them on.
-    targetId: "workflows-beta",
-    scope: "environment-defaults",
-    searchTerms: [msg("workflow history retention delete old skipped runs webhook")],
-  },
-  {
     id: "background-compaction-beta",
     title: msg("Background compaction"),
     to: "/settings/labs",
@@ -786,7 +782,10 @@ const SETTINGS_ROWS = [
     to: "/settings/worktrees",
     scope: "environment-defaults",
     fastWorktreeCheckoutOnly: true,
-    searchTerms: [msg("beta fast worktree checkout clone apfs copy-on-write cache macos speed")],
+    searchTerms: [
+      msg({ context: "settings section about creating worktrees" })`Creation`,
+      msg("fast worktree checkout clone apfs copy-on-write cache macos speed"),
+    ],
   },
   {
     id: "delete-old-tool-calls",
@@ -865,6 +864,12 @@ const SETTINGS_ROWS = [
     ],
   },
   {
+    id: "speech-cleanup-instructions",
+    title: msg("Cleanup instructions"),
+    to: "/settings/voice",
+    searchTerms: [msg("Custom cleanup instructions")],
+  },
+  {
     id: "speech-post-processing-model",
     title: msg("Cleanup model"),
     to: "/settings/voice",
@@ -875,7 +880,7 @@ const SETTINGS_ROWS = [
     id: "speech-correction-word",
     title: msg("Correction cue"),
     to: "/settings/voice",
-    searchTerms: [msg("speech voice cleanup sorry scratch that fix mistake")],
+    searchTerms: [msg("Cleanup"), msg("speech voice cleanup sorry scratch that fix mistake")],
   },
   {
     id: "speech-silence-filtering",
@@ -1204,6 +1209,10 @@ const SETTINGS_ROWS = [
       msg(
         "balanced performance battery saver advanced git fetch provider health refresh host power monitor idle policy",
       ),
+      msg("Balanced"),
+      msg("Performance"),
+      msg("Battery saver"),
+      msg({ context: "background activity power profile" })`Advanced`,
     ],
   },
   {
@@ -2134,7 +2143,12 @@ const SETTINGS_SUBSECTIONS = {
   },
   "voice-cleanup": {
     title: msg("Cleanup"),
-    rows: ["speech-post-processing", "speech-post-processing-model", "speech-correction-word"],
+    rows: [
+      "speech-post-processing",
+      "speech-cleanup-instructions",
+      "speech-post-processing-model",
+      "speech-correction-word",
+    ],
   },
   "voice-advanced": {
     title: msg("Advanced"),
@@ -2146,13 +2160,12 @@ const SETTINGS_SUBSECTIONS = {
     rows: [
       "broadcast-mode",
       "thread-popout-windows",
-      "fold-background-updates",
       "workflows-beta",
-      "workflow-skipped-runs",
       "background-compaction-beta",
       "keep-running-in-tray",
     ],
   },
+  "hidden-settings": { title: hiddenSettingsTitle, rows: ["fold-background-updates"] },
   about: { title: msg("App"), rows: ["cli-command", "mobile-app", "welcome-page"] },
 } satisfies Record<string, { title: string | Msg; rows: SettingsSearchItemId[] }>;
 
@@ -2352,6 +2365,7 @@ export function filterAvailableSettingsSearchItems(
       (!item.fastWorktreeCheckoutOnly ||
         availability.hasFastWorktreeCheckoutEnvironment === true) &&
       (!item.deleteOldToolCallsOnly || availability.hasDeleteOldToolCallsEnvironment === true) &&
+      (!item.hiddenOnly || availability.hiddenSettingsVisible === true) &&
       (!item.agentFeedbackOnly || availability.hasAgentFeedbackEnvironment === true) &&
       (!item.textGeneratorsOnly || availability.hasTextGeneratorsEnvironment === true) &&
       (!item.secretProvidersOnly || availability.hasSecretProvidersEnvironment === true),

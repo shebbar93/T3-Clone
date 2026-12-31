@@ -1592,6 +1592,7 @@ export function VoiceSettingsPanel() {
           : !model || model.state === "missing-model"
             ? "speech-models"
             : undefined,
+        "speech-cleanup-instructions": cleanupEnabled ? undefined : "speech-post-processing",
         "speech-post-processing-model":
           cleanupEnabled && settingsScope ? undefined : "speech-post-processing",
         "speech-correction-word": cleanupEnabled ? undefined : "speech-post-processing",
@@ -2005,6 +2006,7 @@ export function VoiceSettingsPanel() {
         {cleanupEnabled ? (
           <>
             <SettingsRow
+              {...setting("speech-cleanup-instructions")}
               title={gt`Instructions`}
               devicePreference
               description={

@@ -1,8 +1,10 @@
+import { isHiddenSettingsPhrase } from "@t3tools/client-runtime/hidden-settings";
 import { useNavigate, useLocation } from "@tanstack/react-router";
 import { T, useGT, useMessages } from "gt-react";
 import { SearchIcon, XIcon } from "lucide-react";
 import { useId, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
 
+import { updateClientSettings } from "../../hooks/useSettings";
 import { Button } from "../ui/button";
 import { Kbd } from "../ui/kbd";
 import { PickerRowContent } from "../ui/picker-row-content";
@@ -19,6 +21,7 @@ import {
   revealSettingsSearchTarget,
   searchSettings,
   SETTINGS_SECTION_LABELS,
+  type SettingsPath,
   type SettingsSearchItem,
 } from "./settingsSearch";
 import { SETTINGS_SECTION_ICONS } from "./settingsSectionIcons";
@@ -64,27 +67,35 @@ export function SettingsSearch({
     setActiveResultIndex(maxResultIndex);
   }
 
-  const changeQuery = (next: string) => {
-    setQuery(next);
-    setScrollActiveResult(true);
-    setActiveResultIndex(0);
-  };
-  const openResult = (item: SettingsSearchItem) => {
-    const targetId = item.targetId ?? item.id;
-    revealSettingsSearchTarget(targetId);
+  const openTarget = (to: SettingsPath, targetId: string) => {
     onNavigate?.();
-    if (pathname === item.to && currentHash.replace(/^#/, "") === targetId) {
+    if (pathname === to && currentHash.replace(/^#/, "") === targetId) {
       scrollToSettingsTarget(targetId);
       return;
     }
     void navigate({
-      to: item.to,
+      to,
       hash: targetId,
       // From the overview the page is a step forward; between pages it replaces the one shown.
       replace: variant !== "page",
       hashScrollIntoView: false,
       state: { settingsTargetHighlight: true },
     });
+  };
+  const changeQuery = (next: string) => {
+    const opensHiddenSettings = isHiddenSettingsPhrase(next);
+    setQuery(opensHiddenSettings ? "" : next);
+    setScrollActiveResult(true);
+    setActiveResultIndex(0);
+    if (opensHiddenSettings) {
+      void updateClientSettings({ hiddenSettingsUnlocked: true });
+      openTarget("/settings/labs", "hidden-settings");
+    }
+  };
+  const openResult = (item: SettingsSearchItem) => {
+    const targetId = item.targetId ?? item.id;
+    revealSettingsSearchTarget(targetId);
+    openTarget(item.to, targetId);
   };
   const moveActive = (step: 1 | -1) => {
     const next = (activeResultIndex + step + results.length) % results.length;

@@ -3231,6 +3231,12 @@ code {
   cursor: pointer;
 }
 
+/* Otherwise Shift+Up on a first line with a checkbox selects nothing. Not while the pointer is
+   down, so a drag that ends on a checkbox still selects its line. */
+.composer-tiptap:not(:active) li[data-checked] > label {
+  user-select: none;
+}
+
 .composer-tiptap li[data-checked] > label input[type="checkbox"] {
   display: block;
   margin: 0;
@@ -3326,7 +3332,8 @@ code {
   color: var(--muted-foreground);
   /* Mixed from the text, not the bubble: a theme's bubble can sit right on the background, and a
      fill fainter than that left the message with no card at all. */
-  background: color-mix(in srgb, var(--foreground) 3.5%, var(--background));
+  --code-block-backdrop: color-mix(in srgb, var(--foreground) 3.5%, var(--background));
+  background: var(--code-block-backdrop);
   border: 1px solid color-mix(in srgb, var(--foreground) 10%, transparent);
   &[data-user-message-bubble] {
     background: color-mix(in srgb, var(--foreground) 3.5%, var(--background)) !important;
