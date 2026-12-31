@@ -92,6 +92,28 @@ for (const file of jsonFiles(environmentDir)) {
   }
 }
 
+const j3Dir = NodePath.join(here, "themes", "j3");
+const environmentIdPath = NodePath.join(themesDir, "..", "environment-id");
+for (const file of jsonFiles(j3Dir)) {
+  if (!NodeFS.existsSync(environmentIdPath)) fail(`${environmentIdPath} not found`);
+  const environmentId = NodeFS.readFileSync(environmentIdPath, "utf8").trim();
+  if (environmentId === "") fail(`${environmentIdPath} is empty`);
+  const text = NodeFS.readFileSync(NodePath.join(j3Dir, file), "utf8").replaceAll(
+    "__LOCAL_ENVIRONMENT_ID__",
+    environmentId,
+  );
+  const theme: Record<string, unknown> = JSON.parse(text);
+  const themeCss = String(theme.css);
+  if (themeCssLoadsRemoteFiles(themeCss)) fail(`${file} loads remote files`);
+  outputs.push({
+    id: file.slice(0, -".json".length),
+    name: String(theme.name),
+    source: `j3 ${file}`,
+    css: themeCss,
+    text,
+  });
+}
+
 if (themeCssLoadsRemoteFiles(css)) fail("videorc-theme.css loads remote files");
 if (themeCssLoadsRemoteFiles(draftingCss)) fail("drafting.css loads remote files");
 if (themeCssLoadsRemoteFiles(draftingFlatCss)) fail("drafting-flat.css loads remote files");
