@@ -32,7 +32,6 @@ import {
 } from "./ThreadDockBackground";
 import { selectRunningTurnRows, selectTurnWaitsOnSubagents } from "./threadSelections";
 import { toSubagentElapsedInput } from "./threadSubagentsPanel.logic";
-import { LiveLabel } from "./TimelineRowParts";
 import { TraceSignal } from "./TraceSignal";
 import { tracePattern } from "./TraceSignal.logic";
 import { formatWorkingTimerNow } from "./TimelineWorkGroupRows.logic";
@@ -59,28 +58,25 @@ const MAX_AGENT_ROWS = 4;
 
 const STEP_DWELL_MS = 1000;
 
-/**
- * Holds each step long enough to read, then moves to whatever runs by then, so a burst of quick
- * calls does not flicker by. The gap between two calls keeps the former one. Thinking and writing
- * show at once.
- */
 function useSettledStep(step: ThreadDockStep | null): ThreadDockStep | null {
-  const [shown, setShown] = useState({ step, at: 0 });
-  const id = step?.id ?? null;
-  const shownId = shown.step?.id ?? null;
-  const immediate = step !== null && step.kind !== "tool";
+  const [shown, setShown] = useState<{ step: ThreadDockStep | null; at: number }>(() => ({
+    step: step?.kind === "thinking" ? null : step,
+    at: performance.now(),
+  }));
+  // Consecutive reasoning chunks are one uninterrupted thinking period.
+  const key = step?.kind === "tool" ? step.id : step?.kind;
+  const shownKey = shown.step?.kind === "tool" ? shown.step.id : shown.step?.kind;
   const show = useEffectEvent(() => setShown({ step, at: performance.now() }));
   // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- pace the activity label without queueing obsolete intermediate steps
   useEffect(() => {
-    if (id === shownId) return;
-    const held = performance.now() - shown.at;
-    const timer = window.setTimeout(
-      show,
-      immediate ? 0 : id === null ? STEP_DWELL_MS : Math.max(0, STEP_DWELL_MS - held),
-    );
+    if (key === shownKey) return;
+    const remaining =
+      shown.step?.kind === "tool" ? STEP_DWELL_MS - (performance.now() - shown.at) : 0;
+    const delay = key === "thinking" || key === undefined ? STEP_DWELL_MS : Math.max(0, remaining);
+    const timer = window.setTimeout(show, delay);
     return () => window.clearTimeout(timer);
-  }, [id, shownId, shown.at, immediate]);
-  return immediate || id === shownId ? step : shown.step;
+  }, [key, shownKey, shown]);
+  return key === shownKey ? step : shown.step;
 }
 
 function Diff({ totals }: { totals: TurnChanges["totals"] }) {
@@ -348,8 +344,8 @@ export function ThreadDockActivityFace({
               <ThreadBackgroundLabel view={waiting} open={open} />
             </span>
           ) : (
-            <span key={label} className="-mx-0.5 max-w-73 truncate px-0.5">
-              {done ? label : <LiveLabel>{label}</LiveLabel>}
+            <span key={label} className="max-w-72 truncate">
+              {label}
             </span>
           )}
           {done ? (

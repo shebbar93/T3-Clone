@@ -1,4 +1,3 @@
-import { ActivityShimmerOverlay } from "./TimelineRowParts";
 import { TraceSignal } from "./TraceSignal";
 import { T, msg, useGT, useMessages } from "gt-react";
 import { type MessageResolver } from "~/i18n/messages";
@@ -7,7 +6,7 @@ import type { WorktreeSetupSnapshot, WorktreeSetupStage } from "@t3tools/contrac
 import { worktreeSetupStageLabel } from "@t3tools/client-runtime/contract-labels";
 import { formatDuration } from "@t3tools/shared/orchestrationTimingCopy";
 import { LaptopIcon, TerminalIcon, XIcon, ChevronDownIcon, ChevronRightIcon } from "lucide-react";
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 
 import { Button } from "~/components/ui/button";
 import { MiddleTruncate } from "../ui/middle-truncate";
@@ -70,6 +69,19 @@ function stageRowClassName(status: WorktreeSetupStage["status"]): string {
   return cn("text-secondary-label", status === "pending" && "opacity-40");
 }
 
+function ShimmerOverlay({ children }: { children: ReactNode }) {
+  return (
+    <span
+      aria-hidden
+      className="live-activity-focus pointer-events-none absolute inset-y-0 select-none"
+    >
+      <span className="live-activity-focus-counter block">
+        <span className="live-activity-focus-aligned block text-foreground">{children}</span>
+      </span>
+    </span>
+  );
+}
+
 function headerLabel(snapshot: WorktreeSetupSnapshot, resolve: MessageResolver): string {
   switch (snapshot.phase) {
     case "running":
@@ -116,7 +128,7 @@ function SetupHeaderRow({
           className="relative min-w-0 shrink overflow-hidden whitespace-nowrap"
         >
           <span className="block truncate">{text}</span>
-          {running ? <ActivityShimmerOverlay>{text}</ActivityShimmerOverlay> : null}
+          {running ? <ShimmerOverlay>{text}</ShimmerOverlay> : null}
         </span>
         <span className="ml-auto shrink-0 text-xs text-muted-foreground empty:hidden">
           <Elapsed
@@ -172,7 +184,7 @@ function StageRow({
           className={cn("relative block truncate", stageRowClassName(stage.status))}
         >
           {label}
-          {running ? <ActivityShimmerOverlay>{label}</ActivityShimmerOverlay> : null}
+          {running ? <ShimmerOverlay>{label}</ShimmerOverlay> : null}
         </span>
       }
       trailing={
