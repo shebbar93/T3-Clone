@@ -21,7 +21,7 @@ import type { ComposerHandleRef } from "../../composerHandleContext";
 import { isRightPanelShortcutBlockedByContextMenu } from "../../shortcuts/rightPanelShortcuts";
 import type { BranchToolbarHandle } from "../BranchToolbar";
 import { setThreadFindSelection } from "./threadFindStore";
-import { isInsideComposerFloatingLayer } from "./composerEventScope";
+import { isInsideComposerFloatingLayer, isStashCloseKey } from "./composerEventScope";
 import {
   ESCAPE_LAYER_SELECTOR,
   eventPathContainsSelector,
@@ -233,6 +233,7 @@ export function useChatShortcuts(input: ChatShortcutsInput) {
       return;
     }
     const doc = eventDocument(event);
+    if (isStashCloseKey(event) && doc.querySelector('[data-composer-stash-drawer="true"]')) return;
     const { keybindings } = input;
     if (preventRepeatedTerminalCloseShortcut(event, keybindings)) {
       event.stopPropagation();

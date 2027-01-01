@@ -579,7 +579,7 @@ function CleanupModelRow() {
                   settingLabel={gt`Cleanup model`}
                   getModelDisabledReason={modelDisabledReason}
                   onInstanceModelChange={(instanceId, model) =>
-                    setModel(pickModelSelection(selection, instanceId, model))
+                    setModel(pickModelSelection(selection, instanceId, model, instanceEntries))
                   }
                 />
                 <TraitsPicker
@@ -1320,7 +1320,7 @@ function TranscriptionTest(props: {
                   size="icon-xs"
                   variant="ghost-muted"
                   aria-label={gt`Test model`}
-                  disabled={!speech.available || !idle}
+                  disabled={!speech.available || speech.destinationDisconnected || !idle}
                   onPointerEnter={speech.prewarm}
                   onFocus={speech.prewarm}
                   onClick={() => {
@@ -1330,7 +1330,7 @@ function TranscriptionTest(props: {
                 />
               }
               label={
-                speech.available
+                speech.available && !speech.destinationDisconnected
                   ? gt`Test model`
                   : speech.status?.supported === false
                     ? speech.status.reason

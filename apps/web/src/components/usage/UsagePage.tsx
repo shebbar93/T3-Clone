@@ -55,6 +55,7 @@ import { enumerateDays, enumerateHourStarts, makeWindow } from "@t3tools/shared/
 import { formatUsageContractMismatch, usageSourceMessages } from "@t3tools/shared/usageFormatCopy";
 import { Button } from "../ui/button";
 import { ProjectPinButton } from "../ProjectPinButton";
+import { isLayerOpenAboveAppModal } from "../chat/composerFocusRedirect";
 import {
   Menu,
   MenuCheckboxItem,
@@ -315,6 +316,7 @@ export function UsagePage() {
       return;
 
     const command = resolveUsageShortcut(event, keybindings);
+    if (isLayerOpenAboveAppModal()) return;
     if (pinned !== null && usageEscapeCloses(event)) {
       event.preventDefault();
       event.stopPropagation();
@@ -338,12 +340,12 @@ export function UsagePage() {
       (command !== null || usageShortcutBlocked(event.target)
         ? undefined
         : steppedMetric(event, metric));
-    if (!nextMetric && !periodOption) return;
+    if (!nextMetric && (!periodOption || showingLimits)) return;
 
     event.preventDefault();
     event.stopPropagation();
     if (nextMetric) selectMetric(nextMetric);
-    if (periodOption && !showingLimits) selectWindow(periodOption.days);
+    if (periodOption) selectWindow(periodOption.days);
   });
 
   // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- window capture keydown listener for usage metric, period, and close shortcuts

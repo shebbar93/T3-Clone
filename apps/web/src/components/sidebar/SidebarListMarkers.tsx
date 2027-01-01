@@ -145,6 +145,7 @@ export function SidebarSectionLabel(props: { name: string; label: string; count:
 export function SidebarSectionHeader(props: {
   marker: "groups-header" | "idle-header" | "working-header" | "snoozed-header" | "settled-header";
   label: string;
+  action?: ReactNode;
   /** A muted trailing count. */
   count: number;
   className?: string;
@@ -159,7 +160,11 @@ export function SidebarSectionHeader(props: {
       marker={props.marker}
       data-testid={`sidebar-${props.marker}`}
       data-shelf-heading={props.toggle ? shelf : undefined}
-      className={cn("relative", SECTION_HEADER_CLASS_NAME, props.className)}
+      className={cn(
+        "relative group/shelf flex items-center",
+        SECTION_HEADER_CLASS_NAME,
+        props.className,
+      )}
     >
       <CollapsibleSectionHeader
         data-sidebar-row={toggle ? `shelf:${shelf}` : undefined}
@@ -173,6 +178,7 @@ export function SidebarSectionHeader(props: {
       >
         {props.label}
       </CollapsibleSectionHeader>
+      {props.action}
     </SortableSidebarMarker>
   );
 }

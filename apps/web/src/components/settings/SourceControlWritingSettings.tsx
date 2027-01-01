@@ -351,6 +351,7 @@ export function SourceControlWriterModelRow() {
                       mixedWriterModel ? null : activeSelection,
                       instanceId,
                       model,
+                      writerEntries,
                     ),
                   });
                 }}

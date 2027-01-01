@@ -1,3 +1,4 @@
+import { defaultTapKey, supportsDictationTap, useDictationTap } from "../../speech/dictationTap";
 import { defaultRegionKey, useRegionShortcut } from "../files/regionShortcut";
 import { shortcutConflictKey } from "../../keybindings";
 import { thrownErrorMessage } from "@t3tools/client-runtime/errors";
@@ -1200,6 +1201,46 @@ const KeybindingSettingsRow = memo(function KeybindingSettingsRow(props: Keybind
   );
 });
 
+function DictationTapRow() {
+  const gt = useGT();
+  const [key, setKey] = useDictationTap();
+  const label = gt`Tap to toggle dictation`;
+  const options = [
+    ["MetaRight", gt`Right ⌘`],
+    ["AltRight", gt`Right ⌥`],
+    ["ControlRight", gt`Right ⌃`],
+    ["off", gt`Off`],
+  ] as const;
+  return (
+    <div
+      data-slot="settings-row"
+      className="flex min-h-8 items-center justify-between gap-4 py-1.5"
+    >
+      <div className="flex min-w-0 items-center gap-2">
+        <h3 className="text-sm font-medium">{label}</h3>
+        {key !== defaultTapKey && <SourceBadge source="Custom" />}
+      </div>
+      <Select
+        value={key}
+        onValueChange={(next) => {
+          if (next) setKey(next);
+        }}
+      >
+        <SelectTrigger size="sm" className="w-32 shrink-0" aria-label={label}>
+          <SelectValue>{options.find(([value]) => value === key)?.[1]}</SelectValue>
+        </SelectTrigger>
+        <SelectPopup align="end" alignItemWithTrigger={false}>
+          {options.map(([value, name]) => (
+            <SelectItem key={value} value={value}>
+              {name}
+            </SelectItem>
+          ))}
+        </SelectPopup>
+      </Select>
+    </div>
+  );
+}
+
 /** Commenting on a region is a feature of this device, so its keys are not in the server's file. */
 function RegionShortcutRow({ rows }: { rows: ReadonlyArray<KeybindingRow> }) {
   const gt = useGT();
@@ -1499,7 +1540,7 @@ function KeybindingsGroupSection({
   onOpenChange,
   unfolded,
   targetCommandId,
-  region,
+  localShortcut,
   savingCommand,
   ...rowActions
 }: KeybindingRowActions & {
@@ -1510,7 +1551,7 @@ function KeybindingsGroupSection({
   /** Shows every row, for a search or a filter. */
   unfolded: boolean;
   targetCommandId: string;
-  region: ReactNode;
+  localShortcut: ReactNode;
   savingCommand: KeybindingCommand | null;
 }) {
   const gt = useGT();
@@ -1518,7 +1559,7 @@ function KeybindingsGroupSection({
   // Rows are heavy, so a group builds them the first time it opens and keeps them for its closing.
   const [opened, setOpened] = useState(open);
   if (open && !opened) setOpened(true);
-  const count = group.rows.length + (region ? 1 : 0);
+  const count = group.rows.length + (localShortcut ? 1 : 0);
   const changed = group.rows.filter((row) => row.source === "Custom").length;
   const conflicts = group.rows.filter((row) => row.conflicts.length > 0).length;
   const summary = [
@@ -1569,7 +1610,7 @@ function KeybindingsGroupSection({
               </JumpRows>
             ),
           )}
-          {region}
+          {localShortcut}
         </>
       ) : null}
     </SettingsSection>
@@ -1753,6 +1794,26 @@ export function KeybindingsSettingsPanel() {
   const whenVariables = buildWhenVariableOptions();
   const { commandOptions, allRows } = useKeybindingCatalog();
   const filtering = query.trim().length > 0 || filter !== "all";
+  const [tapKey] = useDictationTap();
+  const showTap =
+    supportsDictationTap() &&
+    (filter === "all" ||
+      (filter === "changed" && tapKey !== defaultTapKey) ||
+      (filter === "unassigned" && tapKey === "off")) &&
+    query
+      .trim()
+      .toLowerCase()
+      .split(/\s+/)
+      .every((word) =>
+        [
+          gt`Tap to toggle dictation`,
+          commandLabel("composer.dictation", m),
+          "composer right command option control microphone voice tap dictation",
+        ]
+          .join(" ")
+          .toLowerCase()
+          .includes(word),
+      );
   const showRegion =
     filter === "all" &&
     query
@@ -1761,9 +1822,15 @@ export function KeybindingsSettingsPanel() {
       .split(/\s+/)
       .every((word) => "comment on a region annotate file preview pdf image html".includes(word));
   const ownRows = allRows.filter((row) => !isForOtherPlatform(row));
-  const groups = groupKeybindingRows(
-    filterKeybindingRows(ownRows, query, m).filter((row) => keybindingRowPassesFilter(row, filter)),
-  );
+  const groups = [
+    ...groupKeybindingRows(
+      filterKeybindingRows(ownRows, query, m).filter((row) =>
+        keybindingRowPassesFilter(row, filter),
+      ),
+    ),
+  ];
+  if (showTap && !groups.some((group) => group.id === "composer"))
+    groups.push({ id: "composer", title: gt`Composer`, rows: [] });
   const shownGroups = useDeferredValue(
     showRegion && !groups.some((group) => group.id === "preview")
       ? [...groups, { id: "preview", title: gt`Preview & diff`, rows: [] }]
@@ -1997,8 +2064,12 @@ export function KeybindingsSettingsPanel() {
             }}
             unfolded={filtering}
             targetCommandId={lastTargetId}
-            region={
-              group.id === "preview" && showRegion ? <RegionShortcutRow rows={allRows} /> : null
+            localShortcut={
+              group.id === "composer" && showTap ? (
+                <DictationTapRow />
+              ) : group.id === "preview" && showRegion ? (
+                <RegionShortcutRow rows={allRows} />
+              ) : null
             }
             savingCommand={savingCommand}
             {...rowActions}

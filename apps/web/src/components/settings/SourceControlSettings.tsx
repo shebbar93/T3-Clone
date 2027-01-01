@@ -28,7 +28,7 @@ import { ConnectMenu } from "./ConnectMenu";
 import { InlineCodeText } from "./InlineCodeText";
 import { IssueTrackerSettings } from "./IssueTrackerSettings";
 import { ProjectDefaultsSettings } from "./ProjectDefaultsSettings";
-import { RedactedSensitiveText } from "./RedactedSensitiveText";
+import { RedactedSensitiveText, type RevealControl } from "./RedactedSensitiveText";
 import { useSettingsDetail, useSettingsListReturn } from "./SettingsDetail";
 import { SETTINGS_DETAIL_ICON_CLASS_NAME, SettingsDetailHead } from "./SettingsDetailHead";
 import { SettingsEmpty } from "./SettingsEmpty";
@@ -91,7 +91,7 @@ function useHostStatus() {
   };
 }
 
-function HostAccount({ item }: { readonly item: Host }) {
+function HostAccount({ item, control }: { readonly item: Host; readonly control?: RevealControl }) {
   const gt = useGT();
   const account = Option.getOrNull(item.auth.account);
   return item.auth.status === "authenticated" && account !== null ? (
@@ -100,6 +100,7 @@ function HostAccount({ item }: { readonly item: Host }) {
       ariaLabel={gt`Toggle source control account visibility`}
       revealTooltip={gt`Click to reveal account`}
       hideTooltip={gt`Click to hide account`}
+      {...(control ? { control } : {})}
     />
   ) : null;
 }
@@ -407,6 +408,13 @@ function SourceControlHostPage({
   // Tools print more than the number, such as "gh version 2.106.0 (2026-11-25)".
   const version = Option.getOrNull(item.version)?.match(/\d+(?:\.\d+)+/)?.[0];
   const authDetail = Option.getOrNull(item.auth.detail);
+  const account = Option.getOrNull(item.auth.account);
+  // Kept as the account itself, so a different login starts hidden.
+  const [revealedAccount, setRevealedAccount] = useState<string | null>(null);
+  const accountReveal: RevealControl = {
+    revealed: account !== null && revealedAccount === account,
+    onRevealedChange: (revealed) => setRevealedAccount(revealed ? account : null),
+  };
   const needsCli =
     item.executable !== undefined &&
     (item.status !== "available" || (item.auth.status === "unauthenticated" && !isHostInUse(item)));
@@ -452,7 +460,7 @@ function SourceControlHostPage({
             <>
               <SettingsStatusDot tone={status.tone} />
               <span className="shrink-0">{status.label}</span>
-              <HostAccount item={item} />
+              <HostAccount item={item} control={accountReveal} />
               {version ? (
                 <span className="min-w-0 truncate ps-1.5 tabular-nums">
                   {item.executable
@@ -476,7 +484,8 @@ function SourceControlHostPage({
             environmentId={environmentId}
             definition={definition}
             appSignIn={appSignIn}
-            account={Option.getOrNull(item.auth.account)}
+            account={account}
+            accountReveal={accountReveal}
             onChanged={onCheck}
           />
           {cliRow}
@@ -491,6 +500,7 @@ function SourceControlHostPage({
           definition={definition}
           credentials={credentials}
           auth={item.auth}
+          accountReveal={accountReveal}
           onSaved={onCheck}
         />
       ) : null}
