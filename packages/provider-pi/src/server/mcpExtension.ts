@@ -798,7 +798,15 @@ export default async function t3McpExtension(pi: ExtensionAPI) {
     // in history or guidance. Eagerly load T3 schemas, including after tree
     // restores, while retaining deferred exposure for Pi's allowlist rules.
     // Pi still applies --tools/--exclude-tools to this active loadout.
-    const eagerSchemas = ctx?.model?.api === "openai-completions";
+    const compat = ctx?.model?.compat;
+    const eagerSchemas =
+      ctx?.model?.api === "openai-completions" &&
+      !(
+        compat !== undefined &&
+        "supportsMidConvoToolAdditions" in compat &&
+        compat.supportsMidConvoSystemMessages === true &&
+        compat.supportsMidConvoToolAdditions === true
+      );
     const required = [
       ...(hasToolSearch ? ["tool_search"] : []),
       ...(eagerSchemas ? catalog.map((tool) => "mcp__t3-code__" + tool.name) : []),
