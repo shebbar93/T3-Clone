@@ -9,6 +9,8 @@ import { truncate } from "@t3tools/shared/String";
 
 import { composerModelMentionsToPlainText } from "../composerModelMentions.ts";
 
+const THREAD_TITLE_SEED_MAX_LENGTH = 512;
+
 export interface ThreadTitleSeedInput {
   readonly text: string;
   readonly attachments: ReadonlyArray<
@@ -20,6 +22,10 @@ export interface ThreadTitleSeedInput {
 function normalizeTitleSeed(value: string): string {
   // Mentioned macOS paths can be NFD; titles show them composed.
   return assistantCitationsToPlainText(value).trim().replace(/\s+/gu, " ").normalize("NFC");
+}
+
+function limitTitleSeed(value: string): string {
+  return truncate(value, THREAD_TITLE_SEED_MAX_LENGTH - "...".length);
 }
 
 function attachedImagesTitle(count: number, resolve: M): string {
@@ -48,7 +54,7 @@ export function threadTitleTextFromPrompt(value: string, resolve: M = mSource): 
 export function deriveThreadTitleSeed(input: ThreadTitleSeedInput, resolve: M = mSource): string {
   const text = threadTitleTextFromPrompt(input.text, resolve);
   if (text.length > 0) {
-    return truncate(text);
+    return limitTitleSeed(text);
   }
 
   const images = input.attachments.filter((attachment) => attachment.type === "image");
@@ -60,13 +66,13 @@ export function deriveThreadTitleSeed(input: ThreadTitleSeedInput, resolve: M = 
   if (first && voiceMessageDuration(first) !== null) return resolve(msg("Voice"));
   const attachmentName = normalizeTitleSeed(first?.name ?? "");
   if (attachmentName.length > 0) {
-    return truncate(resolve(msg`File: ${{ name: attachmentName }}`));
+    return limitTitleSeed(resolve(msg`File: ${{ name: attachmentName }}`));
   }
 
   for (const label of input.fallbackLabels ?? []) {
     const normalized = normalizeTitleSeed(label ?? "");
     if (normalized.length > 0) {
-      return truncate(normalized);
+      return limitTitleSeed(normalized);
     }
   }
 
