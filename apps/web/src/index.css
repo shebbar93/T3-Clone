@@ -537,6 +537,32 @@ html[data-mobile-composer-route-transition="true"]::view-transition-old(t3-mobil
     text-overflow: ellipsis ellipsis;
   }
 }
+@utility truncate {
+  @supports (animation-timeline: scroll()) {
+    --truncate-fade-direction: to right;
+    animation: truncate-fade linear both;
+    animation-timeline: scroll(self inline);
+
+    &:dir(rtl) {
+      --truncate-fade-direction: to left;
+    }
+
+    &:focus-visible {
+      animation: none;
+    }
+  }
+}
+@keyframes truncate-fade {
+  from,
+  to {
+    text-overflow: clip;
+    mask-image: linear-gradient(
+      var(--truncate-fade-direction),
+      black calc(100% - 1.5rem),
+      transparent
+    );
+  }
+}
 @layer base {
   [class*="line-clamp-"]:not(
     [dir],

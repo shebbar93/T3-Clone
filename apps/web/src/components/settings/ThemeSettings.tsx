@@ -384,12 +384,12 @@ function ThemeCard({
                   : gt`Use ${{ label: name }} theme`
               }
               aria-pressed={isActive}
-              className="min-w-0 flex-1 cursor-pointer truncate text-start text-sm font-medium text-foreground outline-none after:absolute after:inset-0 after:rounded-lg focus-visible:after:ring-2 focus-visible:after:ring-inset focus-visible:after:ring-ring"
+              className="min-w-0 flex-1 cursor-pointer text-start text-sm font-medium text-foreground outline-none after:absolute after:inset-0 after:rounded-lg focus-visible:after:ring-2 focus-visible:after:ring-inset focus-visible:after:ring-ring"
               dir={textDirection(name)}
               onClick={onUse}
               type="button"
             >
-              {name}
+              <span className="block truncate">{name}</span>
             </button>
           }
           label={

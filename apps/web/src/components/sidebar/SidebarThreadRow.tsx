@@ -452,7 +452,9 @@ function SidebarThreadTooltip({
         {thread.branch ? (
           <div className="flex min-w-0 items-center gap-2">
             <GitBranchIcon className="size-3 shrink-0 stroke-muted-foreground" />
-            <MiddleTruncate value={thread.branch} className="flex" />
+            <div className="min-w-0 wrap-anywhere" dir={textDirection(thread.branch)}>
+              {thread.branch}
+            </div>
           </div>
         ) : null}
         {worktreePath ? (
