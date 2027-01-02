@@ -81,6 +81,7 @@ import {
 import { useStableCallback } from "~/hooks/useStableCallback";
 import { preserveReadingPosition } from "~/lib/preserveReadingPosition";
 import { ComposerSmoothCaretExtension } from "~/composer-smooth-caret";
+import { animateComposerGrowth } from "~/composerGrowth";
 import {
   caretLineDirection,
   ComposerTextDirectionExtension,
@@ -2886,43 +2887,48 @@ function ComposerPromptEditorTiptapInner(
       <ComposerContextRecordsContext value={contextRecords}>
         <ComposerCitationCommentContext value={citationCommentActions}>
           <div
-            className={cn(
-              "relative grid grid-cols-[minmax(0,1fr)] font-(family-name:--font-composer,var(--font-sans)) text-(length:--font-size-prompt,var(--text-sm)) max-sm:pointer-coarse:text-(length:--font-size-prompt-touch)",
-              containerClassName,
-            )}
+            ref={animateComposerGrowth}
+            className="flex flex-col justify-end data-composer-growth-target:overflow-clip data-composer-growth-target:[overflow-clip-margin:--spacing(1)]"
           >
-            <EditorContent
-              editor={editor}
-              className="col-start-1 row-start-1"
-              onKeyDown={(event) => {
-                if (
-                  event.key === "Control" ||
-                  event.key === "Meta" ||
-                  event.key === "Alt" ||
-                  event.key === "Shift"
-                ) {
-                  onPageScrollRelease?.();
-                }
-              }}
-              onKeyUp={(event) => onPageScrollKeyUp?.(event.key)}
-              onBlur={onPageScrollRelease}
-              onPasteCapture={onClipboardPasteCaptureStable}
-              onCopyCapture={(event) => handleCopyCut(event, false)}
-              onCutCapture={(event) => handleCopyCut(event, true)}
-            />
-            {(isEmpty || keepsOfferSpace) && contextRecords.size === 0 && placeholder ? (
-              <div
-                dir="auto"
-                className={cn(
-                  "pointer-events-none relative col-start-1 row-start-1 select-none text-start leading-relaxed wrap-break-word text-placeholder",
-                  placeholderClassName,
-                  keepsOfferSpace && "invisible",
-                )}
-              >
-                {placeholder}
-                {placeholderSuffix}
-              </div>
-            ) : null}
+            <div
+              className={cn(
+                "relative grid grid-cols-[minmax(0,1fr)] font-(family-name:--font-composer,var(--font-sans)) text-(length:--font-size-prompt,var(--text-sm)) max-sm:pointer-coarse:text-(length:--font-size-prompt-touch)",
+                containerClassName,
+              )}
+            >
+              <EditorContent
+                editor={editor}
+                className="col-start-1 row-start-1"
+                onKeyDown={(event) => {
+                  if (
+                    event.key === "Control" ||
+                    event.key === "Meta" ||
+                    event.key === "Alt" ||
+                    event.key === "Shift"
+                  ) {
+                    onPageScrollRelease?.();
+                  }
+                }}
+                onKeyUp={(event) => onPageScrollKeyUp?.(event.key)}
+                onBlur={onPageScrollRelease}
+                onPasteCapture={onClipboardPasteCaptureStable}
+                onCopyCapture={(event) => handleCopyCut(event, false)}
+                onCutCapture={(event) => handleCopyCut(event, true)}
+              />
+              {(isEmpty || keepsOfferSpace) && contextRecords.size === 0 && placeholder ? (
+                <div
+                  dir="auto"
+                  className={cn(
+                    "pointer-events-none relative col-start-1 row-start-1 select-none text-start leading-relaxed wrap-break-word text-placeholder",
+                    placeholderClassName,
+                    keepsOfferSpace && "invisible",
+                  )}
+                >
+                  {placeholder}
+                  {placeholderSuffix}
+                </div>
+              ) : null}
+            </div>
           </div>
         </ComposerCitationCommentContext>
       </ComposerContextRecordsContext>

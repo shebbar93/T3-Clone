@@ -1,17 +1,16 @@
+// oxlint-disable effecttsgo/node-builtin-import, effecttsgo/global-console -- a synchronous theme publishing script.
 import * as NodeFS from "node:fs";
 import * as NodeOS from "node:os";
 import * as NodePath from "node:path";
 import { EnvironmentThemeFile, EnvironmentThemeId } from "../packages/contracts/src/server.ts";
+import { decodeJsonResult } from "../packages/shared/src/schemaJson.ts";
 import { themeCssLoadsRemoteFiles } from "../packages/shared/src/themeCss.ts";
 import { UNPUBLISHABLE_THEME_IDS } from "../packages/shared/src/themePalettes.ts";
 
 const MAX_SERVER_THEME_FILES = 32;
 const MANIFEST = ".videorc-manifest";
 
-const here = import.meta.dir;
-const Schema: typeof import("effect/Schema") = await import(
-  Bun.resolveSync("effect/Schema", NodePath.join(here, "..", "packages", "contracts"))
-);
+const here = import.meta.dirname;
 const [mode = "plan", dirArg] = process.argv.slice(2);
 const themesDir = dirArg ?? NodePath.join(NodeOS.homedir(), ".t3", "userdata", "themes");
 const css = NodeFS.readFileSync(NodePath.join(here, "videorc-theme.css"), "utf8");
@@ -20,8 +19,8 @@ const draftingFlatCss = NodeFS.readFileSync(NodePath.join(here, "drafting-flat.c
 const runeButtonsCss = NodeFS.readFileSync(NodePath.join(here, "rune-buttons.css"), "utf8");
 const runeElevationCss = NodeFS.readFileSync(NodePath.join(here, "rune-elevation.css"), "utf8");
 const glassCss = NodeFS.readFileSync(NodePath.join(here, "glass.css"), "utf8");
-const decode = Schema.decodeUnknownExit(Schema.fromJsonString(EnvironmentThemeFile));
-const isId = Schema.is(EnvironmentThemeId);
+const decodeTheme = decodeJsonResult(EnvironmentThemeFile);
+const decodeId = decodeJsonResult(EnvironmentThemeId);
 
 const fail = (message: string): never => {
   console.error(`error: ${message}`);
@@ -42,12 +41,17 @@ type Output = { id: string; name: string; source: string; text: string; css: str
 const outputs: Output[] = [];
 
 const environmentDir = NodePath.join(here, "themes", "environment");
-const addEnvironment = (
-  id: string,
-  theme: Record<string, unknown>,
-  baseCss: string,
-  source: string,
-) => {
+const addEnvironment = ({
+  id,
+  theme,
+  baseCss,
+  source,
+}: {
+  id: string;
+  theme: Record<string, unknown>;
+  baseCss: string;
+  source: string;
+}) => {
   const sidecarPath = NodePath.join(environmentDir, `${id}.css`);
   const sidecar = NodeFS.existsSync(sidecarPath) ? NodeFS.readFileSync(sidecarPath, "utf8") : null;
   if (sidecar !== null && themeCssLoadsRemoteFiles(sidecar)) fail(`${id}.css loads remote files`);
@@ -72,10 +76,15 @@ for (const file of jsonFiles(environmentDir)) {
   const id = file.slice(0, -".json".length);
   const { css: _css, ...theme } = readJson(NodePath.join(environmentDir, file));
   if (!id.endsWith("-drafting")) {
-    addEnvironment(id, theme, css, `environment ${file}`);
+    addEnvironment({ id, theme, baseCss: css, source: `environment ${file}` });
     continue;
   }
-  addEnvironment(id, theme, `${css}\n${draftingFlatCss}\n${runeButtonsCss}`, `environment ${file}`);
+  addEnvironment({
+    id,
+    theme,
+    baseCss: `${css}\n${draftingFlatCss}\n${runeButtonsCss}`,
+    source: `environment ${file}`,
+  });
   const { description: _description, ...rest } = theme;
   const glassId = `${id}-glass`;
   if (NodeFS.existsSync(NodePath.join(environmentDir, `${glassId}.css`))) {
@@ -83,12 +92,12 @@ for (const file of jsonFiles(environmentDir)) {
     const draftingSidecar = NodeFS.existsSync(draftingSidecarPath)
       ? NodeFS.readFileSync(draftingSidecarPath, "utf8")
       : "";
-    addEnvironment(
-      glassId,
-      { ...rest, id: glassId, name: `${String(theme.name)} Glass` },
-      `${css}\n${draftingFlatCss}\n${runeButtonsCss}\n${draftingSidecar}\n${glassCss}`,
-      `glass copy of ${file}`,
-    );
+    addEnvironment({
+      id: glassId,
+      theme: { ...rest, id: glassId, name: `${String(theme.name)} Glass` },
+      baseCss: `${css}\n${draftingFlatCss}\n${runeButtonsCss}\n${draftingSidecar}\n${glassCss}`,
+      source: `glass copy of ${file}`,
+    });
   }
 }
 
@@ -101,14 +110,15 @@ if (themeCssLoadsRemoteFiles(glassCss)) fail("glass.css loads remote files");
 
 const ids = new Set<string>();
 for (const output of outputs) {
-  if (!isId(output.id) || UNPUBLISHABLE_THEME_IDS.has(output.id)) {
+  const decodedId = decodeId(JSON.stringify(output.id));
+  if (decodedId._tag !== "Success" || UNPUBLISHABLE_THEME_IDS.has(output.id)) {
     fail(`theme id "${output.id}" from ${output.source} cannot be published`);
   }
   if (ids.has(output.id)) fail(`two themes publish as "${output.id}"`);
   ids.add(output.id);
-  const decoded = decode(output.text);
+  const decoded = decodeTheme(output.text);
   if (decoded._tag !== "Success") fail(`${output.source} is not a valid environment theme`);
-  if (decoded._tag === "Success" && decoded.value.css !== output.css) {
+  if (decoded._tag === "Success" && decoded.success.css !== output.css) {
     fail(`${output.source} lost its CSS`);
   }
 }
@@ -151,13 +161,13 @@ if (mode === "plan") {
 if (mode !== "apply") fail(`unknown mode "${mode}". Use plan or apply`);
 
 NodeFS.mkdirSync(themesDir, { recursive: true });
-const writeAtomic = (path: string, text: string) => {
+const writeAtomic = ({ path, text }: { path: string; text: string }) => {
   const tmp = `${path}.${process.pid}.tmp`;
   NodeFS.writeFileSync(tmp, text);
   NodeFS.renameSync(tmp, path);
 };
 for (const output of outputs)
-  writeAtomic(NodePath.join(themesDir, `${output.id}.json`), output.text);
+  writeAtomic({ path: NodePath.join(themesDir, `${output.id}.json`), text: output.text });
 for (const id of stale) NodeFS.rmSync(NodePath.join(themesDir, `${id}.json`), { force: true });
-writeAtomic(manifestPath, `${[...ids].toSorted().join("\n")}\n`);
+writeAtomic({ path: manifestPath, text: `${[...ids].toSorted().join("\n")}\n` });
 console.log(`ok: ${outputs.length} themes published to ${themesDir}`);

@@ -2624,6 +2624,46 @@ code {
       opacity: 0;
     }
   }
+
+  [data-stream-reveal]
+    .chat-markdown[data-streaming]
+    > :is(p, ul, ol, blockquote, h1, h2, h3, h4, h5, h6) {
+    transition: none;
+  }
+}
+
+/* A streamed reply fades in word by word. A highlight cannot set opacity, and its currentColor
+   is not the text's colour, so each level mixes the prose colour that the reveal copies onto its
+   root. */
+[data-stream-reveal] ::highlight(t3-stream-reveal-0) {
+  color: transparent;
+}
+[data-stream-reveal] ::highlight(t3-stream-reveal-1) {
+  color: color-mix(in srgb, var(--stream-reveal-ink) 10%, transparent);
+}
+[data-stream-reveal] ::highlight(t3-stream-reveal-2) {
+  color: color-mix(in srgb, var(--stream-reveal-ink) 20%, transparent);
+}
+[data-stream-reveal] ::highlight(t3-stream-reveal-3) {
+  color: color-mix(in srgb, var(--stream-reveal-ink) 30%, transparent);
+}
+[data-stream-reveal] ::highlight(t3-stream-reveal-4) {
+  color: color-mix(in srgb, var(--stream-reveal-ink) 40%, transparent);
+}
+[data-stream-reveal] ::highlight(t3-stream-reveal-5) {
+  color: color-mix(in srgb, var(--stream-reveal-ink) 50%, transparent);
+}
+[data-stream-reveal] ::highlight(t3-stream-reveal-6) {
+  color: color-mix(in srgb, var(--stream-reveal-ink) 60%, transparent);
+}
+[data-stream-reveal] ::highlight(t3-stream-reveal-7) {
+  color: color-mix(in srgb, var(--stream-reveal-ink) 70%, transparent);
+}
+[data-stream-reveal] ::highlight(t3-stream-reveal-8) {
+  color: color-mix(in srgb, var(--stream-reveal-ink) 80%, transparent);
+}
+[data-stream-reveal] ::highlight(t3-stream-reveal-9) {
+  color: color-mix(in srgb, var(--stream-reveal-ink) 90%, transparent);
 }
 
 /* The root chat-markdown wrapping rules (overflow-wrap: anywhere) would let

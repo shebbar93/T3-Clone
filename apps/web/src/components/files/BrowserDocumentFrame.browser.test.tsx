@@ -82,7 +82,7 @@ describe("HtmlRenderDocument", () => {
         </div>
       </div>,
     );
-    const revenue = page.frameLocator(screen.getByTitle("Chart")).getByText("Revenue");
+    const revenue = page.frameLocator(screen.getByLabelText("Chart")).getByText("Revenue");
     await revenue.dblClick();
     const cite = screen.getByRole("button", { name: "Cite selection in composer" });
     // The page forwards the Cite shortcut only once it has heard of it, which can be after the menu shows.
@@ -156,7 +156,7 @@ describe("HtmlRenderDocument", () => {
     await using screen = await render(
       <HtmlRenderDocument src={src} title="Chart" onCite={() => true} />,
     );
-    await page.frameLocator(screen.getByTitle("Chart")).getByText("Revenue").dblClick();
+    await page.frameLocator(screen.getByLabelText("Chart")).getByText("Revenue").dblClick();
     const cite = screen.getByRole("button", { name: "Cite selection in composer" });
     await expect.element(cite).toBeVisible();
     await userEvent.keyboard("{Escape}");
@@ -186,7 +186,7 @@ describe("HtmlRenderDocument", () => {
         <HtmlRenderDocument src={src} title="Chart" onCite={() => true} />
       </div>,
     );
-    const frame = screen.getByTitle("Chart");
+    const frame = screen.getByLabelText("Chart");
     await page.frameLocator(frame).getByText("Revenue").dblClick();
     const cite = screen.getByRole("button", { name: "Cite selection in composer" });
     await expect.element(cite).toBeVisible();
@@ -228,7 +228,7 @@ describe("HtmlRenderDocument", () => {
       />,
     );
 
-    const frame = page.getByRole("dialog").getByTitle("Report");
+    const frame = page.getByRole("dialog").getByLabelText("Report");
     await vi.waitFor(() => expect(reported).toHaveBeenCalledWith("Preview loaded"));
     await expect.element(frame).toHaveFocus();
     await userEvent.keyboard("{Escape}");
@@ -264,7 +264,7 @@ describe("HtmlRenderDocument", () => {
       <HtmlRenderDocument src={pageUrl.url} title="Report" onContentHeight={onContentHeight} />,
     );
 
-    const frame = screen.getByTitle("Report").element() as HTMLIFrameElement;
+    const frame = screen.getByLabelText("Report").element() as HTMLIFrameElement;
     await vi.waitFor(() =>
       expect(onContentHeight).toHaveBeenCalledWith(601, { width: frame.clientWidth, height: 601 }),
     );
@@ -296,7 +296,7 @@ describe("HtmlRenderDocument", () => {
       <HtmlRenderDocument src={src} title="Links" threadRef={threadRef} />,
     );
 
-    await page.frameLocator(screen.getByTitle("Links")).getByRole("link").click();
+    await page.frameLocator(screen.getByLabelText("Links")).getByRole("link").click();
 
     // The frame tries the pull request handler first, then settles the click in the same call.
     await vi.waitFor(() => expect(links.openChangeRequestLink).toHaveBeenCalled());
@@ -331,7 +331,7 @@ describe("HtmlRenderDocument", () => {
     );
     await using screen = await render(<HtmlRenderDocument src={src} title="Report" />);
 
-    await page.frameLocator(screen.getByTitle("Report")).getByRole("link").click();
+    await page.frameLocator(screen.getByLabelText("Report")).getByRole("link").click();
 
     await vi.waitFor(() => expect(reported).toHaveBeenCalled());
     expect(reported).toHaveBeenCalledWith(true);
@@ -348,7 +348,7 @@ describe("HtmlRenderDocument", () => {
     using _url = { [Symbol.dispose]: () => URL.revokeObjectURL(src) };
     const forwarded = vi.fn();
     await using screen = await render(<HtmlRenderDocument src={src} title="Keys" />);
-    const frame = screen.getByTitle("Keys");
+    const frame = screen.getByLabelText("Keys");
     (frame.element() as HTMLIFrameElement).addEventListener("keydown", (event) =>
       forwarded(event.key),
     );
@@ -402,7 +402,7 @@ describe("HtmlRenderDocument", () => {
       ),
     );
     const renderFrame = popoutWindow.document.querySelector<HTMLIFrameElement>(
-      'iframe[title="Pop-out keys"]',
+      'iframe[aria-label="Pop-out keys"]',
     );
     if (renderFrame === null) throw new Error("expected HTML render iframe");
     renderFrame.addEventListener("keydown", (event) => forwarded(event.key));
@@ -468,7 +468,7 @@ describe("HtmlRenderDocument", () => {
       <HtmlRenderDocument src={src} title="Gallery" className="h-72 w-60" />,
     );
 
-    const frame = page.frameLocator(screen.getByTitle("Gallery"));
+    const frame = page.frameLocator(screen.getByLabelText("Gallery"));
     await frame.getByAltText("Hidden").click();
     await expect
       .element(page.getByRole("dialog").getByRole("img", { name: "Riviera" }))
@@ -519,7 +519,7 @@ describe("HtmlRenderDocument", () => {
       <HtmlRenderDocument src={src} title="Zoom" className="h-72 w-60" />,
     );
 
-    const frame = page.frameLocator(screen.getByTitle("Zoom"));
+    const frame = page.frameLocator(screen.getByLabelText("Zoom"));
     await frame.getByAltText("Resized").click();
     await vi.waitFor(() => expect(reported).toHaveBeenCalledWith("zoomed resized"));
     await frame.getByAltText("Eased").click();
@@ -581,7 +581,7 @@ it.each([{ name: "a fitted inline frame", containScroll: true, fitted: true }])(
     });
     await using screen = await render(
       <>
-        <style>{`iframe[title="Index"] {
+        <style>{`iframe[aria-label="Index"] {
         display: block; width: 100%; height: var(--content-height, 300px); border: 0;
       }`}</style>
         <div style={{ height: 600 }} />
@@ -596,7 +596,7 @@ it.each([{ name: "a fitted inline frame", containScroll: true, fitted: true }])(
       { container: scroller },
     );
 
-    const frame = screen.getByTitle("Index").element() as HTMLIFrameElement;
+    const frame = screen.getByLabelText("Index").element() as HTMLIFrameElement;
     await vi.waitFor(() => expect(contentHeight).toHaveBeenCalled());
     if (frameCase.fitted) {
       await vi.waitFor(() => expect(frame.getBoundingClientRect().height).toBeGreaterThan(1400));

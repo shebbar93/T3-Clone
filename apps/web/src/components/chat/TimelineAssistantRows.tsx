@@ -44,6 +44,7 @@ import {
   CaptainTimelineContext,
 } from "./TimelineRowParts";
 import { SharedTooltipTrigger } from "../ui/shared-tooltip";
+import { useStreamReveal } from "./useStreamReveal";
 
 export function AssistantTimelineRow({ row }: { row: Extract<TimelineRow, { kind: "message" }> }) {
   const ctx = use(TimelineRowCtx);
@@ -54,9 +55,18 @@ export function AssistantTimelineRow({ row }: { row: Extract<TimelineRow, { kind
     row.projectedItem?.item.id,
   );
   const text = liveText ?? row.message.text;
+  const streaming = Boolean(row.message.streaming);
+  const reveal = useStreamReveal({
+    id: row.message.id,
+    text,
+    live: streaming,
+    instant: ctx.findActive,
+  });
   const readAloudId = `${ctx.routeThreadKey}:${row.message.id}`;
+  const readAloudRoot = readAloudHighlightRoot(readAloudId);
   const emptyResponse = !row.message.streaming && text.trim().length === 0;
-  const messageText = emptyResponse && !row.suppressEmptyResponse ? gt`(empty response)` : text;
+  const messageText =
+    emptyResponse && !row.suppressEmptyResponse ? gt`(empty response)` : reveal.text;
 
   return (
     <>
@@ -64,7 +74,15 @@ export function AssistantTimelineRow({ row }: { row: Extract<TimelineRow, { kind
         <MessageAuthorHeading>T3 Code</MessageAuthorHeading>
         <div
           data-thread-find-text="true"
-          ref={readAloudHighlightRoot(readAloudId)}
+          ref={(element) => {
+            if (!element) return;
+            const releaseReadAloud = readAloudRoot(element);
+            const releaseReveal = reveal.attach(element);
+            return () => {
+              releaseReadAloud?.();
+              releaseReveal();
+            };
+          }}
           onMouseMove={(event) => hoverReadAloudWord(readAloudId, event.nativeEvent)}
           onMouseLeave={() => clearReadAloudHover(readAloudId)}
           onClick={(event) => {
@@ -112,7 +130,7 @@ export function AssistantTimelineRow({ row }: { row: Extract<TimelineRow, { kind
                 };
               }}
               threadRef={ctx.threadRef ?? undefined}
-              isStreaming={Boolean(row.message.streaming)}
+              isStreaming={streaming || reveal.revealing}
               streamingId={row.message.id}
               lineBreaks={shouldPreserveAssistantLineBreaks(messageText)}
               skills={ctx.skills}

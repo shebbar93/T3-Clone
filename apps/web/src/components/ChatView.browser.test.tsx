@@ -2137,7 +2137,7 @@ it("the Cite shortcut quotes HTML preview text when the last input in the chat w
     { signal: listener.signal },
   );
   await using _app = await openApp(`/${ENVIRONMENT_ID}/${thread.id}`);
-  const chart = page.getByTitle("Chart");
+  const chart = page.getByLabelText("Chart");
   await expect.element(chart).toBeInTheDocument();
   // The frame loads lazily, once it is on screen.
   chart.element().scrollIntoView();

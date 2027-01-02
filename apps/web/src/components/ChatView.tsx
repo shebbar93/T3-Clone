@@ -500,6 +500,7 @@ import { useAtomCommand } from "../state/use-atom-command";
 import { useOrchestrationCommand } from "../state/use-orchestration-command";
 import { useAtomQueryRunner } from "../state/use-atom-query-runner";
 import { observeResize } from "~/lib/observeResize";
+import { pendingComposerGrowth } from "~/composerGrowth";
 import { ThreadVisitWatermark } from "./chat/ThreadVisitWatermark";
 import { ChatTerminalDrawers } from "./chat/ChatTerminalDrawers";
 import { RightPanelTerminalReconciler } from "./PersistentThreadTerminals";
@@ -2860,7 +2861,8 @@ export default function ChatView(props: ChatViewProps) {
       })
     : null;
   const publishComposerOverlayHeight = (height: number) => {
-    const nextHeight = Math.ceil(height);
+    const growth = composerOverlayElement ? pendingComposerGrowth(composerOverlayElement) : 0;
+    const nextHeight = Math.ceil(height + growth);
     if (nextHeight <= 0) return;
     if (composerTimelineInsetRef.current !== nextHeight) {
       composerTimelineInsetRef.current = nextHeight;
@@ -2873,7 +2875,9 @@ export default function ChatView(props: ChatViewProps) {
       '[data-chat-composer-stack="true"]',
     );
     const expandedComposerHeight =
-      isDraftHeroState && stack ? Math.ceil(stack.getBoundingClientRect().height) : nextHeight;
+      isDraftHeroState && stack
+        ? Math.ceil(stack.getBoundingClientRect().height + growth)
+        : nextHeight;
     const mobileCollapsed = Boolean(
       stack?.querySelector('[data-chat-composer-mobile-collapsed="true"]'),
     );
