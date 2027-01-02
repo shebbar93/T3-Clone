@@ -337,6 +337,7 @@ import {
   useSidebarDrafts,
 } from "./sidebar/SidebarDraftBlock";
 import {
+  SidebarProjectFolderGuide,
   SidebarProjectFolderHeader,
   sidebarFolderRowId,
 } from "./sidebar/SidebarProjectFolderHeader";
@@ -5143,6 +5144,7 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
                       section: SidebarSection,
                       // The tree row of the project folder this row sits in.
                       folderRow?: string,
+                      anchorName?: string,
                     ) => {
                       const threadKey = scopedThreadKey(
                         scopeThreadRef(thread.environmentId, thread.id),
@@ -5176,6 +5178,7 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
                           }
                           thread={thread}
                           variant={rowVariant}
+                          anchorName={anchorName}
                           inGroup={groupedCard}
                           lastInGroup={
                             outline?.collapsed === true || outline?.members.at(-1) === thread
@@ -5451,12 +5454,16 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
                             <li key="folders-spacer" role="presentation" className="mt-auto" />,
                           );
                         }
-                        for (const folder of projectFolders) {
+                        for (const [folderIndex, folder] of projectFolders.entries()) {
+                          const headerAnchor = `--sidebar-folder-${folderIndex}`;
+                          const lastRowAnchor = `${headerAnchor}-last`;
+                          const lastThread = folder.collapsed ? undefined : folder.threads.at(-1);
                           const folderRow = sidebarFolderRowId(folder.group.projectKey);
                           const showMore = !folder.collapsed && folder.hiddenThreads.length > 0;
                           items.push(
                             <SidebarProjectFolderHeader
                               key={`project-folder:${folder.group.projectKey}`}
+                              anchorName={lastThread && headerAnchor}
                               group={folder.group}
                               collapsed={folder.collapsed}
                               hiddenThreads={folder.hiddenThreads}
@@ -5468,8 +5475,24 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
                               onContextMenu={handleProjectFolderContextMenu}
                             />,
                           );
+                          if (lastThread) {
+                            items.push(
+                              <SidebarProjectFolderGuide
+                                key={`project-folder-guide:${folder.group.projectKey}`}
+                                headerAnchor={headerAnchor}
+                                lastRowAnchor={lastRowAnchor}
+                              />,
+                            );
+                          }
                           for (const thread of folder.threads) {
-                            items.push(renderThreadRow(thread, "active", folderRow));
+                            items.push(
+                              renderThreadRow(
+                                thread,
+                                "active",
+                                folderRow,
+                                thread === lastThread ? lastRowAnchor : undefined,
+                              ),
+                            );
                           }
                           if (showMore || folder.canShowLess) {
                             items.push(
