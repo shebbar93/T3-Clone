@@ -374,7 +374,7 @@ function ThemeCard({
           </div>
         ))}
       </div>
-      <div className="flex items-center gap-1 py-1.5 ps-3 pe-1.5">
+      <div className="flex items-start gap-1 py-1.5 ps-3 pe-1.5">
         <SharedTooltipTrigger
           render={
             <button
@@ -384,12 +384,12 @@ function ThemeCard({
                   : gt`Use ${{ label: name }} theme`
               }
               aria-pressed={isActive}
-              className="min-w-0 flex-1 cursor-pointer text-start text-sm font-medium text-foreground outline-none after:absolute after:inset-0 after:rounded-lg focus-visible:after:ring-2 focus-visible:after:ring-inset focus-visible:after:ring-ring"
+              className="min-w-0 flex-1 cursor-pointer py-1.5 text-start text-sm font-medium text-foreground outline-none after:absolute after:inset-0 after:rounded-lg focus-visible:after:ring-2 focus-visible:after:ring-inset focus-visible:after:ring-ring sm:py-1"
               dir={textDirection(name)}
               onClick={onUse}
               type="button"
             >
-              <span className="block truncate">{name}</span>
+              <span className="line-clamp-2 wrap-anywhere">{name}</span>
             </button>
           }
           label={
