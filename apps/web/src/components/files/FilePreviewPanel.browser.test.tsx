@@ -137,7 +137,18 @@ vi.mock(import("~/browser/openFileInPreview"), async (original) => {
 vi.mock(import("./OfficeFilePreview"), () => ({
   OfficeFilePreview: ({ src }: { src: string }) => <div data-testid="office-preview">{src}</div>,
 }));
-vi.mock(import("./FileBreadcrumbs"), () => ({ FileBreadcrumbs: () => <></> }));
+vi.mock(import("./FileBreadcrumbs"), () => ({
+  // Stands in for the current crumb's menu so tests can reach what the panel hands it.
+  FileBreadcrumbs: ({ currentAbsolutePath, onCopyContents }) =>
+    onCopyContents ? (
+      <button type="button" data-current-file-menu={currentAbsolutePath} onClick={onCopyContents}>
+        Current file menu
+      </button>
+    ) : (
+      <></>
+    ),
+  CurrentFileMenu: ({ children }) => <span>{children}</span>,
+}));
 vi.mock(import("./FileBrowserPanel"), () => ({
   default: ({
     onRefreshSelectedFile,
@@ -947,26 +958,43 @@ describe("workspace document previews", () => {
   });
 });
 
-describe("workspace image previews", () => {
-  it("keeps an unchanged image loaded across commands and reloads it on refresh", async () => {
+const SILENT_WAV =
+  "data:audio/wav;base64,UklGRiUAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQEAAACA#preview";
+
+describe("unchanged workspace previews", () => {
+  it.each([
+    { path: "diagram.png", selector: "img[src^='/favicon-16x16.png']", url: "/favicon-16x16.png" },
+    {
+      path: "page.html",
+      selector: "iframe:not([aria-hidden='true'])",
+      url: "data:text/html,same",
+    },
+    { path: "demo.mp4", selector: "video", url: SILENT_WAV },
+    { path: "clip.wav", selector: "audio", url: SILENT_WAV },
+  ])("keeps $path loaded across commands and reloads it on refresh", async (file) => {
     using _settings = setup();
     localStorage.setItem("t3code.fileExplorerOpen", "true");
     state.assetUrl = {
       _tag: "Success",
-      url: "/favicon-16x16.png",
+      url: file.url,
       expiresAt: Number.MAX_SAFE_INTEGER,
       fileRevision: "revision-1",
     };
-    const image = () => screen.container.querySelector("img[src^='/favicon-16x16.png']");
-    await using screen = await render(filePreview("diagram.png", "mutation-1"));
-    await vi.waitFor(() => expect(image()).not.toBeNull(), { timeout: 5_000 });
-    const loaded = image();
+    const preview = () => screen.container.querySelector(file.selector);
+    await using screen = await render(filePreview(file.path, "mutation-1"));
+    await vi.waitFor(() => expect(preview()).not.toBeNull(), { timeout: 5_000 });
+    const loaded = preview();
+    const loadedSrc = loaded?.getAttribute("src");
 
-    await screen.rerender(filePreview("diagram.png", "mutation-2"));
-    expect(image(), "an unchanged image was remounted").toBe(loaded);
+    await screen.rerender(filePreview(file.path, "mutation-2"));
+    expect(preview(), "an unchanged preview was remounted").toBe(loaded);
+    expect(preview()?.getAttribute("src")).toBe(loadedSrc);
 
     await userEvent.click(screen.getByRole("button", { name: "Refresh workspace files" }));
-    await vi.waitFor(() => expect(image()).not.toBe(loaded));
+    await vi.waitFor(() => {
+      expect(preview()).not.toBeNull();
+      expect(preview()?.getAttribute("src")).not.toBe(loadedSrc);
+    });
   });
 });
 
@@ -1040,6 +1068,25 @@ describe("workspace browser preview refresh", () => {
     expect(seenRevisions.at(-1)).not.toBe(workspaceMutationId);
     if (isPdf) expect(state.fileRefresh).not.toHaveBeenCalled();
     else expect(state.fileRefresh).toHaveBeenCalledOnce();
+  });
+});
+
+describe("current file menu", () => {
+  it("hands whole-file copy and the path to the file name instead of a header button", async () => {
+    using _settings = setup();
+    state.file = {
+      relativePath: "notes.txt",
+      contents: "hello\n",
+      byteLength: 6,
+      truncated: false,
+    };
+    await using screen = await render(filePreview("notes.txt"));
+    using write = vi.spyOn(navigator.clipboard, "writeText").mockResolvedValue(undefined);
+    const menu = screen.getByRole("button", { name: "Current file menu" });
+    await expect.element(menu).toHaveAttribute("data-current-file-menu", "/workspace/notes.txt");
+    expect(screen.getByRole("button", { name: "Copy contents" }).query()).toBeNull();
+    await userEvent.click(menu);
+    await vi.waitFor(() => expect(write).toHaveBeenCalledWith("hello\n"));
   });
 });
 
@@ -1777,15 +1824,16 @@ it.each(["chart.png", "page.html", "report.pdf"])(
     await vi.waitFor(() => expect(surface()?.getBoundingClientRect().width).toBeGreaterThan(100), {
       timeout: 10000,
     });
+    let expectedWidth = 80;
     for (let attempt = 0; attempt < (pdf ? 5 : 1); attempt++) {
       if (pdf) await userEvent.keyboard("{ControlOrMeta>}{Alt>}c{/Alt}{/ControlOrMeta}");
-      else await userEvent.click(screen.getByRole("button", { name: /Comment on a region/ }));
+      else await userEvent.click(screen.getByRole("button", { name: "Comment or draw" }));
       const r = surface()!.getBoundingClientRect();
+      // Pictures show the image, or the whole PDF page at twice its size, however small it is here.
+      if (!html) expectedWidth = Math.round((80 * (pdf ? 2 * 612 : 300)) / r.width);
       const frame = window.frameElement?.getBoundingClientRect();
       const client = cdp();
-      expect(document.elementFromPoint(r.left + 10, r.top + 10)?.className).toContain(
-        "cursor-crosshair",
-      );
+      expect(document.elementFromPoint(r.left + 10, r.top + 10)?.role).toBe("application");
       await client.send("Input.dispatchMouseEvent", {
         type: "mousePressed",
         x: (frame?.left ?? 0) + r.left + 10,
@@ -1817,8 +1865,8 @@ it.each(["chart.png", "page.html", "report.pdf"])(
       const note = draft?.previewAnnotations.at(-1);
       expect(note?.comment).toContain("Change this label");
       expect(note?.pageUrl).toContain(path);
-      expect(note?.regions[0]?.rect.width).toBeCloseTo(80);
-      if (pdf) expect(note?.comment).toContain("Page 1");
+      expect(note?.regions[0]?.rect.width).toBeCloseTo(expectedWidth);
+      if (pdf) expect(note?.comment).toContain("page 1 of");
       if (html) {
         expect(note?.screenshot).toBeNull();
         expect(note?.comment).toContain("viewport");
@@ -1893,9 +1941,9 @@ it("marks a region with the keyboard alone and returns focus when cancelled", as
       ),
     { timeout: 10000 },
   );
-  const opener = screen.getByRole("button", { name: /Comment on a region/ });
+  const opener = screen.getByRole("button", { name: "Comment or draw" });
   await userEvent.click(opener);
-  const surface = page.getByRole("application", { name: "Select a region to comment on" });
+  const surface = page.getByRole("application", { name: "Draw on chart.png" });
   await expect.element(surface).toHaveFocus();
   await userEvent.keyboard("{Escape}");
   await expect.element(opener).toHaveFocus();
@@ -1921,8 +1969,9 @@ it("marks a region with the keyboard alone and returns focus when cancelled", as
 it("saves every file selected in the explorer and carries on past one that fails", async () => {
   using _settings = setup();
   localStorage.setItem("t3code.fileExplorerOpen", "true");
-  state.file = { relativePath: "a.txt", contents: "a\n", byteLength: 2, truncated: false };
-  await using screen = await render(filePreview("a.txt", null, null));
+  const relativePath = "report:12-15";
+  state.file = { relativePath, contents: "a\n", byteLength: 2, truncated: false };
+  await using screen = await render(filePreview(relativePath));
   const realFetch = globalThis.fetch;
   using _fetch = vi.spyOn(globalThis, "fetch").mockImplementation(async (input, init) => {
     const url = String(input);
@@ -1936,12 +1985,16 @@ it("saves every file selected in the explorer and carries on past one that fails
     saved.push(this.download);
   });
 
-  await expect.element(screen.getByRole("button", { name: "Save file" })).toBeVisible();
+  // A single file uses the preview path, even when its name looks like a line range.
+  await userEvent.click(screen.getByRole("button", { name: "Save file" }));
+  await vi.waitFor(() => expect(saved).toHaveLength(1));
+  expect(_fetch).toHaveBeenCalledWith(expect.stringMatching(/\/workspace\/report:12-15$/));
+  expect(saved).toEqual([relativePath]);
   await userEvent.click(screen.getByRole("button", { name: "Select three files" }));
   const save = screen.getByRole("button", { name: "Save 3 files" });
   await userEvent.dblClick(save);
   await vi.waitFor(() => expect(saved).toContain("c.txt"));
   await expect.element(save).not.toHaveAttribute("aria-disabled");
   // The second click lands while the first batch is still saving.
-  expect(saved).toEqual(["b.txt", "c.txt"]);
+  expect(saved).toEqual([relativePath, "b.txt", "c.txt"]);
 });

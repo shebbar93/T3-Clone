@@ -11,20 +11,40 @@ top right part of the newest one.
 Don't reword a line once it is published: it would show up as new again. Add missing ones as text.
 Updates that only keep up with T3 Code don't need an entry.
 
-## December 31, 2026: A steadier Stash
+## January 1, 2027: Draw on anything
 
-- The Stash label and count now appear together without flashing when you save a prompt
+![The same drawing tools over a website, a photo of Earth, a rocket launch and a PDF, the color picker, and four comments in one message](../../.github/readme/better-t3/draw-dark.webp)
+
+- The same tools work on web pages, images, videos and PDFs
+- Draw and comment right on a web page, and your marks stay in place as it scrolls
+- Add arrows, lines, rectangles, ellipses and highlights, then move, resize or recolor them
+- Write several comments in a row without losing your drawing, and click a number to change or delete one
+- Choose any color for your marks
+- The eraser removes just the part of a stroke you rub out, in five sizes
+- Click anything on a web page, or a line in a PDF, to comment on it
+- Scroll and zoom a PDF while you draw on it
+- Cover up what you don't want in the picture with a solid box
+- Add handwritten labels and edit, move or resize them later
+- Hold Option and drag to copy a mark, and clear the whole drawing with one click
+- Close the tools and come back later: your drawing is still there
+- Drag the video timeline to seek without attaching the video to your message
+
+## January 1, 2027: See agents while they work
+
+- Subagents appear in the chat as soon as they start and finish in place. They fold with the rest when the turn ends
+- Rows in the Subagents panel highlight at once and keep their status in view. Right-click one to open it in the main view
+- Images and files dropped on a chat attach every time, even while the agent is working
+- Main buttons are flat, and messages not read yet have a dashed border
+- Finished replies and handoffs rest as a diamond instead of a single dot
 
 ## December 31, 2026: Faster ways to compose
 
 - Browse commands with /, skills with $ and files with @ in one compact menu
 - Search stashed prompts by typing and press ⌘W on Mac to delete the highlighted prompt when search is closed
+- The Stash label and count now appear together without flashing when you save a prompt
 - Reopen or archive a settled chat on hover, or archive all loaded settled chats with one Undo
 - Tool names stay readable and brief Thinking states no longer flash by
 - On Mac, tap Right ⌘ to start or stop dictation. Change the key or turn it off in Settings → Keybindings → Composer
-
-## December 31, 2026: Your own shortcut and update schedule
-
 - On Mac, use `t3-frontend shortcut` to change or disable the switch shortcut and `t3-frontend check-interval` to set the minutes between GitHub checks. Both choices survive updates
 
 ## December 29, 2026: Running work comes first

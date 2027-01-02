@@ -1,3 +1,4 @@
+import type { WorkflowAgentCounts } from "@t3tools/shared/orchestrationV2PendingBackgroundWork";
 import { traceGroupPattern, type TracePattern } from "./TraceSignal.logic";
 import * as DateTime from "effect/DateTime";
 import { type M, mSource, msg, plural, part } from "gt-react";
@@ -14,9 +15,13 @@ import {
   worktreeSetupAgentStarted,
   worktreeSetupSettledTurn,
 } from "@t3tools/client-runtime/worktree-setup";
-import { resolveUserMessagePresentation } from "@t3tools/client-runtime/user-message";
+import {
+  continuesSteerLabel,
+  resolveUserMessagePresentation,
+} from "@t3tools/client-runtime/user-message";
 import {
   isLiveSubagentTurnItem,
+  changedWorkflowAgents,
   countLiveSubagentTurnItems,
   createSubagentWakeMatcher,
   isMonitorWake,
@@ -86,6 +91,7 @@ import {
   isOrchestrationV2WorkActive,
   type OrchestrationV2IdleCompaction,
   type OrchestrationV2ThreadReference,
+  type OrchestrationV2PendingBackgroundTask,
   type OrchestrationV2ProjectedTurnItem,
 } from "@t3tools/contracts/orchestrationV2";
 import type { WorktreeSetupSnapshot } from "@t3tools/contracts/worktreeSetup";
@@ -406,6 +412,16 @@ export function resolveTimelineIsAtEnd(state: TimelineEndState | undefined): boo
   return contentLength - scroll - scrollLength <= TIMELINE_FOLLOW_REARM_THRESHOLD_PX;
 }
 
+/** Every offset of a list this short is inside the end band: at the end wherever it is read. */
+export function timelineEndBandCoversScrollRange(state: TimelineEndState): boolean {
+  const { contentLength, scrollLength } = state;
+  return (
+    contentLength !== undefined &&
+    scrollLength !== undefined &&
+    contentLength - scrollLength <= TIMELINE_FOLLOW_REARM_THRESHOLD_PX
+  );
+}
+
 export function resolveTimelineMinimapHeightStyle(itemCount: number): string {
   const naturalHeight = Math.max(1, (itemCount - 1) * TIMELINE_MINIMAP_ITEM_SPACING);
   return `min(${naturalHeight}px, ${TIMELINE_MINIMAP_MAX_HEIGHT_CSS})`;
@@ -575,6 +591,8 @@ export type TimelineLatestRun = Pick<
 >;
 
 const INLINE_AGENT_LIMIT = 3;
+/** More room while they work, so a usual batch finishes in place instead of trading rows. */
+const LIVE_AGENT_LIMIT = 6;
 
 type AgentDisclosure = {
   readonly groupId: string;
@@ -748,7 +766,7 @@ type MessagesTimelineRowContent =
       groupedWithNext?: boolean;
       /** Another of your messages sits directly above, so the joined corners tighten. */
       groupedWithPrevious?: boolean;
-      /** Set when the message above is a steer too, so the label shows once. */
+      /** Set when the steer above already shows this message's label. */
       continuesSteer?: boolean;
     }
   | {
@@ -1436,10 +1454,15 @@ function groupTimelineEntriesByTurn(
     const runId = foldTargets?.get(resolvedRunId) ?? previousKey;
     let group = groupsByRunId.get(runId);
     if (!group) {
+      // After a history gap, the last loaded prompt can belong to an earlier run.
+      // A prompt without a run ID can't be told apart, so it still counts.
       group = {
         entries: [],
         runless: runId === runlessKey,
-        startBoundary: pendingBoundary?.createdAt ?? null,
+        startBoundary:
+          runlessKey !== null || responseKey === runId
+            ? (pendingBoundary?.createdAt ?? null)
+            : null,
         anchorEntryId: pendingBoundary?.anchorEntryId ?? entry.id,
         steerSegments: [],
         wakeSegments: [],
@@ -2165,7 +2188,11 @@ export function liveAnswerPreview(entries: ReadonlyArray<TimelineEntry>): string
 }
 
 /** Reads entries before tool visibility filters them, so hidden newer parent work still counts. */
-function runningSubagentsAtRunTail(entries: ReadonlyArray<TimelineEntry>, runId: RunId): number {
+function runningSubagentsAtRunTail(
+  entries: ReadonlyArray<TimelineEntry>,
+  runId: RunId,
+  workflowAgents: WorkflowAgentCounts | undefined,
+): number {
   const items: Array<OrchestrationV2ProjectedTurnItem["item"]> = [];
   for (let index = entries.length - 1; index >= 0; index -= 1) {
     const entry = entries[index]!;
@@ -2183,7 +2210,7 @@ function runningSubagentsAtRunTail(entries: ReadonlyArray<TimelineEntry>, runId:
     if (item.type !== "subagent" || item.runId !== runId) break;
     items.push(item);
   }
-  return countLiveSubagentTurnItems(items);
+  return countLiveSubagentTurnItems(items, workflowAgents);
 }
 
 function timelineRowEntries(
@@ -2290,9 +2317,14 @@ export function deriveMessagesTimelineRows(
     runningRunId?: RunId | null;
     expandedRunIds?: ReadonlySet<RunId>;
     subagentRequests?: ReadonlyMap<ThreadId, "approval" | "user_input"> | undefined;
+    workflowAgents?: WorkflowAgentCounts | undefined;
+    /** Work the server still tracks. An ended turn's own items can miss their ending. */
+    pendingBackgroundTasks?: ReadonlyArray<OrchestrationV2PendingBackgroundTask> | undefined;
     expandedAttemptIds?: ReadonlySet<RunAttemptId>;
     expandedWorkGroupIds?: ReadonlySet<string>;
     isWorking: boolean;
+    /** The last read failed: saved running work stays listed without counting as live. */
+    stale?: boolean;
     /** Native subagent work has no app run; runless entries form the live response. */
     runlessWorkActive?: boolean;
     activeTurnStartedAt?: string | null;
@@ -2484,19 +2516,29 @@ export function deriveMessagesTimelineRows(
   }
   const runIdIsActiveResponse = (runId: RunId | null | undefined) =>
     runId == null ? runlessWorkActive : activeVisualResponseRunIds.has(runId);
-  const workEntryIsInActiveRun = (entry: WorkLogEntry) =>
-    input.isWorking &&
+  const workEntryIsUnfinished = (entry: WorkLogEntry) =>
     entry.toolLifecycleStatus === "inProgress" &&
     (entry.runId == null ? runlessWorkActive : entry.runId === unsettledRunId);
+  const workEntryIsInActiveRun = (entry: WorkLogEntry) =>
+    input.isWorking && workEntryIsUnfinished(entry);
 
   const activeTurnHeaderIndex = input.isWorking
     ? lastResponseBoundaryIndex(timelineEntries) + 1
     : timelineEntries.length;
 
-  // The thread's last line names the subagents at work, so the transcript lists them only inside
-  // an open fold. One that failed or needs the user keeps its row.
+  // While the agent works, its subagents keep a row where they were launched. A running one stays
+  // in view when the updates around it fold or the turn ends, and a finished one folds with them.
+  // After that they are listed only inside an open fold, unless one failed or needs the user.
+  const trackedAgentIds = new Set(
+    input.pendingBackgroundTasks?.flatMap((task) =>
+      task.kind === "subagent" ? [task.taskId, task.itemId, task.nativeItemId] : [],
+    ),
+  );
   const agentDisclosures = new Map<string, AgentDisclosure>();
-  const agentBatches = new Map<RunId | null, string[]>();
+  const agentBatches = new Map<
+    RunId | null,
+    Array<{ id: string; running: boolean; live: boolean }>
+  >();
   // A finished subagent's notice goes with the turn's other work. With no fold to open it from,
   // it stays.
   const reachableEntryIds = new Set(
@@ -2526,6 +2568,16 @@ export function deriveMessagesTimelineRows(
     }
     if (entry.kind !== "event" || entry.projectedItem.item.type !== "subagent") continue;
     const item = entry.projectedItem.item;
+    // A message sent mid-turn starts a new section, but the run's earlier subagents are still its own.
+    const inLiveTurn =
+      (input.isWorking || input.stale === true) &&
+      (index > liveSectionIndex || (item.runId !== null && item.runId === unsettledRunId));
+    const running =
+      isLiveSubagentTurnItem(item) &&
+      (inLiveTurn ||
+        trackedAgentIds.has(item.id) ||
+        trackedAgentIds.has(item.subagentId) ||
+        (item.nativeItemRef?.nativeId != null && trackedAgentIds.has(item.nativeItemRef.nativeId)));
     if (
       item.status === "waiting" ||
       (item.childThreadId && input.subagentRequests?.has(item.childThreadId))
@@ -2535,21 +2587,35 @@ export function deriveMessagesTimelineRows(
     } else if (item.status === "failed" && !closedUpdateEntryIds.has(entry.id)) {
       collapsedEntryIds.delete(entry.id);
       collapsedSupersededEntryIds.delete(entry.id);
-    } else if (!openEntryIds.has(entry.id)) {
+    } else if (!inLiveTurn && !running && !openEntryIds.has(entry.id)) {
       collapsedEntryIds.add(entry.id);
-    } else if (!collapsedEntryIds.has(entry.id) && !collapsedSupersededEntryIds.has(entry.id)) {
+    } else {
+      if (running) {
+        collapsedEntryIds.delete(entry.id);
+        collapsedSupersededEntryIds.delete(entry.id);
+      }
+      if (collapsedEntryIds.has(entry.id) || collapsedSupersededEntryIds.has(entry.id)) continue;
       const batch = agentBatches.get(item.runId);
-      if (batch) batch.push(entry.id);
-      else agentBatches.set(item.runId, [entry.id]);
+      const agent = { id: entry.id, running, live: inLiveTurn || running };
+      if (batch) batch.push(agent);
+      else agentBatches.set(item.runId, [agent]);
     }
   }
-  for (const [runId, ids] of agentBatches) {
-    const count = ids.length - INLINE_AGENT_LIMIT;
+  for (const [runId, batch] of agentBatches) {
+    const limit = batch.some((agent) => agent.live) ? LIVE_AGENT_LIMIT : INLINE_AGENT_LIMIT;
+    const count = batch.length - limit;
     if (count <= 0) continue;
     const groupId = `agents:${runId}`;
     const expanded = input.expandedWorkGroupIds?.has(groupId) ?? false;
-    if (!expanded) for (const id of ids.slice(INLINE_AGENT_LIMIT)) collapsedEntryIds.add(id);
-    agentDisclosures.set(expanded ? ids.at(-1)! : ids[INLINE_AGENT_LIMIT - 1]!, {
+    // Running ones take the visible places first. The rows keep their launch order.
+    const first = new Set(
+      batch.toSorted((a, b) => Number(b.running) - Number(a.running)).slice(0, limit),
+    );
+    const visible = expanded ? batch : batch.filter((agent) => first.has(agent));
+    if (!expanded) {
+      for (const agent of batch) if (!first.has(agent)) collapsedEntryIds.add(agent.id);
+    }
+    agentDisclosures.set(visible.at(-1)!.id, {
       groupId,
       count,
       expanded,
@@ -3055,7 +3121,7 @@ export function deriveMessagesTimelineRows(
       const visibleGroupedEntries = groupedEntries.filter((entry) =>
         workEntryIsVisibleInGroup(
           entry,
-          workEntryIsInActiveRun(entry) ||
+          ((input.isWorking || input.stale === true) && workEntryIsUnfinished(entry)) ||
             (entry.toolLifecycleStatus === "inProgress" &&
               entry.runId != null &&
               entry.runId !== unsettledRunId &&
@@ -3238,7 +3304,7 @@ export function deriveMessagesTimelineRows(
       ) {
         nextRows[nextRows.length - 1] = {
           ...previous,
-          agentDisclosure: agentDisclosures.get(timelineEntry.id),
+          agentDisclosure: agentDisclosures.get(timelineEntry.id) ?? previous.agentDisclosure,
           subagents: [
             ...(previous.subagents ?? [previous.projectedItem]),
             timelineEntry.projectedItem,
@@ -3431,6 +3497,7 @@ export function deriveMessagesTimelineRows(
           : runningSubagentsAtRunTail(
               withoutSubagentDelegationRows(input.timelineEntries),
               unsettledRunId,
+              input.workflowAgents,
             );
       // The thread's last line already names the subagents it waits on.
       if (waitingOn === 0 || input.workingStatusDocked !== true) {
@@ -3479,7 +3546,11 @@ export function deriveMessagesTimelineRows(
     const groupedWithNext = timelineRowIsOwnUserMessage(result[index + 1]);
     const groupedWithPrevious = timelineRowIsOwnUserMessage(previous);
     const continuesSteer =
-      groupedWithPrevious && messageIsSteer(row.message) && messageIsSteer(previous.message);
+      groupedWithPrevious &&
+      continuesSteerLabel(
+        { inputIntent: row.message.inputIntent, projectedItem: row.projectedItem },
+        { inputIntent: previous.message.inputIntent, projectedItem: previous.projectedItem },
+      );
     if (!groupedWithNext && !groupedWithPrevious) return row;
     return { ...row, groupedWithNext, groupedWithPrevious, continuesSteer };
   });
@@ -3525,10 +3596,6 @@ function timelineRowIsOwnUserMessage(
     row.message.role === "user" &&
     resolveUserMessagePresentation(row.message).attribution === null
   );
-}
-
-function messageIsSteer(message: ChatMessage): boolean {
-  return message.inputIntent === "steer" || message.inputIntent === "promoted_queued_to_steer";
 }
 
 function timelineRowIsWorkLog(row: MessagesTimelineRow | undefined): boolean {
@@ -3695,6 +3762,8 @@ function updateTimelineRows(
     expandedWorkGroupIds: previousExpandedGroups,
     pendingApprovalRequestIds: previousPendingApprovalRequestIds,
     availableRevertTurnCounts: previousAvailableRevertTurnCounts,
+    workflowAgents: previousWorkflowAgents,
+    pendingBackgroundTasks: previousBackgroundTasks,
     ...previousContext
   } = previous.input;
   const {
@@ -3706,6 +3775,8 @@ function updateTimelineRows(
     expandedWorkGroupIds,
     pendingApprovalRequestIds,
     availableRevertTurnCounts,
+    workflowAgents,
+    pendingBackgroundTasks,
     ...context
   } = input;
   // Shell/checkpoint selectors rebuild summaries per event; compare contents.
@@ -3717,11 +3788,13 @@ function updateTimelineRows(
     !shallow(previousExpandedGroups, expandedWorkGroupIds) ||
     !shallow(previousPendingApprovalRequestIds, pendingApprovalRequestIds) ||
     !shallow(previousAvailableRevertTurnCounts, availableRevertTurnCounts) ||
-    !sameCheckpointSummaries(previousCheckpoints, turnDiffSummaries)
+    !sameCheckpointSummaries(previousCheckpoints, turnDiffSummaries) ||
+    !Equal.equals(previousBackgroundTasks, pendingBackgroundTasks)
   ) {
     return null;
   }
-  if (timelineEntries.length === previousEntries.length) {
+  const recounted = changedWorkflowAgents(previousWorkflowAgents, workflowAgents);
+  if (recounted.size === 0 && timelineEntries.length === previousEntries.length) {
     const patched = replaceStreamingMessageRows(timelineEntries, previous);
     if (patched !== null) return patched;
   }
@@ -3750,6 +3823,7 @@ function updateTimelineRows(
     if (entry.kind === "event") {
       const { item } = entry.projectedItem;
       if (item.type === "secret_request" && item.secretStatus === "pending") return null;
+      if (item.type === "subagent" && recounted.has(item.subagentId)) return null;
     }
   }
   for (const entries of [previousEntries, timelineEntries]) {

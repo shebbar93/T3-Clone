@@ -1542,6 +1542,20 @@ describe("v2 run and attempt history", () => {
       "assistant-final-entry",
     ]);
 
+    // A jump can leave an older prompt above a gap that ends mid-turn.
+    const afterGap = deriveMessagesTimelineRows({
+      timelineEntries: timelineEntries.map((entry) =>
+        entry.kind === "message" && entry.message.role === "user"
+          ? { ...entry, message: { ...entry.message, runId: RunId.make("earlier") } }
+          : entry,
+      ),
+      historyGaps: [{ seamItemId: "assistant-thought-entry", ordinal: 90 }],
+      isWorking: false,
+      turnDiffSummaries: [],
+      supportsConversationRollback: false,
+    });
+    expect(afterGap.find((row) => row.kind === "turn-fold")?.label).toBe("Worked for 17s");
+
     const expandedRows = deriveMessagesTimelineRows({
       timelineEntries,
       expandedRunIds: new Set(["turn-1" as never]),
@@ -2983,8 +2997,12 @@ describe("linked timeline resources", () => {
         });
         expect(rows.some((row) => row.id === "b")).toBe(false);
       } else {
-        // The thread's last line names the subagents while they work.
-        expect(rows.filter((row) => row.kind === "event")).toEqual([]);
+        const agents = rows.flatMap((row) =>
+          row.kind === "event"
+            ? (row.subagents ?? [row.projectedItem]).map(({ item }) => item.id)
+            : [],
+        );
+        expect(agents).toEqual(["a", "c", "d"]);
       }
       const visibleTools = rows.flatMap((row) =>
         row.kind === "work" || row.kind === "work-live"

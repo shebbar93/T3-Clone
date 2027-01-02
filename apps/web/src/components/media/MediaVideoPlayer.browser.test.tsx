@@ -23,6 +23,21 @@ async function loadMetadata(screen: Screen) {
 }
 
 describe("MediaVideoPlayer", () => {
+  it("allows dragging a video thumbnail but leaves native controls free to scrub", async () => {
+    using _observer = stubGlobal("IntersectionObserver", HiddenIntersectionObserver);
+    const source = { kind: "video", name: "clip", src: "/clip.webm" } as const;
+    const player = <MediaVideoPlayer src={source.src} label="clip" actionsSource={source} />;
+    await using screen = await render(player);
+    const draggableAncestor = () =>
+      screen.container.querySelector("video")?.closest('[draggable="true"]');
+    expect(draggableAncestor()).toBeNull();
+
+    await screen.rerender(
+      <MediaVideoPlayer src={source.src} label="clip" actionsSource={source} onOpen={vi.fn()} />,
+    );
+    expect(draggableAncestor()).toBeInstanceOf(HTMLElement);
+  });
+
   it("cancels the metadata request when the player closes", async () => {
     const session = cdp();
     // Fetch.enable can reply before interception reaches the test frame, and on a busy runner
@@ -82,6 +97,17 @@ describe("MediaVideoPlayer", () => {
       <MediaVideoPlayer src="/asset/changed-renewed/clip.mp4" label="clip" revision="file-2" />,
     );
     await expectVideoSrc(screen, "/asset/changed/clip.mp4");
+  });
+
+  it("keeps playing when playback re-renders the player", async () => {
+    using _observer = stubGlobal("IntersectionObserver", HiddenIntersectionObserver);
+    await using screen = await render(<MediaVideoPlayer src="/clip.mp4" label="clip" />);
+    const video = screen.getByLabelText("clip").element() as HTMLVideoElement;
+    using pause = vi.spyOn(video, "pause");
+    await act(() => {
+      video.dispatchEvent(new Event("play"));
+    });
+    expect(pause).not.toHaveBeenCalled();
   });
 
   it("pauses a picture-in-picture video only once nothing shows it", async () => {

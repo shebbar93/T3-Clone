@@ -589,16 +589,21 @@ export function useThreadLifecycle(input: ThreadLifecycleInput) {
   };
   const onOpenRelatedThreadStable = useStableCallback(onOpenRelatedThread);
   const childThreadInputs = useChildThreadInputs(activeThreadRef);
-  const childInputNow = childInputNowItem(
-    {
-      childThreadInputs,
-      parentAwaitingUser: Boolean(
-        activePendingApproval || activePendingUserInput || activeThreadShell?.hasPendingUserInput,
-      ),
-      onOpenThread: onOpenRelatedThreadStable,
-    },
-    messages,
-  );
+  // A captain's chat shows the requests themselves, above its composer.
+  const childInputNow = activeThreadShell?.captain
+    ? null
+    : childInputNowItem(
+        {
+          childThreadInputs,
+          parentAwaitingUser: Boolean(
+            activePendingApproval ||
+            activePendingUserInput ||
+            activeThreadShell?.hasPendingUserInput,
+          ),
+          onOpenThread: onOpenRelatedThreadStable,
+        },
+        messages,
+      );
 
   const sendStandaloneCommand = async (text: string, failureMessage: string) => {
     if (!activeThread || !clientSettingsHydrated || sendInFlightRef.current) return;
@@ -734,7 +739,7 @@ export function useThreadLifecycle(input: ThreadLifecycleInput) {
     />
   ) : activeThreadWokeVisible ? (
     <ThreadStatusLine
-      pattern="wait"
+      pattern="settled"
       label={gt`Woke from snooze`}
       actionLabel={gt`Dismiss`}
       onAction={acknowledgeActiveThreadWokeStable}

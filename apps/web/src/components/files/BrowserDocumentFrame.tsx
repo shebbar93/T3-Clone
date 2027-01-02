@@ -46,7 +46,6 @@ import {
 } from "@t3tools/shared/keybindings";
 import {
   type MouseEvent,
-  type ReactNode,
   useContext,
   useEffect,
   useEffectEvent,
@@ -112,7 +111,6 @@ function PdfDocument(props: {
   isLocalFile: boolean;
   threadRef: ScopedThreadRef | undefined;
   reconnects: number;
-  actions?: ReactNode;
 }) {
   const [view, setView] = useState<PdfViewState>({ page: 0, offset: 0, zoom: null, left: 0 });
   return (
@@ -126,7 +124,6 @@ function PdfDocument(props: {
       onViewChange={setView}
       threadRef={props.threadRef}
       reconnects={props.reconnects}
-      actions={props.actions}
     />
   );
 }
@@ -141,7 +138,6 @@ function PdfDocumentRevision(props: {
   onViewChange: (view: PdfViewState) => void;
   threadRef: ScopedThreadRef | undefined;
   reconnects: number;
-  actions?: ReactNode;
 }) {
   const [src] = useState(props.src);
   const openLink = useOpenLink(props.threadRef);
@@ -172,7 +168,6 @@ function PdfDocumentRevision(props: {
       onOpenLink={(url, event) => {
         void openLink(url, { event }).catch((cause: unknown) => console.error(cause));
       }}
-      actions={props.actions}
     />
   );
 }
@@ -196,8 +191,6 @@ export function BrowserDocumentFrame(props: {
   readonly reconnects?: number;
   /** An `htmlRender` page has loaded in full; other frames cannot tell. */
   readonly onComplete?: () => void;
-  /** Toolbar actions for the in-app PDF viewer; Chromium's own viewer brings its own. */
-  readonly pdfActions?: ReactNode;
 }) {
   const key = props.documentKey ?? props.src;
   return props.pdf ? (
@@ -209,7 +202,6 @@ export function BrowserDocumentFrame(props: {
       title={props.title}
       threadRef={props.threadRef}
       reconnects={props.reconnects ?? 0}
-      actions={props.pdfActions}
     />
   ) : props.htmlRender ? (
     <HtmlRenderDocument
@@ -563,7 +555,7 @@ export function HtmlRenderDocument(props: {
     if (active !== frame) return;
     const key = readHtmlRenderKeyDown(event.data);
     // Escape does not grant transient user activation.
-    if (key?.key === "Escape") {
+    if (key?.key === "Escape" && !key.metaKey && !key.ctrlKey && !key.altKey && !key.shiftKey) {
       if (expandedImage === null) props.onUnhandledEscape?.();
       return;
     }

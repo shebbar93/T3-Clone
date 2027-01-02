@@ -83,11 +83,11 @@ export function SettingsSearch({
     });
   };
   const changeQuery = (next: string) => {
-    const opensHiddenSettings = isHiddenSettingsPhrase(next);
-    setQuery(opensHiddenSettings ? "" : next);
+    const unlocks = isHiddenSettingsPhrase(next);
+    setQuery(unlocks ? "" : next);
     setScrollActiveResult(true);
     setActiveResultIndex(0);
-    if (opensHiddenSettings) {
+    if (unlocks) {
       void updateClientSettings({ hiddenSettingsUnlocked: true });
       openTarget("/settings/labs", "hidden-settings");
     }
