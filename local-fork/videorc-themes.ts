@@ -71,11 +71,8 @@ const addEnvironment = (
 for (const file of jsonFiles(environmentDir)) {
   const id = file.slice(0, -".json".length);
   const { css: _css, ...theme } = readJson(NodePath.join(environmentDir, file));
-  if (!id.endsWith("-drafting")) {
-    addEnvironment(id, theme, css, `environment ${file}`);
-    continue;
-  }
   addEnvironment(id, theme, `${css}\n${draftingFlatCss}\n${runeButtonsCss}`, `environment ${file}`);
+  if (!id.endsWith("-drafting")) continue;
   const { description: _description, ...rest } = theme;
   const glassId = `${id}-glass`;
   if (NodeFS.existsSync(NodePath.join(environmentDir, `${glassId}.css`))) {

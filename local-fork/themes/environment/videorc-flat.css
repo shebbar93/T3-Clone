@@ -1,0 +1,21 @@
+:root,
+.dark {
+  --vrc-chip-highlight: transparent;
+  --vrc-keycap-highlight: transparent;
+  --vrc-plate-top: transparent;
+  --vrc-plate-bottom: transparent;
+  --vrc-plate-hi: transparent;
+  --rune-sheen: transparent;
+}
+
+[data-user-message-bubble].bg-message {
+  border: 1px solid color-mix(in srgb, var(--foreground) 7%, transparent);
+  background-color: color-mix(in srgb, #333333 42%, transparent);
+  box-shadow:
+    0 1px 2px oklch(0 0 0 / 30%),
+    0 2px 4px oklch(0 0 0 / 30%);
+}
+
+html {
+  font-feature-settings: var(--font-sans-features, normal);
+}

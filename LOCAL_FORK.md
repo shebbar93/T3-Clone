@@ -108,7 +108,7 @@ Upstream has no CSS for all themes, so `themes --apply` publishes the Drafting a
 | `local-fork/videorc-theme.css`                      | The base `css` of each theme below                                         |
 | `local-fork/themes/environment/*.json`              | The same file name, with the CSS added                                     |
 | `local-fork/themes/environment/<id>.css` (optional) | Added after the Videorc CSS                                                |
-| `drafting-flat.css`, `rune-buttons.css`             | Added to each Drafting and Glass theme, before `<id>.css`                  |
+| `drafting-flat.css`, `rune-buttons.css`             | Added to each theme, before `<id>.css`                                     |
 | `drafting.css`, then `rune-elevation.css`           | Added to each Drafting and Glass theme, after `<id>.css` (and `glass.css`) |
 
 Change a theme:
@@ -120,6 +120,8 @@ Change a theme:
 To remove a theme, delete its input file and run `themes --apply`. Do not edit files in `~/.t3/userdata/themes/` and do not **Duplicate** a Videorc theme: `--apply` writes over them, and a copy gets no updates.
 
 `drafting.css` gives sharp corners, corner ticks, and the [Quicksilver](https://github.com/kristianbonnici/t3-quicksilver-theme) (MIT) composer edge, which shows only while the agent works. `rune-elevation.css` and `rune-buttons.css` use the `v2-elevation-*` and `v2-overlay-*` values from [Rune](https://github.com/anomalyco/rune) (MIT) `themes/opencode/assets/theme.json`. To check for Rune changes, pull `../rune` and compare those values.
+
+Videorc Flat is the palette of the old Videorc custom theme without the white gradients and white top lines, and with the bubble fill, edge, and drop of Carbonfox Drafting. `videorc-flat.css` sets the sans font features back to the app default, as in the old theme.
 
 Stillwater Drafting has no star and glow layers in the sidebar. The twinkle animation made Chromium blur the sidebar again on each frame. Remove them again when you paste a new upstream Stillwater CSS.
 
