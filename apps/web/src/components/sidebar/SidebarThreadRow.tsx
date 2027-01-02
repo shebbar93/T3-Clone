@@ -2362,7 +2362,8 @@ export const SidebarThreadRow = memo(function SidebarThreadRow(props: SidebarThr
               <span
                 className={cn(
                   "relative flex h-6 shrink-0 items-center justify-end",
-                  outline ? "-ml-2.5 *:not-empty:ml-2.5" : inFolder ? "ml-auto" : "ml-auto min-w-8",
+                  outline ? "-ml-2.5 *:not-empty:ml-2.5" : "ml-auto",
+                  !outline && !inFolder && "min-w-8",
                   props.sweepAction !== null && "hidden",
                   jumpHintLabel && JUMP_HINT_SLOT_CLASS_NAME,
                 )}

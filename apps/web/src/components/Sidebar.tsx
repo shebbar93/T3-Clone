@@ -5139,13 +5139,21 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
                       dragState === null || rowsAtRest
                         ? undefined
                         : groupOutlines.get(dragState.activeKey);
-                    const renderThreadRow = (
-                      thread: EnvironmentThreadShell,
-                      section: SidebarSection,
-                      // The tree row of the project folder this row sits in.
-                      folderRow?: string,
-                      anchorName?: string,
-                    ) => {
+                    const renderThreadRow = ({
+                      thread,
+                      section,
+                      folder,
+                    }: {
+                      thread: EnvironmentThreadShell;
+                      section: SidebarSection;
+                      folder:
+                        | {
+                            // The tree row of the project folder this row sits in.
+                            row: string;
+                            anchorName: string | undefined;
+                          }
+                        | undefined;
+                    }) => {
                       const threadKey = scopedThreadKey(
                         scopeThreadRef(thread.environmentId, thread.id),
                       );
@@ -5159,7 +5167,7 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
                         ? "card"
                         : outline
                           ? "outline"
-                          : folderRow
+                          : folder?.row
                             ? folderRowsMultiline
                               ? "folder-multiline"
                               : "folder"
@@ -5178,7 +5186,7 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
                           }
                           thread={thread}
                           variant={rowVariant}
-                          anchorName={anchorName}
+                          anchorName={folder?.anchorName}
                           inGroup={groupedCard}
                           lastInGroup={
                             outline?.collapsed === true || outline?.members.at(-1) === thread
@@ -5221,7 +5229,7 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
                           section={section}
                           navigationParent={
                             outline?.id ??
-                            folderRow ??
+                            folder?.row ??
                             (section === "working" || section === "snoozed" || section === "settled"
                               ? `shelf:${section}`
                               : undefined)
@@ -5445,7 +5453,13 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
                           continue;
                         }
                         if (!item.hidden)
-                          items.push(renderThreadRow(threadByKey.get(item.key)!, item.section));
+                          items.push(
+                            renderThreadRow({
+                              thread: threadByKey.get(item.key)!,
+                              section: item.section,
+                              folder: undefined,
+                            }),
+                          );
                         continue;
                       }
                       if (projectFolders !== null && item.marker === "active-placeholder") {
@@ -5486,12 +5500,14 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
                           }
                           for (const thread of folder.threads) {
                             items.push(
-                              renderThreadRow(
+                              renderThreadRow({
                                 thread,
-                                "active",
-                                folderRow,
-                                thread === lastThread ? lastRowAnchor : undefined,
-                              ),
+                                section: "active",
+                                folder: {
+                                  row: folderRow,
+                                  anchorName: thread === lastThread ? lastRowAnchor : undefined,
+                                },
+                              }),
                             );
                           }
                           if (showMore || folder.canShowLess) {
