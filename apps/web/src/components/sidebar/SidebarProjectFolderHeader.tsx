@@ -42,12 +42,27 @@ export function sidebarFolderRowId(projectKey: string) {
   return `folder:${projectKey}`;
 }
 
+export function SidebarProjectFolderGuide(props: { headerAnchor: string; lastRowAnchor: string }) {
+  return (
+    <li
+      aria-hidden
+      data-testid="sidebar-project-folder-guide"
+      className="pointer-events-none absolute start-[round(calc(var(--sidebar-row-content-inset)+--spacing(2)),1px)] z-1 hidden w-px list-none bg-sidebar-border supports-[top:anchor(bottom)]:block"
+      style={{
+        top: `anchor(${props.headerAnchor} bottom)`,
+        bottom: `anchor(${props.lastRowAnchor} bottom)`,
+      }}
+    />
+  );
+}
+
 /**
  * A project folder in the boring sidebar. It reads like a shelf header: a trailing
  * count and chevron, with the count only while closed and a status dot whenever hidden
  * threads need you.
  */
 export const SidebarProjectFolderHeader = memo(function SidebarProjectFolderHeader(props: {
+  anchorName?: string | undefined;
   group: SidebarProjectSnapshot;
   collapsed: boolean;
   hiddenThreads: readonly EnvironmentThreadShell[];
@@ -94,6 +109,7 @@ export const SidebarProjectFolderHeader = memo(function SidebarProjectFolderHead
     <li
       data-testid="sidebar-project-folder"
       className="group/project-folder relative mt-2 list-none first:mt-0"
+      style={{ anchorName: props.anchorName }}
     >
       <button
         type="button"

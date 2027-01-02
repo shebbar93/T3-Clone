@@ -1046,6 +1046,7 @@ type SidebarThreadRowProps = {
   groupTint?: IconTint | undefined;
   layout: SidebarRowLayout;
   navigationParent?: string | undefined;
+  anchorName?: string | undefined;
   /** Read by the list motion, which fades a row that moves into or out of Working. */
   section?: SidebarSection | undefined;
   variantAction: SidebarSweepAction;
@@ -2261,7 +2262,11 @@ export const SidebarThreadRow = memo(function SidebarThreadRow(props: SidebarThr
               props.lastInGroup && "before:rounded-b-md",
             ),
         )}
-        style={{ ...sortableRootProps.style, ...projectIconTintStyle(groupTint) }}
+        style={{
+          ...sortableRootProps.style,
+          ...projectIconTintStyle(groupTint),
+          anchorName: props.anchorName,
+        }}
       >
         {outline || props.dragInGroup != null ? (
           <GroupConnector
@@ -2357,7 +2362,7 @@ export const SidebarThreadRow = memo(function SidebarThreadRow(props: SidebarThr
               <span
                 className={cn(
                   "relative flex h-6 shrink-0 items-center justify-end",
-                  outline ? "-ml-2.5 *:not-empty:ml-2.5" : "ml-auto min-w-8",
+                  outline ? "-ml-2.5 *:not-empty:ml-2.5" : inFolder ? "ml-auto" : "ml-auto min-w-8",
                   props.sweepAction !== null && "hidden",
                   jumpHintLabel && JUMP_HINT_SLOT_CLASS_NAME,
                 )}
